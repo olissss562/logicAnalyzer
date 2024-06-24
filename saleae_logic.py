@@ -101,7 +101,7 @@ class Analyzer:
 
                 capture.wait()
 
-                out_dir = os.path.join(os.getcwd(), f'output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
+                out_dir = os.path.join(os.getcwd(), f'output -{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
                 os.makedirs(out_dir)
 
                 capture.export_raw_data_csv(directory=out_dir, analog_channels=channels_to_analyze)
