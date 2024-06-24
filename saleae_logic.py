@@ -1,3 +1,4 @@
+#importing modules
 import time
 from saleae import automation
 import os.path
@@ -14,6 +15,7 @@ class MeasuredChannel:
 
     def add_value(self, time_s: float, value: float):
         self.data[time_s] = value
+        #self.data is dictionary
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
@@ -51,25 +53,18 @@ class Analyzer:
     def __process_data(self, data_path: str):
         with open(data_path, "r") as f:
             header_cols = f.readline().replace('\n', '').split(',')
-            print("header", header_cols)
             channel_idx_map = {}
 
-            print("channel_idx_map", channel_idx_map)
 
             for i in range(1, len(header_cols)):
                 channel_str = header_cols[i]
-                print("header i ", header_cols[i])
 
                 channel_num = int(channel_str.split(' ')[1])
-                print("channel num:", channel_num)
 
                 channel_idx_map[channel_num] = i
-                print("i: ", i)
-                print("channel_idx_map", channel_idx_map)
 
             for line in f:
                 cols = f.readline().replace('\n', '').split(',')
-                # print("cols: ", cols)
                 if len(cols) < 2:
                     continue
 
@@ -122,14 +117,13 @@ measured_channels = [
 ]
 
 a = Analyzer(measured_channels)
-a.analyze(measure_seconds=1)
+a.analyze(measure_seconds=0.1)
 
 t = time.process_time()
 
 for channel in a.channels:
     print(f'{channel.name}, Channel {channel.channel}')
-    print(
-        f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Out of bounds: {channel.is_out_of_bounds()}')
+    print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Out of bounds: {channel.is_out_of_bounds()}')
 
 elapsed = time.process_time() - t
 print(f'Processing elapsed {elapsed}s')
