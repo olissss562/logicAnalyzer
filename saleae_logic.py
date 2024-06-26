@@ -98,7 +98,7 @@ class Analyzer:
 
                 out_dir = os.path.join(os.getcwd(), f'output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
                 os.makedirs(out_dir)
-
+                
                 capture.export_raw_data_csv(directory=out_dir, analog_channels=channels_to_analyze)
                 analog_filepath = os.path.join(out_dir, 'analog.csv')
 
@@ -106,6 +106,12 @@ class Analyzer:
                 capture.save_capture(filepath=capture_filepath)
 
                 self.__process_data(analog_filepath)
+#class text_file:
+    #def __init__(self):
+    
+
+    #def writing_data(self):
+
 
 
 measured_channels = [
@@ -117,7 +123,7 @@ measured_channels = [
 ]
 
 a = Analyzer(measured_channels)
-a.analyze(measure_seconds=0.1)
+a.analyze(measure_seconds=0.001)
 
 t = time.process_time()
 
