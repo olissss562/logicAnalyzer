@@ -98,7 +98,7 @@ class Analyzer:
 
                 out_dir = os.path.join(os.getcwd(), f'output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
                 os.makedirs(out_dir)
-                
+
                 capture.export_raw_data_csv(directory=out_dir, analog_channels=channels_to_analyze)
                 analog_filepath = os.path.join(out_dir, 'analog.csv')
 
@@ -109,18 +109,29 @@ class Analyzer:
 #class text_file:
     #def __init__(self):
     
-
     #def writing_data(self):
 
+number_of_channels = int(input("Enter how many channels do you want to measure: "))
+measured_channels = []
 
+for _ in range(number_of_channels):
+    name = input("Enter name of the channel: ")
+    channel = int(input("Enter index of the channel (int): "))
+    lower_limit = input("Enter lower limit of threshold (leave blank if not applicable): ")
+    upper_limit = input("Enter upper limit of threshold (leave blank if not applicable): ")
 
-measured_channels = [
-    MeasuredChannel("First", 0, (2, None)),
-    MeasuredChannel("Second", 1),
-    MeasuredChannel("Third", 2),
-    MeasuredChannel("Fourth", 3),
-    MeasuredChannel("Fifth", 4),
-]
+    if lower_limit == '':
+        lower_limit = None
+    else:
+        lower_limit = float(lower_limit)
+
+    if upper_limit == '':
+        upper_limit = None
+    else:
+        upper_limit = float(upper_limit)
+
+    threshold = (lower_limit, upper_limit)
+    measured_channels.append(MeasuredChannel(name, channel, threshold))
 
 a = Analyzer(measured_channels)
 a.analyze(measure_seconds=0.001)
