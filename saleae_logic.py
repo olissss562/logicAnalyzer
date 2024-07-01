@@ -4,6 +4,25 @@ from saleae import automation
 import os.path
 from datetime import datetime
 from typing import Tuple, List
+import json
+from dataclasses import dataclass
+from dataclasses_json import dataclass_json
+import argparse
+
+CONFIG_PATH = "./config.json"
+OUTPUT_PATH = "./output"
+
+@dataclass_json
+@dataclass
+class AnalyzerChannel:
+    name: str
+    index: int
+    threshold: list[int | None]
+
+@dataclass_json
+@dataclass
+class AnalyzerConfig:
+    channels: list[AnalyzerChannel]
 
 
 class MeasuredChannel:
@@ -15,7 +34,6 @@ class MeasuredChannel:
 
     def add_value(self, time_s: float, value: float):
         self.data[time_s] = value
-        #self.data is dictionary
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
@@ -55,16 +73,13 @@ class Analyzer:
             header_cols = f.readline().replace('\n', '').split(',')
             channel_idx_map = {}
 
-
             for i in range(1, len(header_cols)):
                 channel_str = header_cols[i]
-
                 channel_num = int(channel_str.split(' ')[1])
-
                 channel_idx_map[channel_num] = i
 
             for line in f:
-                cols = f.readline().replace('\n', '').split(',')
+                cols = line.replace('\n', '').split(',')
                 if len(cols) < 2:
                     continue
 
@@ -72,11 +87,10 @@ class Analyzer:
 
                 for measured in self.channels:
                     measured_idx = channel_idx_map[measured.channel]
-
                     measured_value = float(cols[measured_idx])
                     measured.add_value(measure_time, measured_value)
 
-    def analyze(self, measure_seconds: float = 2):
+    def analyze(self, measure_seconds: float = 2, output_path: str = "."):
         with automation.Manager.connect(port=self.port) as manager:
             channels_to_analyze = self.__valid_channels()
 
@@ -96,7 +110,7 @@ class Analyzer:
 
                 capture.wait()
 
-                out_dir = os.path.join(os.getcwd(), f'output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
+                out_dir = os.path.join(os.getcwd(), f'{output_path}/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
                 os.makedirs(out_dir)
 
                 capture.export_raw_data_csv(directory=out_dir, analog_channels=channels_to_analyze)
@@ -106,35 +120,59 @@ class Analyzer:
                 capture.save_capture(filepath=capture_filepath)
 
                 self.__process_data(analog_filepath)
-#class text_file:
-    #def __init__(self):
-    
-    #def writing_data(self):
 
-number_of_channels = int(input("Enter how many channels do you want to measure: "))
+    def write_data_to_txt(self, output_path: str):
+        output_suffix = f'-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.txt'
+        for channel in self.channels:
+            with open(f"{output_path}/{channel.name}_{output_suffix}", 'w') as f:
+                f.write(f'Channel: {channel.name}, Channel Index: {channel.channel}\n')
+                f.write(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}\n')
+                f.write(f'Threshold: ({channel.threshold[0]}, {channel.threshold[1]})\n')
+                f.write(f'Out of bounds: {channel.is_out_of_bounds()}\n\n')
+                f.write(f'{"Time": <15} | Value\n')
+                for time_s, value in channel.data.items():
+                    f.write(f'{time_s: <15} | {value}\n')
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-o", "--output", dest="output", type=str,
+                    help="Output directory path")
+
+parser.add_argument("-c", "--config", dest="config", type=str,
+                    help="Configuration path")
+
+args = parser.parse_args()
+
+if args.output is not None:
+    OUTPUT_PATH = args.output
+
+if args.config is not None:
+    CONFIG_PATH = args.config
+
+if not os.path.isfile(CONFIG_PATH):
+    config = AnalyzerConfig(channels=[
+        AnalyzerChannel(name="Example", index=1, threshold=[1, 3.3])
+    ])
+
+    with open(CONFIG_PATH, "w") as f:
+        f.write(json.dumps(config.to_dict(), indent=2))
+
+    print(f"No configuration file found, created an example in {CONFIG_PATH}")
+    exit(1)
+
+with open(CONFIG_PATH, "r") as f:
+    buffer = f.read()
+    config = AnalyzerConfig.from_json(buffer)
+
 measured_channels = []
 
-for _ in range(number_of_channels):
-    name = input("Enter name of the channel: ")
-    channel = int(input("Enter index of the channel (int): "))
-    lower_limit = input("Enter lower limit of threshold (leave blank if not applicable): ")
-    upper_limit = input("Enter upper limit of threshold (leave blank if not applicable): ")
-
-    if lower_limit == '':
-        lower_limit = None
-    else:
-        lower_limit = float(lower_limit)
-
-    if upper_limit == '':
-        upper_limit = None
-    else:
-        upper_limit = float(upper_limit)
-
-    threshold = (lower_limit, upper_limit)
-    measured_channels.append(MeasuredChannel(name, channel, threshold))
+for config_channel in config.channels:
+    measured_channels.append(MeasuredChannel(config_channel.name, config_channel.index, tuple(config_channel.threshold)))
 
 a = Analyzer(measured_channels)
-a.analyze(measure_seconds=0.001)
+a.analyze(measure_seconds=1, output_path=OUTPUT_PATH)
+
+a.write_data_to_txt(OUTPUT_PATH)
 
 t = time.process_time()
 
@@ -144,3 +182,4 @@ for channel in a.channels:
 
 elapsed = time.process_time() - t
 print(f'Processing elapsed {elapsed}s')
+
