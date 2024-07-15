@@ -1,5 +1,4 @@
 output/
-.idea
 .venv
-test/
 config.json
+__pycache__

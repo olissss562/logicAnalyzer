@@ -1,5 +1,5 @@
 future==1.0.0
-grpcio==1.64.0
+grpcio>=1.64.1
 logic2-automation==1.0.7
 protobuf==5.27.0
 psutil==5.9.8
