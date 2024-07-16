@@ -10,5 +10,11 @@ class AnalyzerChannel:
 
 @dataclass_json
 @dataclass
-class AnalyzerConfig:
+class AnalyzerStage:
+    name: str
     channels: list[AnalyzerChannel]
+
+@dataclass_json
+@dataclass
+class AnalyzerConfig:
+    stages: list[AnalyzerStage]

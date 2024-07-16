@@ -1,64 +1,54 @@
-import time
-from saleae import automation
 import os.path
 from datetime import datetime
-from typing import Tuple, List
 import json
 import argparse
 from config import *
-from analyzer import Analyzer
-from channel import MeasuredChannel
+from stage_manager import StageManager
 
-t = time.process_time()
+CONFIG_PATH = "./config.json"  
+OUTPUT_PATH = f"./output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 
-CONFIG_PATH = "./config.json"
-OUTPUT_PATH = "./output"
+def load_config(config_path: str) -> AnalyzerConfig:
+    if not os.path.isfile(CONFIG_PATH):
+        raise Exception(f"No configuration file found")
 
-parser = argparse.ArgumentParser()
-parser.add_argument("-o", "--output", dest="output", type=str,
-                    help="Output directory path")
+    with open(CONFIG_PATH, "r") as f:
+        buffer = f.read()
+        config = AnalyzerConfig.from_json(buffer)
 
-parser.add_argument("-c", "--config", dest="config", type=str,
-                    help="Configuration path")
-
-args = parser.parse_args()
-
-if args.output is not None:
-    OUTPUT_PATH = args.output
-
-if args.config is not None:
-    CONFIG_PATH = args.config
-
-if not os.path.isfile(CONFIG_PATH):
-    config = AnalyzerConfig(channels=[
-        AnalyzerChannel(name="Example", index=1, threshold=[1, 3.3])
-    ])
-
-    with open(CONFIG_PATH, "w") as f:
-        f.write(json.dumps(config.to_dict(), indent=2))
-
-    print(f"No configuration file found, created an example in {CONFIG_PATH}")
-    exit(1)
-
-with open(CONFIG_PATH, "r") as f:
-    buffer = f.read()
-    config = AnalyzerConfig.from_json(buffer)
-
-measured_channels = []
-
-for config_channel in config.channels:
-    measured_channels.append(MeasuredChannel(config_channel.name, config_channel.index, tuple(config_channel.threshold)))
-
-a = Analyzer(measured_channels)
-a.analyze(measure_seconds=0.000001, output_path=OUTPUT_PATH)
-
-a.write_data_to_txt(OUTPUT_PATH)
+    return config
 
 
-for channel in a.channels:
-    print(f'{channel.name}, Channel {channel.channel}')
-    print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Mimo threshold: {channel.is_out_of_bounds()}')
+def main():
+    global OUTPUT_PATH
+    global CONFIG_PATH
 
-elapsed = time.process_time() - t
-print(f'Processing elapsed {elapsed}s')
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-o", "--output", dest="output", type=str,
+                        help="Output directory path")
 
+    parser.add_argument("-c", "--config", dest="config", type=str,
+                        help="Configuration path")
+    
+    parser.add_argument("-s", "--stage", dest="stage", type=str,
+                        help="Run single stage")
+
+    args = parser.parse_args()
+
+    if args.output is not None:
+        OUTPUT_PATH = args.output
+
+    if args.config is not None:
+        CONFIG_PATH = args.config
+
+    config = load_config(CONFIG_PATH)
+
+    stage_manager = StageManager(config, output_path=OUTPUT_PATH)
+
+    if args.stage is not None:
+        stage_manager.run_stage(args.stage)
+    else:
+        stage_manager.run_all()
+
+if __name__ == '__main__':
+    main()

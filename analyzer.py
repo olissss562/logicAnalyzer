@@ -6,11 +6,6 @@ from typing import Tuple, List
 import json
 from channel import MeasuredChannel
 
-
-
-
-
-
 class Analyzer:
     def __init__(self, channels: List[MeasuredChannel], analyzer_device_id: str = 'B1403E0AA5B66EE1', port: int = 10430, analog_sample_rate: int = 781250):
         self.port = port
@@ -63,7 +58,7 @@ class Analyzer:
 
                 capture.wait()
 
-                out_dir = os.path.join(os.getcwd(), f'{output_path}/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}')
+                out_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
                 os.makedirs(out_dir)
 
                 capture.export_raw_data_csv(directory=out_dir, analog_channels=channels_to_analyze)
@@ -76,12 +71,17 @@ class Analyzer:
 
     def write_data_to_txt(self, output_path: str):
         output_suffix = f'{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.txt'
+        analog_mereni_path = os.path.join(output_path, "analog_mereni")
+        
+        os.makedirs(analog_mereni_path, exist_ok=True)
+        
         for channel in self.channels:
-            with open(f"{output_path}/{channel.name}-{output_suffix}", 'w') as f:
-                f.write(f'Channel: {channel.name}, Channel Index: {channel.channel}\n')
+            file_path = os.path.join(analog_mereni_path, f"{channel.name}-{output_suffix}")
+            with open(file_path, 'w') as f:
+                f.write(f'Kanál: {channel.name}, Index kanálu: {channel.channel}\n')
                 f.write(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}\n')
-                f.write(f'Threshold: ({channel.threshold[0]}, {channel.threshold[1]})\n')
-                f.write(f'Out of bounds: {channel.is_out_of_bounds()}\n\n')
-                f.write(f'{"Time": <15} | Value\n')
+                f.write(f'thresholdy: ({channel.threshold[0]}, {channel.threshold[1]})\n')
+                f.write(f'test thresholdů: {channel.is_out_of_bounds()}\n\n')
+                f.write(f'{"Čas": <15} | Hodnota\n')
                 for time_s, value in channel.data.items():
                     f.write(f'{time_s: <15} | {value}\n')
