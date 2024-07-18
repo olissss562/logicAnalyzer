@@ -13,6 +13,11 @@ class Analyzer:
         self.analog_sample_rate = analog_sample_rate
         self.channels = channels
 
+
+    def __i2c_channels(self):
+        return [x.channel for x in self.channels if 'I2C' in x.name]
+
+
     def __valid_channels(self) -> List[int]:
         return [x.channel for x in self.channels if x.name is not None and len(x.name) > 0]
 
@@ -37,6 +42,39 @@ class Analyzer:
                     measured_idx = channel_idx_map[measured.channel]
                     measured_value = float(cols[measured_idx])
                     measured.add_value(measure_time, measured_value)
+
+    def i2c_analyzer(self, measure_seconds: float = 2, output_path: str = "."):
+        with automation.Manager.connect(port=self.port) as manager:
+            channels_to_analyze = self.__i2c_channels()
+
+            device_configuration = automation.LogicDeviceConfiguration(
+                enabled_analog_channels=channels_to_analyze,
+                analog_sample_rate=self.analog_sample_rate,
+            )
+
+            capture_configuration = automation.CaptureConfiguration(
+                capture_mode=automation.TimedCaptureMode(duration_seconds=measure_seconds)
+            )
+            
+            with manager.start_capture(
+                    device_id=self.analyzer_device_id,
+                    device_configuration=device_configuration,
+                    capture_configuration=capture_configuration) as capture:
+
+                capture.wait()
+
+                i2c_analyzer = capture.add_analzyer('I2C', label=f'I2C-test', setting={
+                'SDA': 0,
+                'SCL': 1
+                })
+
+                out_dir = os.path.join(os.getcwd(), f'{output_path}')
+                os.makedirs(out_dir)
+
+                capture_filepath = os.path.join(out_dir, 'i2c.sal')
+                capture.export_data_table(filepath=capture_filepath,
+                analyzers=[i2c_analyzer])
+            
 
     def analyze(self, measure_seconds: float = 2, output_path: str = "."):
         with automation.Manager.connect(port=self.port) as manager:

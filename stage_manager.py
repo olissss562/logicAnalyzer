@@ -42,7 +42,7 @@ class StageManager:
             measured_channels.append(MeasuredChannel(channel.name, channel.index, tuple(channel.threshold)))
 
         a = Analyzer(measured_channels)
-        a.analyze(measure_seconds=1, output_path=output_path)
+        a.analyze(measure_seconds=0.00000001, output_path=output_path)
 
         a.write_data_to_txt(output_path)
 
