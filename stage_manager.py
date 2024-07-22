@@ -1,6 +1,7 @@
 from config import *
+from typing import List
 from analyzer import Analyzer
-from channel import MeasuredChannel
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c 
 import time
 
 class StageManager:
@@ -8,6 +9,37 @@ class StageManager:
         self.stages = config.stages
         self.output_path = output_path
     pass
+
+    def __measurable_channels(self, stage_channels) -> List[MeasuredChannel]:
+        """
+            Converts config channels to MeasuredChannel type.
+            Filters out channels without a name.
+
+            Parameters
+            ----------
+            stage_channels : AnalyzerChannelAnalog | AnalyzerChannelI2c 
+                List of stage channels
+        """
+        measurable_channels = []
+
+        for channel in stage_channels:
+            if channel.name is None or len(channel.name) < 0:
+                continue
+
+            match channel:
+                case AnalyzerChannelAnalog():
+                    measurable_channels.append(MeasuredChannelAnalog(channel.name, channel.analog_index, tuple(channel.threshold)))
+
+                case AnalyzerChannelI2c():
+                    measurable_channels.append(MeasuredChannelI2c(channel.name, channel.sda, channel.scl))
+                
+                case _:
+                    raise Exception(f'Invalid channel type {type(channel)}')
+
+        return measurable_channels
+
+
+
 
     def run_stage(self, to_run: int | str):
         """
@@ -36,12 +68,9 @@ class StageManager:
 
         t = time.process_time()
 
-        measured_channels = []
+        measurable_channels = self.__measurable_channels(stage.channels)    
 
-        for channel in stage.channels:
-            measured_channels.append(MeasuredChannel(channel.name, channel.index, tuple(channel.threshold)))
-
-        a = Analyzer(measured_channels)
+        a = Analyzer(measurable_channels)
         a.analyze(measure_seconds=0.00000001, output_path=output_path)
 
         a.write_data_to_txt(output_path)

@@ -4,7 +4,7 @@ import os.path
 from datetime import datetime
 from typing import Tuple, List
 import json
-from channel import MeasuredChannel
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c
 
 class Analyzer:
     def __init__(self, channels: List[MeasuredChannel], analyzer_device_id: str = 'B1403E0AA5B66EE1', port: int = 10430, analog_sample_rate: int = 781250):
@@ -14,10 +14,13 @@ class Analyzer:
         self.channels = channels
 
 
-    def __i2c_channels(self):
-        return [x.channel for x in self.channels if 'I2C' in x.name]
+    def __i2c_channels(self) -> List[MeasuredChannelI2c]:
+        return [x for x in self.channels if type(x) == MeasuredChannelI2c]
 
+    def __analog_channels(self) -> List[MeasuredChannelAnalog]:
+        return [x for x in self.channels if type(x) == MeasuredChannelAnalog]
 
+    # TODO: Odstranit, stara se o to stage manager
     def __valid_channels(self) -> List[int]:
         return [x.channel for x in self.channels if x.name is not None and len(x.name) > 0]
 
@@ -67,6 +70,7 @@ class Analyzer:
                 'SDA': 0,
                 'SCL': 1
                 })
+
 
                 out_dir = os.path.join(os.getcwd(), f'{output_path}')
                 os.makedirs(out_dir)

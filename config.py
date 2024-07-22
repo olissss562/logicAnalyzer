@@ -3,16 +3,23 @@ from dataclasses_json import dataclass_json
 
 @dataclass_json
 @dataclass
-class AnalyzerChannel:
+class AnalyzerChannelAnalog:
     name: str
-    index: int
+    analog_index: int
     threshold: list[float | None]
+
+@dataclass_json
+@dataclass
+class AnalyzerChannelI2c:
+    name: str
+    sda: int
+    scl: int
 
 @dataclass_json
 @dataclass
 class AnalyzerStage:
     name: str
-    channels: list[AnalyzerChannel]
+    channels: list[AnalyzerChannelAnalog | AnalyzerChannelI2c]
 
 @dataclass_json
 @dataclass

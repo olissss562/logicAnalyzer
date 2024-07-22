@@ -1,10 +1,9 @@
 from typing import Tuple, List
+from pathlib import Path
 
 class MeasuredChannel:
-    def __init__(self, name: str, channel: int, threshold: Tuple[float, float] = None):
-        self.threshold = threshold
+    def __init__(self, name: str):
         self.name = name
-        self.channel = channel
         self.data = {}
 
     def add_value(self, time_s: float, value: float):
@@ -12,6 +11,21 @@ class MeasuredChannel:
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
+
+    def __graph(self):
+        pass
+
+    def save_graph_to_file(self, path: Path):
+        pass
+
+    def show_graph(self):
+        pass
+
+class MeasuredChannelAnalog(MeasuredChannel):
+    def __init__(self, name: str, channel: int, threshold: Tuple[float, float] = None):
+        super().__init__(name)
+        self.threshold = threshold
+        self.channel = channel
 
     def max(self) -> float:
         return max(self.data.values())
@@ -31,3 +45,11 @@ class MeasuredChannel:
                     (self.threshold[1] is not None and value > self.threshold[1]):
                 return "Je mimo mez thresholdu"
         return "Je v mezi thresholdu"
+
+
+
+class MeasuredChannelI2c(MeasuredChannel):
+    def __init__(self, name: str, sda: int, scl: int):
+        super().__init__(name)
+        self.sda = sda
+        self.scl = scl
