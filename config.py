@@ -19,6 +19,7 @@ class AnalyzerChannelI2c:
 @dataclass
 class AnalyzerStage:
     name: str
+    duration: float
     channels: list[AnalyzerChannelAnalog | AnalyzerChannelI2c]
 
 @dataclass_json

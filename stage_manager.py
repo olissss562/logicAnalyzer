@@ -71,13 +71,17 @@ class StageManager:
         measurable_channels = self.__measurable_channels(stage.channels)    
 
         a = Analyzer(measurable_channels)
-        a.analyze(measure_seconds=0.00000001, output_path=output_path)
+        a.analyze(measure_seconds=stage.duration, output_path=output_path)
 
         a.write_data_to_txt(output_path)
 
 
         for channel in a.channels:
-            print(f'{channel.name}, Channel {channel.channel}')
+            # TODO: Odstranit tento hack
+            if type(channel) == MeasuredChannelI2c:
+                print("I2C Channel printout stats skipped")
+                continue
+            print(f'{channel.name}, Channel {channel.pin}')
             print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}')
 
         elapsed = time.process_time() - t

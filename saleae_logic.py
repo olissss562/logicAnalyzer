@@ -1,15 +1,16 @@
 import os.path
+from pathlib import Path
 from datetime import datetime
 import json
 import argparse
 from config import *
 from stage_manager import StageManager
 
-CONFIG_PATH = "./config.json"  
-OUTPUT_PATH = f"./output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+CONFIG_PATH = Path("./config.json")  
+OUTPUT_PATH = Path(f"./output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}")
 
-def load_config(config_path: str) -> AnalyzerConfig:
-    if not os.path.isfile(CONFIG_PATH):
+def load_config(config_path: Path) -> AnalyzerConfig:
+    if not CONFIG_PATH.exists():
         raise Exception(f"No configuration file found")
 
     with open(CONFIG_PATH, "r") as f:
@@ -24,10 +25,10 @@ def main():
     global CONFIG_PATH
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("-o", "--output", dest="output", type=str,
+    parser.add_argument("-o", "--output", dest="output", type=Path,
                         help="Output directory path")
 
-    parser.add_argument("-c", "--config", dest="config", type=str,
+    parser.add_argument("-c", "--config", dest="config", type=Path,
                         help="Configuration path")
     
     parser.add_argument("-s", "--stage", dest="stage", type=str,

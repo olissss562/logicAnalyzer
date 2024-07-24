@@ -8,6 +8,11 @@ class MeasuredChannel:
 
     def add_value(self, time_s: float, value: float):
         self.data[time_s] = value
+    
+    def add_values(self, time_s: List[float], values: List[float]):
+        new_data = {k: v for k, v in zip(time_s, values)}
+        self.data.update(new_data)
+        pass
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
@@ -22,10 +27,10 @@ class MeasuredChannel:
         pass
 
 class MeasuredChannelAnalog(MeasuredChannel):
-    def __init__(self, name: str, channel: int, threshold: Tuple[float, float] = None):
+    def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None):
         super().__init__(name)
         self.threshold = threshold
-        self.channel = channel
+        self.pin = analog_index
 
     def max(self) -> float:
         return max(self.data.values())
