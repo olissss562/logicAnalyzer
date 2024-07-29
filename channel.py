@@ -12,7 +12,6 @@ class MeasuredChannel:
     def add_values(self, time_s: List[float], values: List[float]):
         new_data = {k: v for k, v in zip(time_s, values)}
         self.data.update(new_data)
-        pass
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]

@@ -15,11 +15,12 @@ class RawData:
     def __init__(self, analog_path: Path = None):
         self.analog_path = analog_path
 
+#analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
 class Analyzer:
     def __init__(self, channels: List[MeasuredChannel], analyzer_device_id: str = 'B1403E0AA5B66EE1', port: int = 10430, analog_sample_rate: int = 781250):
         self.port = port
         self.analyzer_device_id = analyzer_device_id
-        self.analog_sample_rate = analog_sample_rate
+        self.analog_sample_rate = analog_sample_rate 
         self.channels = channels
 
     def __filter_measured_channels(self, _type) -> List:
@@ -42,35 +43,18 @@ class Analyzer:
             Processing of analog data
         """
 
+        # Processing analog data
         df = pd.read_csv(raw_data.analog_path)
-        time_col = df['Time [s]'].tolist()
-        print(time_col)
-        
-        exit()
-        with open(raw_data.analog_path, "r") as f:
-            header_cols = f.readline().replace('\n', '').split(',')
-            channel_idx_map = {}
+        time_column = df['Time [s]'].tolist()
+        for channel_column in df.columns[1:]:
+            channel_num = int(channel_column.split(' ')[1])
 
-            for i in range(1, len(header_cols)):
-                channel_str = header_cols[i]
-                channel_num = int(channel_str.split(' ')[1])
-                channel_idx_map[channel_num] = i
-
-            for line in f:
-                cols = line.replace('\n', '').split(',')
-                if len(cols) < 2:
+            for channel in self.__analog_measured_channels():
+                if channel.pin != channel_num:
                     continue
 
-                measure_time = float(cols[0])
-
-                for measured in self.channels:
-                    # TODO: Odstranit tento hack
-                    if type(measured) == MeasuredChannelI2c:
-                        continue
-
-                    measured_idx = channel_idx_map[measured.pin]
-                    measured_value = float(cols[measured_idx])
-                    measured.add_value(measure_time, measured_value)
+                channel_values = df[channel_column].tolist()
+                channel.add_values(time_column, channel_values)
 
     def __capture_data(self, measure_seconds, output_path) -> RawData:
         with automation.Manager.connect(port=self.port) as manager:
@@ -91,6 +75,12 @@ class Analyzer:
                     capture_configuration=capture_configuration) as capture:
 
                 capture.wait()
+
+                '''if channel in self.__i2c_measured_channels():
+                    i2c_analzyer = capture.add_analyzer('I2C', label=f'{self.channels.name}', settings={
+                        'SDA': MeasuredChannelI2c.sda,
+                        'SCL': MeasuredChannelI2c.scl                  
+                    })'''
 
                 saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
                 os.makedirs(saleae_output_dir)
@@ -114,11 +104,7 @@ class Analyzer:
         
         os.makedirs(analog_mereni_path, exist_ok=True)
         
-        for channel in self.channels:
-            # TODO: Odstranit tento hack
-            if type(channel) == MeasuredChannelI2c:
-                print("I2C write_data_to_txt skipped")
-                continue
+        for channel in self.__analog_measured_channels():
             file_path = os.path.join(analog_mereni_path, f"{channel.name}-{output_suffix}")
             with open(file_path, 'w') as f:
                 f.write(f'Kanál: {channel.name}, Index kanálu: {channel.pin}\n')
@@ -129,3 +115,9 @@ class Analyzer:
                 f.write(f'{"Čas": <15} | Hodnota\n')
                 for time_s, value in channel.data.items():
                     f.write(f'{time_s: <15} | {value}\n')
+
+    def print_stats(self):
+        for channel in self.__analog_measured_channels():
+            
+            print(f'{channel.name}, Channel {channel.pin}')
+            print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}\n')

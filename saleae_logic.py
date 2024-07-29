@@ -16,8 +16,10 @@ def load_config(config_path: Path) -> AnalyzerConfig:
     with open(CONFIG_PATH, "r") as f:
         buffer = f.read()
         config = AnalyzerConfig.from_json(buffer)
+        print('config: ', config)
 
     return config
+
 
 
 def main():
