@@ -1,7 +1,7 @@
 from config import *
 from typing import List
 from analyzer import Analyzer
-from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c 
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c, MeasuredChannelTrimmer
 import time
 
 class StageManager:
@@ -33,6 +33,9 @@ class StageManager:
                 case AnalyzerChannelI2c():
                     measurable_channels.append(MeasuredChannelI2c(channel.name, channel.sda, channel.scl))
                 
+                case AnalyzerChannelTrimmer():
+                    measurable_channels.append(MeasuredChannelTrimmer(channel.name, channel.analog_index))
+
                 case _:
                     raise Exception(f'Invalid channel type {type(channel)}')
 
@@ -53,7 +56,10 @@ class StageManager:
         stage = None
 
         if type(to_run) == int:
-            stage = self.stages[to_run]
+            try:
+                stage = self.stages[to_run]
+            except:
+                raise Exception(f"Stage {to_run} not found")
         else:
             for item in self.stages:
                 if item.name == to_run:
@@ -70,7 +76,7 @@ class StageManager:
 
         measurable_channels = self.__measurable_channels(stage.channels)    
 
-        a = Analyzer(measurable_channels)
+        a = Analyzer(measurable_channels, analyzer_device_id="F4241")
         a.analyze(measure_seconds=stage.duration, output_path=output_path)
 
         a.write_data_to_txt(output_path)

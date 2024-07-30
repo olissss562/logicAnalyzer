@@ -16,7 +16,6 @@ def load_config(config_path: Path) -> AnalyzerConfig:
     with open(CONFIG_PATH, "r") as f:
         buffer = f.read()
         config = AnalyzerConfig.from_json(buffer)
-        print('config: ', config)
 
     return config
 
@@ -48,8 +47,13 @@ def main():
 
     stage_manager = StageManager(config, output_path=OUTPUT_PATH)
 
-    if args.stage is not None:
-        stage_manager.run_stage(args.stage)
+    stage = args.stage
+
+    if stage is not None:
+        if stage.isdigit():
+            stage = int(stage)
+
+        stage_manager.run_stage(stage)
     else:
         stage_manager.run_all()
 

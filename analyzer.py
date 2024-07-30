@@ -5,8 +5,10 @@ from pathlib import Path
 from datetime import datetime
 from typing import Tuple, List
 import json
-from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c, MeasuredChannelTrimmer
 import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.animation as animation
 
 class RawData:
     """
@@ -21,6 +23,7 @@ class Analyzer:
         self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
+        self.digital_sample_rate = 6250000
         self.channels = channels
 
     def __filter_measured_channels(self, _type) -> List:
@@ -31,12 +34,41 @@ class Analyzer:
 
     def __i2c_measured_channels(self) -> List[MeasuredChannelI2c]:
         return self.__filter_measured_channels(MeasuredChannelI2c)
+    
+    def __trimmer_measured_channel(self) -> List[MeasuredChannelTrimmer]:
+        return self.__filter_measured_channels(MeasuredChannelTrimmer)
 
     def __analog_measured_channels(self) -> List[MeasuredChannelAnalog]:
         return self.__filter_measured_channels(MeasuredChannelAnalog)
 
     def __analog_channels_pins(self) -> List[int]:
-        return [x.pin for x in self.__analog_measured_channels()]
+        return [x.pin for x in self.__analog_measured_channels() or self.__trimmer_measured_channel()]
+
+    def __digital_channels_pins(self) -> List[int]:
+        pins = []
+
+        for channel in self.__i2c_measured_channels():
+            pins.append(channel.sda)
+            pins.append(channel.scl)
+
+        return pins
+    
+    def animate(self):
+        fig = plt.figure()
+        ax1 = fig.add_subplot(1,1,1)
+        pullData = open("sampleText.txt","r").read()
+        dataArray = pullData.split('\n')
+        time_x = []
+        data_y = []
+        for eachLine in dataArray:
+            if len(eachLine)>1:
+                x,y = eachLine.split(',')
+                time_x.append(int(x))
+                data_y.append(int(y))
+        ax1.clear()
+        ax1.plot(time_x,data_y)
+        ani = animation.FuncAnimation(fig, self.animate, interval=1000)
+        plt.show()  
 
     def __process_data(self, raw_data: RawData):
         """
@@ -56,13 +88,22 @@ class Analyzer:
                 channel_values = df[channel_column].tolist()
                 channel.add_values(time_column, channel_values)
 
+    def __I2C_analyzer(self, capture, channel: MeasuredChannelI2c):
+        return capture.add_analyzer('I2C', label=f'{channel.name}', settings={
+                        'SDA': channel.sda,
+                        'SCL': channel.scl                  
+                    })
+
     def __capture_data(self, measure_seconds, output_path) -> RawData:
         with automation.Manager.connect(port=self.port) as manager:
-            channels_to_analyze = self.__analog_channels_pins()
+            analog_channels = self.__analog_channels_pins()
+            digital_channels = self.__digital_channels_pins()
 
             device_configuration = automation.LogicDeviceConfiguration(
-                enabled_analog_channels=channels_to_analyze,
+                enabled_analog_channels=analog_channels,
+                enabled_digital_channels=digital_channels,
                 analog_sample_rate=self.analog_sample_rate,
+                digital_sample_rate=self.digital_sample_rate,
             )
 
             capture_configuration = automation.CaptureConfiguration(
@@ -76,16 +117,19 @@ class Analyzer:
 
                 capture.wait()
 
-                '''if channel in self.__i2c_measured_channels():
-                    i2c_analzyer = capture.add_analyzer('I2C', label=f'{self.channels.name}', settings={
-                        'SDA': MeasuredChannelI2c.sda,
-                        'SCL': MeasuredChannelI2c.scl                  
-                    })'''
+                analyzers = []
+
+                for channel in self.__i2c_measured_channels():
+                    analyzers.append(self.__I2C_analyzer(capture, channel))
 
                 saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
+                analyzer_output_dir = os.path.join(saleae_output_dir, "analyzers.csv")
                 os.makedirs(saleae_output_dir)
 
-                capture.export_raw_data_csv(directory=saleae_output_dir, analog_channels=channels_to_analyze)
+                if len(analyzers):
+                    capture.export_data_table(analyzer_output_dir, analyzers)
+
+                capture.export_raw_data_csv(directory=saleae_output_dir, analog_channels=analog_channels)
                 analog_filepath = os.path.join(saleae_output_dir, 'analog.csv')
 
                 capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')

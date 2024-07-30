@@ -10,6 +10,12 @@ class AnalyzerChannelAnalog:
 
 @dataclass_json
 @dataclass
+class AnalyzerChannelTrimmer:
+    name: str
+    analog_index: int
+
+@dataclass_json
+@dataclass
 class AnalyzerChannelI2c:
     name: str
     sda: int
@@ -20,7 +26,7 @@ class AnalyzerChannelI2c:
 class AnalyzerStage:
     name: str
     duration: float
-    channels: list[AnalyzerChannelAnalog | AnalyzerChannelI2c]
+    channels: list[AnalyzerChannelAnalog | AnalyzerChannelI2c | AnalyzerChannelTrimmer]
 
 @dataclass_json
 @dataclass

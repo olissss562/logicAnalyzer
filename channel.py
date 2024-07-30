@@ -25,6 +25,11 @@ class MeasuredChannel:
     def show_graph(self):
         pass
 
+class MeasuredChannelTrimmer(MeasuredChannel):
+    def __init__(self, name: str, analog_index: int):
+        super().__init__(name)
+        self.analog_index = analog_index
+
 class MeasuredChannelAnalog(MeasuredChannel):
     def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None):
         super().__init__(name)
