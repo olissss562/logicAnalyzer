@@ -1,5 +1,6 @@
 from typing import Tuple, List
 from pathlib import Path
+from dataclasses import dataclass
 
 class MeasuredChannel:
     def __init__(self, name: str):
@@ -16,6 +17,9 @@ class MeasuredChannel:
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
 
+    def keys(self) -> [int]:
+        return [key for key in sorted(self.data.keys())]
+
     def __graph(self):
         pass
 
@@ -28,7 +32,10 @@ class MeasuredChannel:
 class MeasuredChannelTrimmer(MeasuredChannel):
     def __init__(self, name: str, analog_index: int):
         super().__init__(name)
-        self.analog_index = analog_index
+        self.pin = analog_index
+
+    def average(self) -> float:
+        return sum(self.data.values()) / len(self.data.values())
 
 class MeasuredChannelAnalog(MeasuredChannel):
     def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None):
@@ -54,11 +61,3 @@ class MeasuredChannelAnalog(MeasuredChannel):
                     (self.threshold[1] is not None and value > self.threshold[1]):
                 return "Je mimo mez thresholdu"
         return "Je v mezi thresholdu"
-
-
-
-class MeasuredChannelI2c(MeasuredChannel):
-    def __init__(self, name: str, sda: int, scl: int):
-        super().__init__(name)
-        self.sda = sda
-        self.scl = scl

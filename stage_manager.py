@@ -1,8 +1,9 @@
 from config import *
 from typing import List
 from analyzer import Analyzer
-from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelI2c, MeasuredChannelTrimmer
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
 import time
+import os
 
 class StageManager:
     def __init__(self, config: AnalyzerConfig, output_path: str):
@@ -30,9 +31,6 @@ class StageManager:
                 case AnalyzerChannelAnalog():
                     measurable_channels.append(MeasuredChannelAnalog(channel.name, channel.analog_index, tuple(channel.threshold)))
 
-                case AnalyzerChannelI2c():
-                    measurable_channels.append(MeasuredChannelI2c(channel.name, channel.sda, channel.scl))
-                
                 case AnalyzerChannelTrimmer():
                     measurable_channels.append(MeasuredChannelTrimmer(channel.name, channel.analog_index))
 
@@ -70,20 +68,20 @@ class StageManager:
 
         print(f'Running stage {stage.name}')
 
-        output_path = f'{self.output_path}/{stage.name}'
+        output_path = os.path.join(f'{self.output_path}/{stage.name}')
 
         t = time.process_time()
 
         measurable_channels = self.__measurable_channels(stage.channels)    
 
-        a = Analyzer(measurable_channels, analyzer_device_id="F4241")
-        a.analyze(measure_seconds=stage.duration, output_path=output_path)
+        a = Analyzer(measurable_channels, analyzer_device_id="")
+        a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, output_path=output_path)
 
         a.write_data_to_txt(output_path)
         a.print_stats()
 
         elapsed = time.process_time() - t
-        print(f'Processing stage {stage.name} elapsed {elapsed}s')
+        print(f'Processing stage {stage.name} elapsed {elapsed}s\n')
 
     def run_all(self):
         """
