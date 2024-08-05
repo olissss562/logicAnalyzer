@@ -40,7 +40,6 @@ class Analyzer:
 
     def __analog_channels_pins(self) -> List[int]:
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
-        + [x.pin for x in self.__i2c_measured_channels]
 
     def __process_data(self, raw_data: RawData):
         """
@@ -103,7 +102,7 @@ class Analyzer:
         plt.ylabel("Voltage")
         plt.title("Analog")
 
-        for channel in self.__analog_measured_channels() or self.__trimmer_measured_channel():
+        for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             plt.plot(channel.keys(), channel.values(), label=channel.name)
         
         plt.legend()

@@ -4,6 +4,7 @@ from analyzer import Analyzer
 from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
 import time
 import os
+from pathlib import Path
 
 class StageManager:
     def __init__(self, config: AnalyzerConfig, output_path: str):
@@ -68,13 +69,13 @@ class StageManager:
 
         print(f'Running stage {stage.name}')
 
-        output_path = os.path.join(f'{self.output_path}/{stage.name}')
+        output_path = Path(os.path.join(f'{self.output_path}/{stage.name}'))
 
         t = time.process_time()
 
         measurable_channels = self.__measurable_channels(stage.channels)    
 
-        a = Analyzer(measurable_channels, analyzer_device_id="")
+        a = Analyzer(measurable_channels, analyzer_device_id="F4241")
         a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, output_path=output_path)
 
         a.write_data_to_txt(output_path)
