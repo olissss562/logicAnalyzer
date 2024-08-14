@@ -9,6 +9,7 @@ from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimm
 import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
+from key_stopper import KeyStopper
 
 class RawData:
     """
@@ -31,7 +32,7 @@ class Analyzer:
             Generic filter that filters out list of measured channels by type
         """
         return [channel for channel in self.channels if type(channel) in klass]
-    
+
     def __trimmer_measured_channel(self) -> List[MeasuredChannelTrimmer]:
         return self.__filter_measured_channels(MeasuredChannelTrimmer)
 
@@ -45,21 +46,26 @@ class Analyzer:
         """
             Processing of analog data
         """
+        print('Processing data')
 
-        # Processing analog data
         df = pd.read_csv(raw_data.analog_path)
         time_column = df['Time [s]'].tolist()
         for channel_column in df.columns[1:]:
             channel_num = int(channel_column.split(' ')[1])
 
+            channel: MeasuredChannel
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
                 if channel.pin != channel_num:
                     continue
 
                 channel_values = df[channel_column].tolist()
                 channel.add_values(time_column, channel_values)
+                channel.filter_data(1)
+
+        print('Data have been successfully processed')
 
     def __capture_data(self, measure_seconds, output_path) -> RawData:
+        print('Starting measurement')
         with automation.Manager.connect(port=self.port) as manager:
             analog_channels = self.__analog_channels_pins()
 
@@ -89,6 +95,7 @@ class Analyzer:
                 capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
                 capture.save_capture(filepath=capture_filepath)
 
+                print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
     def analyze(self, measure_seconds: float, show_graph: bool, output_path: str = "."):
@@ -104,10 +111,9 @@ class Analyzer:
 
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             plt.plot(channel.keys(), channel.values(), label=channel.name)
-        
-        plt.legend()
-        plt.show()  
 
+        plt.legend()
+        plt.show()
 
     def write_data_to_txt(self, output_path: str):
         output_suffix = f'{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.txt'

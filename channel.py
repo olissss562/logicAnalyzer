@@ -7,12 +7,28 @@ class MeasuredChannel:
         self.name = name
         self.data = {}
 
-    def add_value(self, time_s: float, value: float):
-        self.data[time_s] = value
-    
     def add_values(self, time_s: List[float], values: List[float]):
         new_data = {k: v for k, v in zip(time_s, values)}
         self.data.update(new_data)
+
+    def filter_data(self, distance: float):
+        timestamps = list(self.data.keys())
+        values =   list(self.data.values())
+
+        size = len(timestamps)
+
+        if size == 0:
+            return
+
+        new_timestamps = [timestamps[0]]
+        new_values = [values[0]]
+
+        for n in range(size):
+            if abs(values[n] - new_values[-1]) > distance or n == size - 1:
+                new_timestamps.append(timestamps[n]) 
+                new_values.append(values[n])
+
+        self.data = {k: v for k, v in zip(new_timestamps, new_values)}
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
