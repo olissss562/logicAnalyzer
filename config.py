@@ -20,6 +20,7 @@ class AnalyzerStage:
     name: str
     duration: float
     show_graph: bool
+    show_live_graph: bool
     channels: list[AnalyzerChannelAnalog | AnalyzerChannelTrimmer]
 
 @dataclass_json

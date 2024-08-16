@@ -8,8 +8,9 @@ import json
 from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
 import pandas as pd
 import matplotlib.pyplot as plt
-import matplotlib.animation as animation
-from key_stopper import KeyStopper
+from matplotlib.animation import FuncAnimation as animation
+import threading
+
 
 class RawData:
     """
@@ -33,7 +34,7 @@ class Analyzer:
         """
         return [channel for channel in self.channels if type(channel) in klass]
 
-    def __trimmer_measured_channel(self) -> List[MeasuredChannelTrimmer]:
+    def __trimmer_measured_channels(self) -> List[MeasuredChannelTrimmer]:
         return self.__filter_measured_channels(MeasuredChannelTrimmer)
 
     def __analog_measured_channels(self) -> List[MeasuredChannelAnalog]:
@@ -64,7 +65,7 @@ class Analyzer:
 
         print('Data have been successfully processed')
 
-    def __capture_data(self, measure_seconds, output_path) -> RawData:
+    def __capture_data(self, measure_seconds: float, output_path: str) -> RawData:
         print('Starting measurement')
         with automation.Manager.connect(port=self.port) as manager:
             analog_channels = self.__analog_channels_pins()
@@ -87,7 +88,7 @@ class Analyzer:
 
                 saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
 
-                os.makedirs(saleae_output_dir)
+                os.makedirs(saleae_output_dir, exist_ok=True)
                 
                 capture.export_raw_data_csv(directory=saleae_output_dir, analog_channels=analog_channels)
                 analog_filepath = os.path.join(saleae_output_dir, 'analog.csv')
@@ -98,22 +99,80 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, output_path: str = "."):
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, output_path: str = "."):
         raw_data = self.__capture_data(measure_seconds, output_path)
         self.__process_data(raw_data)
-        if show_graph == True:
+
+        if show_graph:
             self.__plot_data()
+
+        elif show_live_graph:
+            self.__plot_live_data(output_path=output_path)
 
     def __plot_data(self):
         plt.xlabel("Time [s]")
         plt.ylabel("Voltage")
         plt.title("Analog")
 
+        lines = []
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             plt.plot(channel.keys(), channel.values(), label=channel.name)
 
         plt.legend()
         plt.show()
+    
+    def __plot_live_data(self, output_path: str):
+
+        fig, axis = plt.subplots()
+
+        channels_data = {}
+        time_data = []
+        
+        channel_list = self.__filter_measured_channels(MeasuredChannelTrimmer)
+        for channel in channel_list:
+            channels_data[channel.name] = []
+
+        thread_data = { 'stop': False, 'data_updated': False }
+
+        def thread_analyze():
+            while True:
+                if thread_data['stop']:
+                    return
+
+                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path)
+
+                thread_data['data_updated'] = True
+
+        analyze_thread = threading.Thread(target=thread_analyze)
+        analyze_thread.start()
+
+        def update(frame):
+            
+            if not thread_data['data_updated']:
+                return
+
+            time_updated = False
+
+            for channel in channel_list:
+                if not time_updated:
+                    time_data.append(frame)
+                    time_updated = True
+
+                channel_data = channels_data[channel.name]
+                channel_data.append(channel.average())
+                plt.plot(time_data, channel_data, label = channel.name)
+
+            thread_data['data_updated'] = False
+
+        anim = animation(fig, update, frames = None, interval=50)
+        plt.xlabel('Time [s]')
+        plt.ylabel('Voltage')
+        plt.title('Trimmer')
+        plt.legend()
+        plt.show()
+
+        thread_data['stop'] = True
+        analyze_thread.join()
 
     def write_data_to_txt(self, output_path: str):
         output_suffix = f'{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.txt'
