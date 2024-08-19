@@ -99,7 +99,11 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, output_path: str = "."):
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, output_path: str = ".", key_interrupt = bool):
+        if key_interrupt:
+            for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
+                input(f"zapněte světla na channelu {channel.pin}")
+                
         raw_data = self.__capture_data(measure_seconds, output_path)
         self.__process_data(raw_data)
 
