@@ -6,6 +6,7 @@ class MeasuredChannel:
     def __init__(self, name: str):
         self.name = name
         self.data = {}
+        self.data_filtered = {}
 
     def add_values(self, time_s: List[float], values: List[float]):
         new_data = {k: v for k, v in zip(time_s, values)}
@@ -28,7 +29,8 @@ class MeasuredChannel:
                 new_timestamps.append(timestamps[n]) 
                 new_values.append(values[n])
 
-        self.data = {k: v for k, v in zip(new_timestamps, new_values)}
+        self.data_filtered = {k: v for k, v in zip(new_timestamps, new_values)}
+        print("Data are filtered")
 
     def values(self) -> [int]:
         return [self.data[key] for key in sorted(self.data.keys())]
@@ -36,37 +38,42 @@ class MeasuredChannel:
     def keys(self) -> [int]:
         return [key for key in sorted(self.data.keys())]
 
-    def __graph(self):
-        pass
-
-    def save_graph_to_file(self, path: Path):
-        pass
-
-    def show_graph(self):
-        pass
+    def average(self) -> float:
+        return sum(self.data.values()) / len(self.data.values())
 
 class MeasuredChannelTrimmer(MeasuredChannel):
     def __init__(self, name: str, analog_index: int):
         super().__init__(name)
         self.pin = analog_index
 
-    def average(self) -> float:
-        return sum(self.data.values()) / len(self.data.values())
-
 class MeasuredChannelAnalog(MeasuredChannel):
-    def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None):
+    def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None, noise_threshold: float = None):
         super().__init__(name)
         self.threshold = threshold
         self.pin = analog_index
+        self.noise_threshold = noise_threshold
 
     def max(self) -> float:
         return max(self.data.values())
 
     def min(self) -> float:
         return min(self.data.values())
+    
+    def ripple(self):
+        average = self.average()
+        average_upper = average + self.noise_threshold
+        average_lower = average - self.noise_threshold
 
-    def average(self) -> float:
-        return sum(self.data.values()) / len(self.data.values())
+        if self.noise_threshold is None:
+            return "Noise threshold neni zadany"
+
+        for value in self.values():
+
+            if value < average_upper and value > average_lower:
+                return f"Šum je v mezi {self.noise_threshold}V"
+
+            else:
+                return f"Šum není v mezi {self.noise_threshold}V"
 
     def is_out_of_bounds(self) -> str:
         if self.threshold is None:

@@ -61,7 +61,7 @@ class Analyzer:
 
                 channel_values = df[channel_column].tolist()
                 channel.add_values(time_column, channel_values)
-                channel.filter_data(1)
+                channel.filter_data(0.1)
 
         print('Data have been successfully processed')
 
@@ -182,12 +182,14 @@ class Analyzer:
         
         for channel in self.__analog_measured_channels():
             file_path = os.path.join(analog_mereni_path, f"{channel.name}-{output_suffix}")
-            with open(file_path, 'w') as f:
+            with open(file_path, 'w', encoding='utf-8') as f:
                 f.write(f'Kanál: {channel.name}, Index kanálu: {channel.pin}\n')
                 f.write(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}\n')
                 f.write(f'thresholdy: ({channel.threshold[0]}, {channel.threshold[1]})\n')
                 if channel.threshold is not None:
-                    f.write(f'test thresholdů: {channel.is_out_of_bounds()}\n\n')
+                    f.write(f'test thresholdů: {channel.is_out_of_bounds()}\n')
+                if channel.noise_threshold is not None:
+                    f.write(f'šum: {channel.ripple()}\n\n')
                 f.write(f'{"Čas": <15} | Hodnota\n')
                 for time_s, value in channel.data.items():
                     f.write(f'{time_s: <15} | {value}\n')
@@ -196,4 +198,4 @@ class Analyzer:
         for channel in self.__analog_measured_channels():
             
             print(f'{channel.name}, Channel {channel.pin}')
-            print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}\n')
+            print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}, Šum: {channel.ripple()}\n')

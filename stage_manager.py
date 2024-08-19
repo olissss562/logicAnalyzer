@@ -30,7 +30,7 @@ class StageManager:
 
             match channel:
                 case AnalyzerChannelAnalog():
-                    measurable_channels.append(MeasuredChannelAnalog(channel.name, channel.analog_index, tuple(channel.threshold)))
+                    measurable_channels.append(MeasuredChannelAnalog(channel.name, channel.analog_index, tuple(channel.threshold), channel.noise_threshold))
 
                 case AnalyzerChannelTrimmer():
                     measurable_channels.append(MeasuredChannelTrimmer(channel.name, channel.analog_index))

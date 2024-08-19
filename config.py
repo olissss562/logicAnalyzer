@@ -7,6 +7,7 @@ class AnalyzerChannelAnalog:
     name: str
     analog_index: int
     threshold: list[float | None]
+    noise_threshold: float | None
 
 @dataclass_json
 @dataclass
