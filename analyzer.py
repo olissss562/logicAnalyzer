@@ -89,7 +89,8 @@ class Analyzer:
                 saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
 
                 os.makedirs(saleae_output_dir, exist_ok=True)
-                
+
+                #capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
                 capture.export_raw_data_csv(directory=saleae_output_dir, analog_channels=analog_channels)
                 analog_filepath = os.path.join(saleae_output_dir, 'analog.csv')
 
@@ -99,7 +100,7 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, output_path: str = ".", key_interrupt = bool):
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, output_path: str = "."):
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
                 input(f"zapněte světla na channelu {channel.pin}")
@@ -143,7 +144,7 @@ class Analyzer:
                 if thread_data['stop']:
                     return
 
-                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path)
+                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False)
 
                 thread_data['data_updated'] = True
 
@@ -202,4 +203,7 @@ class Analyzer:
         for channel in self.__analog_measured_channels():
             
             print(f'{channel.name}, Channel {channel.pin}')
-            print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}, Šum: {channel.ripple()}\n')
+            if channel.noise_threshold is not None:
+                print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}, Šum: {channel.ripple()}\n')
+            else:
+                print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}\n')
