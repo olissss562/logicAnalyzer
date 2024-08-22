@@ -1,6 +1,7 @@
 import time
 from saleae import automation
 import os.path
+import subprocess
 from pathlib import Path
 from datetime import datetime
 from typing import Tuple, List
@@ -10,7 +11,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation as animation
 import threading
-
+from binary_parser import AnalogBinaryParser, AnalogData
 
 class RawData:
     """
@@ -21,12 +22,13 @@ class RawData:
 
 #analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
 class Analyzer:
-    def __init__(self, channels: List[MeasuredChannel], analyzer_device_id: str = 'B1403E0AA5B66EE1', port: int = 10430, analog_sample_rate: int = 781250):
+    def __init__(self, channels: List[MeasuredChannel], logic_path: str, analyzer_device_id: str = 'B1403E0AA5B66EE1',  port: int = 10430, analog_sample_rate: int = 781250):
         self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
         self.digital_sample_rate = 6250000
         self.channels = channels
+        self.logic_path = logic_path
 
     def __filter_measured_channels(self, *klass) -> List:
         """
@@ -42,6 +44,15 @@ class Analyzer:
 
     def __analog_channels_pins(self) -> List[int]:
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
+
+    def __process_binary_data(self, raw_data: RawData):
+        """
+            Processing of binary analog data
+        """
+        p = AnalogBinaryParser(file_path=raw_data.analog_path)
+        data = p.parse_file(filename=filepath)
+        p.print_stats()
+        p.time()
 
     def __process_data(self, raw_data: RawData):
         """
@@ -80,7 +91,7 @@ class Analyzer:
             )
 
             with manager.start_capture(
-                    device_id=self.analyzer_device_id,
+                    #device_id=self.analyzer_device_id,
                     device_configuration=device_configuration,
                     capture_configuration=capture_configuration) as capture:
 
@@ -90,8 +101,7 @@ class Analyzer:
 
                 os.makedirs(saleae_output_dir, exist_ok=True)
 
-                #capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
-                capture.export_raw_data_csv(directory=saleae_output_dir, analog_channels=analog_channels)
+                capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
                 analog_filepath = os.path.join(saleae_output_dir, 'analog.csv')
 
                 capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
@@ -106,7 +116,7 @@ class Analyzer:
                 input(f"zapněte světla na channelu {channel.pin}")
                 
         raw_data = self.__capture_data(measure_seconds, output_path)
-        self.__process_data(raw_data)
+        self.__process_binary_data(raw_data)
 
         if show_graph:
             self.__plot_data()

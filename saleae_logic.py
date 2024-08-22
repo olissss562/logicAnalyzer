@@ -6,6 +6,7 @@ import argparse
 from config import *
 from stage_manager import StageManager
 
+LOGIC_PATH = Path("C:\\Program Files\\Logic\\Logic.exe")
 CONFIG_PATH = Path("./config.json")  
 OUTPUT_PATH = Path(f"./output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}")
 
@@ -22,6 +23,7 @@ def load_config(config_path: Path) -> AnalyzerConfig:
 
 
 def main():
+    global LOGIC_PATH
     global OUTPUT_PATH
     global CONFIG_PATH
 
@@ -45,7 +47,7 @@ def main():
 
     config = load_config(CONFIG_PATH)
 
-    stage_manager = StageManager(config, output_path=OUTPUT_PATH)
+    stage_manager = StageManager(config, output_path=OUTPUT_PATH, logic_path=LOGIC_PATH)
 
     stage = args.stage
 
