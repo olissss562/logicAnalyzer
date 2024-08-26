@@ -29,6 +29,7 @@ class Analyzer:
         self.digital_sample_rate = 6250000
         self.channels = channels
         self.logic_path = logic_path
+        self.analog_binary_path = Path("C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\output\\output-2024-08-20_13-31-37\\stage_Analog\\saleae_data\\analog_0.bin")
 
     def __filter_measured_channels(self, *klass) -> List:
         """
@@ -49,10 +50,16 @@ class Analyzer:
         """
             Processing of binary analog data
         """
-        p = AnalogBinaryParser(file_path=raw_data.analog_path)
-        data = p.parse_file(filename=filepath)
-        p.print_stats()
-        p.time()
+        p = AnalogBinaryParser(file_path=self.analog_binary_path)
+        data: AnalogData = p.parse_file(filename=self.analog_binary_path)
+
+        for time, value in zip(data.timeline, data.samples):
+            print(time, value)
+
+        channel: MeasuredChannel
+        for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
+            channel.add_values(time_s=data.timeline, values=data.samples)
+        
 
     def __process_data(self, raw_data: RawData):
         """
@@ -102,7 +109,8 @@ class Analyzer:
                 os.makedirs(saleae_output_dir, exist_ok=True)
 
                 capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
-                analog_filepath = os.path.join(saleae_output_dir, 'analog.csv')
+                analog_filepath = os.path.join(saleae_output_dir)
+                print(analog_filepath)
 
                 capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
                 capture.save_capture(filepath=capture_filepath)

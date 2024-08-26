@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 from typing import List
 from io import BytesIO
+from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
+
 
 TYPE_DIGITAL = 0
 TYPE_ANALOG = 1
@@ -18,6 +20,16 @@ class AnalogData:
         self.downsample_rate = downsample_rate
         self.num_samples = num_samples
         self.samples = samples
+        self.timeline = []
+
+        self.__generate_timeline()
+
+
+    def __generate_timeline(self):
+        for idx in range(self.num_samples):
+            sample_num = idx * self.downsample_rate
+            time = self.begin_time + (float(sample_num) / self.sample_rate)
+            self.timeline.append(time)
 
 class SaleaeBinaryParser:
     def __init__(self, file_path: Path):
@@ -30,7 +42,7 @@ class SaleaeBinaryParser:
 class AnalogBinaryParser(SaleaeBinaryParser):
     def __init__(self, file_path: Path):
         super().__init__(file_path)
-        
+        self.binary_data = None
 
     def parse(self, stream: BytesIO) -> AnalogData:
         identifier = stream.read(8)
@@ -49,24 +61,25 @@ class AnalogBinaryParser(SaleaeBinaryParser):
 
         return AnalogData(begin_time, sample_rate, downsample, num_samples, samples)
 
+    def parse_file(self, filename) -> AnalogData:
+        with open(filename, 'rb') as f:
+            return self.parse(f)
+
     def print_stats(self):
-        print("Begin time: {}".format(data.begin_time))
-        print("Sample rate: {}".format(data.sample_rate))
-        print("Downsample: {}".format(data.downsample_rate))
-        print("Number of samples: {}".format(data.num_samples))
-        print("  {0:>20} {1:>10}".format("Time", "Voltage"))
+        if self.binary_data: 
+            print("Begin time: {}".format(self.binary_data.begin_time))
+            print("Sample rate: {}".format(self.binary_data.sample_rate))
+            print("Downsample: {}".format(self.binary_data.downsample_rate))
+            print("Number of samples: {}".format(self.binary_data.num_samples))
+            print("  {0:>20} {1:>10}".format("Time", "Voltage"))
+        else:
+            print("No data to print stats for.")
 
-    def time(self):
-        for idx, voltage in enumerate(data.samples):
-            sample_num = idx * data.num_samples
-            time = data.begin_time + (float(sample_num) / data.sample_rate)
-        print(f'{time} - {voltage}')
-
-'''if __name__ == '__main__':
+if __name__ == '__main__':
     data_path = Path('C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\raw_data')
     filepath = Path("C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\raw_data\\analog_1.bin")
 
     p = AnalogBinaryParser(file_path=data_path)
-    data = p.parse_file(filename=filepath)
+    p.parse_file(filename=filepath)
     p.print_stats()
-    p.time()'''
+    p.returning_data()
