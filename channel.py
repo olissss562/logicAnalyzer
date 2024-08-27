@@ -33,10 +33,10 @@ class MeasuredChannel:
         print("Data are filtered")
 
     def values(self) -> [int]:
-        return [self.data[key] for key in sorted(self.data.keys())]
+        return [self.data[key] for key in sorted(self.data_filtered.keys())]
 
     def keys(self) -> [int]:
-        return [key for key in sorted(self.data.keys())]
+        return [key for key in sorted(self.data_filtered.keys())]
 
     def average(self) -> float:
         return sum(self.data.values()) / len(self.data.values())

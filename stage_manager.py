@@ -77,7 +77,7 @@ class StageManager:
         measurable_channels = self.__measurable_channels(stage.channels)    
 
         a = Analyzer(channels=measurable_channels, logic_path=self.logic_path, analyzer_device_id="")
-        a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, show_live_graph=stage.show_live_graph, output_path=output_path, key_interrupt=stage.key_interrupt)
+        a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, show_live_graph=stage.show_live_graph, output_path=output_path, key_interrupt=stage.key_interrupt, data_filter=stage.data_filter)
 
         a.write_data_to_txt(output_path)
         a.print_stats()

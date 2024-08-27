@@ -22,7 +22,8 @@ class AnalyzerStage:
     duration: float
     show_graph: bool
     show_live_graph: bool
-    key_interrupt: bool
+    key_interrupt: bool | str
+    data_filter: float
     channels: list[AnalyzerChannelAnalog | AnalyzerChannelTrimmer]
 
 @dataclass_json

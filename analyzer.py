@@ -12,6 +12,9 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation as animation
 import threading
 from binary_parser import AnalogBinaryParser, AnalogData
+from glob import glob
+
+
 
 class RawData:
     """
@@ -19,6 +22,7 @@ class RawData:
     """
     def __init__(self, analog_path: Path = None):
         self.analog_path = analog_path
+        self.channels_paths = glob(f'{self.analog_path}/*.bin')
 
 #analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
 class Analyzer:
@@ -29,7 +33,6 @@ class Analyzer:
         self.digital_sample_rate = 6250000
         self.channels = channels
         self.logic_path = logic_path
-        self.analog_binary_path = Path("C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\output\\output-2024-08-20_13-31-37\\stage_Analog\\saleae_data\\analog_0.bin")
 
     def __filter_measured_channels(self, *klass) -> List:
         """
@@ -46,20 +49,17 @@ class Analyzer:
     def __analog_channels_pins(self) -> List[int]:
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
 
-    def __process_binary_data(self, raw_data: RawData):
+    def __process_binary_data(self, raw_data: RawData, data_filter):
         """
             Processing of binary analog data
         """
-        p = AnalogBinaryParser(file_path=self.analog_binary_path)
-        data: AnalogData = p.parse_file(filename=self.analog_binary_path)
-
-        for time, value in zip(data.timeline, data.samples):
-            print(time, value)
+        p = AnalogBinaryParser(file_path=raw_data.channels_paths)
+        data: AnalogData = p.parse_file(filename=raw_data.channels_paths)
 
         channel: MeasuredChannel
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             channel.add_values(time_s=data.timeline, values=data.samples)
-        
+            channel.filter_data(data_filter)
 
     def __process_data(self, raw_data: RawData):
         """
@@ -110,7 +110,6 @@ class Analyzer:
 
                 capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
                 analog_filepath = os.path.join(saleae_output_dir)
-                print(analog_filepath)
 
                 capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
                 capture.save_capture(filepath=capture_filepath)
@@ -118,13 +117,13 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, output_path: str = "."):
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, output_path: str = "."):
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
-                input(f"zapněte světla na channelu {channel.pin}")
+                input(f"{key_interrupt} {channel.pin}")
                 
         raw_data = self.__capture_data(measure_seconds, output_path)
-        self.__process_binary_data(raw_data)
+        self.__process_binary_data(raw_data, data_filter)
 
         if show_graph:
             self.__plot_data()
@@ -214,7 +213,7 @@ class Analyzer:
                 if channel.noise_threshold is not None:
                     f.write(f'šum: {channel.ripple()}\n\n')
                 f.write(f'{"Čas": <15} | Hodnota\n')
-                for time_s, value in channel.data.items():
+                for time_s, value in channel.data_filtered.items():
                     f.write(f'{time_s: <15} | {value}\n')
 
     def print_stats(self):

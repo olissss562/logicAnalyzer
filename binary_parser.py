@@ -62,8 +62,9 @@ class AnalogBinaryParser(SaleaeBinaryParser):
         return AnalogData(begin_time, sample_rate, downsample, num_samples, samples)
 
     def parse_file(self, filename) -> AnalogData:
-        with open(filename, 'rb') as f:
-            return self.parse(f)
+        for a in filename:
+            with open(a, 'rb') as f:
+                return self.parse(f)
 
     def print_stats(self):
         if self.binary_data: 

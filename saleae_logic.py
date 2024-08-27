@@ -14,7 +14,7 @@ def load_config(config_path: Path) -> AnalyzerConfig:
     if not CONFIG_PATH.exists():
         raise Exception(f"No configuration file found")
 
-    with open(CONFIG_PATH, "r") as f:
+    with open(CONFIG_PATH, "r", encoding='utf-8') as f:
         buffer = f.read()
         config = AnalyzerConfig.from_json(buffer)
 
