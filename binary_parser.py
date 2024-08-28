@@ -36,8 +36,10 @@ class SaleaeBinaryParser:
         self.file_path = file_path
 
     def parse_file(self, filename) -> AnalogData:
-        with open(filename, 'rb') as f:
-            return self.parse(f)
+        print('Opening file')
+        for a in filename:
+            with open(a, 'rb') as f:
+                return self.parse(f)
 
 class AnalogBinaryParser(SaleaeBinaryParser):
     def __init__(self, file_path: Path):
@@ -45,6 +47,7 @@ class AnalogBinaryParser(SaleaeBinaryParser):
         self.binary_data = None
 
     def parse(self, stream: BytesIO) -> AnalogData:
+        print('Parsing file')
         identifier = stream.read(8)
         if identifier != BINARY_IDENTIFIER:
             raise Exception("Not a saleae file")
@@ -61,11 +64,6 @@ class AnalogBinaryParser(SaleaeBinaryParser):
 
         return AnalogData(begin_time, sample_rate, downsample, num_samples, samples)
 
-    def parse_file(self, filename) -> AnalogData:
-        for a in filename:
-            with open(a, 'rb') as f:
-                return self.parse(f)
-
     def print_stats(self):
         if self.binary_data: 
             print("Begin time: {}".format(self.binary_data.begin_time))
@@ -75,12 +73,3 @@ class AnalogBinaryParser(SaleaeBinaryParser):
             print("  {0:>20} {1:>10}".format("Time", "Voltage"))
         else:
             print("No data to print stats for.")
-
-if __name__ == '__main__':
-    data_path = Path('C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\raw_data')
-    filepath = Path("C:\\Users\\olive\\Desktop\\work\\logic-analyzer\\raw_data\\analog_1.bin")
-
-    p = AnalogBinaryParser(file_path=data_path)
-    p.parse_file(filename=filepath)
-    p.print_stats()
-    p.returning_data()

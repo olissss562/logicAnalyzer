@@ -30,7 +30,6 @@ class Analyzer:
         self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
-        self.digital_sample_rate = 6250000
         self.channels = channels
         self.logic_path = logic_path
 
@@ -53,6 +52,8 @@ class Analyzer:
         """
             Processing of binary analog data
         """
+        print('Processing binary data')
+
         p = AnalogBinaryParser(file_path=raw_data.channels_paths)
         data: AnalogData = p.parse_file(filename=raw_data.channels_paths)
 
@@ -161,7 +162,7 @@ class Analyzer:
                 if thread_data['stop']:
                     return
 
-                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False)
+                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False, data_filter=0)
 
                 thread_data['data_updated'] = True
 
