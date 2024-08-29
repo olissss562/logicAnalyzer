@@ -32,18 +32,17 @@ class AnalogData:
             self.timeline.append(time)
 
 class SaleaeBinaryParser:
-    def __init__(self, file_path: Path):
-        self.file_path = file_path
+    def __init__(self):
+        pass
 
-    def parse_file(self, filename) -> AnalogData:
+    def parse_file(self, file_path: Path) -> AnalogData:
         print('Opening file')
-        for a in filename:
-            with open(a, 'rb') as f:
-                return self.parse(f)
+        with open(file_path, 'rb') as f:
+            return self.parse(f)
 
 class AnalogBinaryParser(SaleaeBinaryParser):
-    def __init__(self, file_path: Path):
-        super().__init__(file_path)
+    def __init__(self):
+        super().__init__()
         self.binary_data = None
 
     def parse(self, stream: BytesIO) -> AnalogData:

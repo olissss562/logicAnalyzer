@@ -131,11 +131,11 @@
             "show_graph": true,
             "show_live_graph": false,
             "key_interrupt": false,
-            "record_rep": 3, 
+            "record_rep": 1, 
             "data_filter": 0.1,
             "channels": [
                 {
-                    "name": "URSENSE FLASH A/B, OD A/B",
+                    "name": "URSENSE FLASH",
                     "analog_index": 0,
                     "threshold": [null, null],
                     "noise_threshold": null

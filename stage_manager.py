@@ -79,8 +79,7 @@ class StageManager:
         a = Analyzer(channels=measurable_channels, logic_path=self.logic_path, analyzer_device_id="")
         a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, show_live_graph=stage.show_live_graph, output_path=output_path, key_interrupt=stage.key_interrupt, record_rep=stage.record_rep, data_filter=stage.data_filter)
 
-        if stage.record_rep == False:
-            a.write_data_to_txt(output_path)
+        a.write_data_to_txt(output_path)
         a.print_stats()
 
         elapsed = time.process_time() - t

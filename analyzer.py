@@ -22,7 +22,9 @@ class RawData:
     """
     def __init__(self, analog_path: Path = None):
         self.analog_path = analog_path
-        self.channels_paths = glob(f'{self.analog_path}/*.bin')
+
+    def analog_channel_path(self, channel: int) -> Path:
+        return Path(os.path.join(self.analog_path), f'analog_{channel}.bin')
 
 #analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
 class Analyzer:
@@ -48,17 +50,17 @@ class Analyzer:
     def __analog_channels_pins(self) -> List[int]:
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
 
-    def __process_binary_data(self, raw_data: RawData, data_filter):
+    def __process_binary_data(self, raw_data: RawData, data_filter: float):
         """
             Processing of binary analog data
         """
         print('Processing binary data')
 
-        p = AnalogBinaryParser(file_path=raw_data.channels_paths)
-        data: AnalogData = p.parse_file(filename=raw_data.channels_paths)
-
         channel: MeasuredChannel
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
+            parser = AnalogBinaryParser()
+            data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
+
             channel.add_values(time_s=data.timeline, values=data.samples)
             channel.filter_data(data_filter)
 
@@ -119,7 +121,9 @@ class Analyzer:
                 return RawData(analog_path=analog_filepath)
 
     def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, record_rep: bool, output_path: str = "."):
-        self.record_repetition(record_rep=record_rep, measure_seconds=measure_seconds, output_path=output_path)
+        if record_rep > 0:
+            self.record_repetition(record_rep=record_rep, measure_seconds=measure_seconds, output_path=output_path)
+            return
         
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
@@ -135,10 +139,10 @@ class Analyzer:
             self.__plot_live_data(output_path=output_path)
 
     def record_repetition(self, record_rep, output_path, measure_seconds):
-        if record_rep > 0:
-            for a in range(1, record_rep):
-                input("Zmáčkni enter až budeš chtít měřit")
-                self.analyze(measure_seconds=measure_seconds, show_graph=True, show_live_graph=False, output_path=output_path, key_interrupt=False, record_rep=False, data_filter=0)
+        for a in range(1, record_rep+1):
+            input("Zmáčkni enter až budeš chtít měřit")
+            self.analyze(measure_seconds=measure_seconds, show_graph=True, show_live_graph=False, output_path=output_path, key_interrupt=False, record_rep=False, data_filter=0)
+
 
     def __plot_data(self):
         plt.xlabel("Time [s]")
