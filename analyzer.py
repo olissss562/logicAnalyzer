@@ -118,7 +118,9 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, output_path: str = "."):
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, record_rep: bool, output_path: str = "."):
+        self.record_repetition(record_rep=record_rep, measure_seconds=measure_seconds, output_path=output_path)
+        
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
                 input(f"{key_interrupt} {channel.pin}")
@@ -131,6 +133,12 @@ class Analyzer:
 
         elif show_live_graph:
             self.__plot_live_data(output_path=output_path)
+
+    def record_repetition(self, record_rep, output_path, measure_seconds):
+        if record_rep > 0:
+            for a in range(1, record_rep):
+                input("Zmáčkni enter až budeš chtít měřit")
+                self.analyze(measure_seconds=measure_seconds, show_graph=True, show_live_graph=False, output_path=output_path, key_interrupt=False, record_rep=False, data_filter=0)
 
     def __plot_data(self):
         plt.xlabel("Time [s]")
@@ -162,7 +170,7 @@ class Analyzer:
                 if thread_data['stop']:
                     return
 
-                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False, data_filter=0)
+                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False, data_filter=0, record_rep=False)
 
                 thread_data['data_updated'] = True
 
@@ -203,7 +211,7 @@ class Analyzer:
         
         os.makedirs(analog_mereni_path, exist_ok=True)
         
-        for channel in self.__analog_measured_channels():
+        for channel in self.__filter_measured_channels(MeasuredChannelAnalog):
             file_path = os.path.join(analog_mereni_path, f"{channel.name}-{output_suffix}")
             with open(file_path, 'w', encoding='utf-8') as f:
                 f.write(f'Kanál: {channel.name}, Index kanálu: {channel.pin}\n')

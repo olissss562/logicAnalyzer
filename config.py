@@ -23,6 +23,7 @@ class AnalyzerStage:
     show_graph: bool
     show_live_graph: bool
     key_interrupt: bool | str
+    record_rep: bool | int
     data_filter: float
     channels: list[AnalyzerChannelAnalog | AnalyzerChannelTrimmer]
 
