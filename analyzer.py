@@ -7,7 +7,6 @@ from datetime import datetime
 from typing import Tuple, List
 import json
 from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
-import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation as animation
 import threading
@@ -28,7 +27,7 @@ class RawData:
 
 #analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
 class Analyzer:
-    def __init__(self, channels: List[MeasuredChannel], logic_path: str, analyzer_device_id: str = 'B1403E0AA5B66EE1',  port: int = 10430, analog_sample_rate: int = 781250):
+    def __init__(self, channels: List[MeasuredChannel], logic_path: str, analyzer_device_id: str = 'F4241',  port: int = 10430, analog_sample_rate: int = 781250):
         self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
@@ -60,6 +59,8 @@ class Analyzer:
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             parser = AnalogBinaryParser()
             data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
+
+            os.remove(raw_data.analog_channel_path(channel.pin))
 
             channel.add_values(time_s=data.timeline, values=data.samples)
             channel.filter_data(data_filter)
@@ -101,7 +102,7 @@ class Analyzer:
             )
 
             with manager.start_capture(
-                    #device_id=self.analyzer_device_id,
+                    device_id=self.analyzer_device_id,
                     device_configuration=device_configuration,
                     capture_configuration=capture_configuration) as capture:
 
@@ -222,7 +223,7 @@ class Analyzer:
                 f.write(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}\n')
                 f.write(f'thresholdy: ({channel.threshold[0]}, {channel.threshold[1]})\n')
                 if channel.threshold is not None:
-                    f.write(f'test thresholdů: {channel.is_out_of_bounds()}\n')
+                    f.write(f'test thresholdů: {channel.is_out_of_bounds()}\n\n')
                 if channel.noise_threshold is not None:
                     f.write(f'šum: {channel.ripple()}\n\n')
                 f.write(f'{"Čas": <15} | Hodnota\n')

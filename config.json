@@ -2,12 +2,12 @@
     "stages": [
         {
             "name": "stage_Analog",
-            "duration": 3,
+            "duration": 1,
             "show_graph": false,
             "show_live_graph": false,
             "key_interrupt": false,
             "record_rep": false, 
-            "data_filter": 0.1,
+            "data_filter": 1,
             "channels": [
                 {
                     "name": "J12_+3,3V",

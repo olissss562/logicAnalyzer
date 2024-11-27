@@ -36,7 +36,7 @@ class SaleaeBinaryParser:
         pass
 
     def parse_file(self, file_path: Path) -> AnalogData:
-        print('Opening file')
+        self.filepath = file_path
         with open(file_path, 'rb') as f:
             return self.parse(f)
 
@@ -60,6 +60,7 @@ class AnalogBinaryParser(SaleaeBinaryParser):
 
         samples = array.array("f")
         samples.fromfile(stream, num_samples)
+        
 
         return AnalogData(begin_time, sample_rate, downsample, num_samples, samples)
 
