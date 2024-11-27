@@ -87,7 +87,7 @@ class StageManager:
 
     def run_all(self):
         """
-            Runs all stages.
+            Runs all stages. hahah
         """
         for i in range(len(self.stages)):
             self.run_stage(i)
