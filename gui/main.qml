@@ -1,42 +1,73 @@
 import QtQuick
 import QtQuick.Window
-import QtQuick.Controls 2.15
+import QtQuick.Controls
 
 Window {
-    width: 320
-    height: 320
-    color: "#228b22"
+    width: 640
+    height: 480
     visible: true
-    title: qsTr("SALEAE testing tool")
+    title: qsTr("PSI Saleae Analyzátor")
+    visibility: "Maximized"
 
-    Button {
-        contentItem: Text {
-                text: "test"
-                font: parent.font
-                horizontalAlignment : Text.AlignHCenter
-            }
-        palette.buttonText: "black"
-        onClicked: console.log("smrdi ti pelecscscs")
+    Image {
+        id: psi_logo
+        source: "./img/psi_logo.png"
+        fillMode: Image.PreserveAspectFit
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.max(parent.width / 15, 500)
+        height: Math.max(parent.height / 15, 100)
+        antialiasing: true
+        anchors.margins: 30
     }
 
-    Button {
-        id: button
-        contentItem: Text {
-            text: "Align me to the center"
-            horizontalAlignment : Text.AlignHCenter
+    Rectangle {
+        id: app_label
+        width: Math.max(parent.width / 15, 500)
+        height: Math.max(parent.height / 15, 100)
+        color: "#6CB12F"
+        antialiasing: true
+        radius: Math.max(parent.height / 55, 20)
+        anchors.top: psi_logo.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.margins: 30
+
+        Text {
+            id: app_label_text
+            text: qsTr("Automatizovaná Analýza")
+            anchors.centerIn: app_label
+            color: "white"
+            font.pointSize: Math.min(parent.width / 15, 28)
         }
+    }
+
+
+
+    RoundButton {
+        id: start_measureing_button
+        width: Math.max(parent.width / 10, 170)
+        height: Math.max(parent.height / 14, 60)
+        text: qsTr("Spustit Měření")
+
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: parent.height / 14
+
         background: Rectangle {
-                    color: "grey"
-                    radius: 5
-                    border.color: "black"
-                    border.width: 1
-                }
-        width: parent.width
-        height: 30
-        flat: true
-        onClicked: {
-            console.log("You clicked me")
+            color: hover_area.containsMouse ? "#0a4a14" : "#6CB12F"
+            radius: app_label.radius
         }
-    }
 
+        MouseArea {
+            id: hover_area
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                console.log("Button clicked!")
+            }
+        }
+
+        font.pointSize: Math.min(parent.width / 40, 16)
+        palette.buttonText: "white"
+    }
 }
