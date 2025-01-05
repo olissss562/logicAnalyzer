@@ -6,7 +6,7 @@ __pycache__
 .vscode/
 .venv3.9.0
 .python-version
-.qtcreator/
+.gui/qtcreator/
 gui.pyproject
 gui.pyptojectuser
 
