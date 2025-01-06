@@ -13,10 +13,9 @@ Window {
         id: psi_logo
         source: "./img/psi_logo.png"
         fillMode: Image.PreserveAspectFit
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.max(parent.width / 15, 500)
-        height: Math.max(parent.height / 15, 100)
+        anchors.centerIn: parent
+        width: Math.max(parent.width / 4, 500)
+        height: Math.max(parent.height / 4, 100)
         antialiasing: true
         anchors.margins: 30
     }
@@ -28,7 +27,7 @@ Window {
         color: "#6CB12F"
         antialiasing: true
         radius: Math.max(parent.height / 55, 20)
-        anchors.top: psi_logo.bottom
+        anchors.top: parent.top
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.margins: 30
 
