@@ -7,8 +7,6 @@ __pycache__
 .venv3.9.0
 .python-version
 .qtcreator/
-gui.pyproject
-gui.pyproject.user
 test.py
 test.qml
 
