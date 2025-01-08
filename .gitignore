@@ -6,9 +6,11 @@ __pycache__
 .vscode/
 .venv3.9.0
 .python-version
-.gui/qtcreator/
+.qtcreator/
 gui.pyproject
 gui.pyptojectuser
+test.py
+test.qml
 
 *~
 *.autosave
