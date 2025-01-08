@@ -8,7 +8,7 @@ __pycache__
 .python-version
 .qtcreator/
 gui.pyproject
-gui.pyptojectuser
+gui.pyptoject.user
 test.py
 test.qml
 
