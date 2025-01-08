@@ -3,7 +3,7 @@ import QtQuick.Controls 2.15
 import QtQuick.Dialogs
 
 
-ApplicationWindow {
+Window {
     width: 640
     height: 480
     visible: true
@@ -94,12 +94,9 @@ ApplicationWindow {
                 console.log("tlacitko ukladani mereni onclicked")
             }
         }
-
         font.pointSize: Math.min(parent.width / 40, 16)
         palette.buttonText: "black"
     }
-
-
 
     RoundButton {
         id: software_iformation_button
@@ -115,6 +112,15 @@ ApplicationWindow {
             color: software_iformation_button_mouse_area.containsMouse ? "#0a4a14" : "#6CB12F"
             radius: app_label.radius
         }
+        Component{
+            id:software_iformation_component
+            ApplicationWindow {
+                id:software_iformation_window
+                title: "Software informace"
+                width: 400
+                height: 300
+            }
+        }
 
         MouseArea {
             id: software_iformation_button_mouse_area
@@ -122,6 +128,11 @@ ApplicationWindow {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 console.log("tlacitko software_iformation_button onclicked")
+                var window = software_iformation_component.createObject(parent)
+                window.visible = true
+                if (window === null) {
+                            console.error("Chyba při vytváření ApplicationWindow.")
+                }
             }
         }
 
@@ -140,11 +151,11 @@ ApplicationWindow {
         anchors.leftMargin: parent.height / 60
         anchors.bottomMargin: 30
 
-
         Text{
             id:file_name
             text: qsTr("Najdi svůj vlastní konfigurák")
             anchors.centerIn: file_name_rectangle
+
         }
     }
 
@@ -158,16 +169,19 @@ ApplicationWindow {
         anchors.left: parent.left
         anchors.margins: parent.height / 60
     }
+    function basename(str)
+    {
+        return (str.slice(str.lastIndexOf("/")+1))
+    }
 
     FileDialog {
         id: fileDialog
         title: "Choose a file"
         nameFilters: ["JSON files (*.json)", "All files (*)"]
         onAccepted: {
-                console.log("Selected file:", selectedFile)
-                var filename = my_functions.urlToString(selectedFile)
-                file_name.text = filename
-                console.log("Accepted, file name:", filename)
-            }
+            console.log("Selected file path:", basename(selectedFile.toString()))
+            console.log("Accepted, file name:", basename(selectedFile.toString()))
+            file_name.text = basename(selectedFile.toString())
+        }
     }
 }
