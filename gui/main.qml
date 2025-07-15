@@ -4,6 +4,7 @@ import QtQuick.Dialogs
 import QtQuick.Layouts 1.3
 
 ApplicationWindow {
+    id: main_window
     width: 640
     height: 480
     visible: true
@@ -42,7 +43,6 @@ ApplicationWindow {
     }
 
 
-
     RoundButton {
         id: start_measureing_button
         width: Math.max(parent.width / 10, 170)
@@ -64,6 +64,7 @@ ApplicationWindow {
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 console.log("spustit mereni tlacitko zmacknuto")
+                an_window = analyzing_window_component.createObject(parent)
             }
         }
 
@@ -106,7 +107,6 @@ ApplicationWindow {
                 }
                 if (window){
                     console.log('cannot create more windows')
-                    software_iformation_window.requestActivate()
                 }
             }
         }
@@ -334,5 +334,18 @@ ApplicationWindow {
             file_name.text = basename(selectedFile.toString())
         }
     }
+
+    Component {
+        id:analyzing_window_component
+        ApplicationWindow {
+            id: analyzing_window
+            width: 640
+            height: 480
+            visible: true
+            title: qsTr("Měření")
+            visibility: "Maximized"
+        }
+    }
+
 }
 
