@@ -1,13 +1,13 @@
-from config import *
+from utils.config import *
 from typing import List
-from analyzer import Analyzer
-from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
+from utils.analyzer import Analyzer
+from utils.channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
 import time
 import os
 from pathlib import Path
 
 class StageManager:
-    def __init__(self, config: AnalyzerConfig, output_path: str, logic_path: str):
+    def __init__(self, config: AnalysisConfig, output_path: str, logic_path: str):
         self.stages = config.stages
         self.output_path = output_path
         self.logic_path = logic_path
@@ -30,18 +30,16 @@ class StageManager:
                 continue
 
             match channel:
-                case AnalyzerChannelAnalog():
+                case Analog():
                     measurable_channels.append(MeasuredChannelAnalog(channel.name, channel.analog_index, tuple(channel.threshold), channel.noise_threshold))
 
-                case AnalyzerChannelTrimmer():
+                case Trimmer():
                     measurable_channels.append(MeasuredChannelTrimmer(channel.name, channel.analog_index))
 
                 case _:
                     raise Exception(f'Invalid channel type {type(channel)}')
 
         return measurable_channels
-
-
 
 
     def run_stage(self, to_run: int | str):

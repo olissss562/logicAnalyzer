@@ -1,33 +1,67 @@
-import time
 from saleae import automation
 import os.path
-import subprocess
 from pathlib import Path
 from datetime import datetime
-from typing import Tuple, List
-import json
-from channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
+from typing import List
+from utils.channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation as animation
 import threading
-from binary_parser import AnalogBinaryParser, AnalogData
+from utils.binary_parser import AnalogBinaryParser, AnalogData
 from glob import glob
-
-
+import pandas as pd
 
 class RawData:
     """
-        Unprocessed data queue
+    Represents a container for unprocessed measurement data.
+
+    Attributes:
+        analog_path (Path): Path to the directory containing analog data files.
     """
     def __init__(self, analog_path: Path = None):
+        """
+        Initializes the RawData object.
+
+        Args:
+            analog_path (Path, optional): Path to the analog data directory.
+        """
         self.analog_path = analog_path
 
     def analog_channel_path(self, channel: int) -> Path:
+        """
+        Returns the file path for the binary data of a specific analog channel.
+
+        Args:
+            channel (int): Channel number.
+
+        Returns:
+            Path: Path to the binary file for the given channel.
+        """
         return Path(os.path.join(self.analog_path), f'analog_{channel}.bin')
 
-#analzyer sim id: F4241, real analyzer id: B1403E0AA5B66EE1
+
 class Analyzer:
+    """
+    Main class responsible for measurement and analysis of analog data.
+
+    Attributes:
+        port (int): Communication port for the analyzer.
+        analyzer_device_id (str): Device ID of the analyzer.
+        analog_sample_rate (int): Analog sample rate in Hz.
+        channels (List[MeasuredChannel]): List of measured channels.
+        logic_path (str): Path to the logic analyzer software.
+    """
     def __init__(self, channels: List[MeasuredChannel], logic_path: str, analyzer_device_id: str = 'F4241',  port: int = 10430, analog_sample_rate: int = 781250):
+        """
+        Initializes the Analyzer object.
+
+        Args:
+            channels (List[MeasuredChannel]): List of measured channels.
+            logic_path (str): Path to the logic analyzer software.
+            analyzer_device_id (str, optional): Device ID of the analyzer.
+            port (int, optional): Communication port.
+            analog_sample_rate (int, optional): Analog sample rate in Hz.
+        """
         self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
@@ -36,22 +70,50 @@ class Analyzer:
 
     def __filter_measured_channels(self, *klass) -> List:
         """
-            Generic filter that filters out list of measured channels by type
+        Filters the list of measured channels by the given types.
+
+        Args:
+            *klass: One or more classes to filter channels by.
+
+        Returns:
+            List: A list of channels whose type matches any of the provided classes.
         """
         return [channel for channel in self.channels if type(channel) in klass]
 
     def __trimmer_measured_channels(self) -> List[MeasuredChannelTrimmer]:
+        """
+        Returns a list of all measured channels of type MeasuredChannelTrimmer.
+
+        Returns:
+            List[MeasuredChannelTrimmer]: List of trimmer channels.
+        """
         return self.__filter_measured_channels(MeasuredChannelTrimmer)
 
     def __analog_measured_channels(self) -> List[MeasuredChannelAnalog]:
+        """
+        Returns a list of all measured channels of type MeasuredChannelAnalog.
+
+        Returns:
+            List[MeasuredChannelAnalog]: List of analog channels.
+        """
         return self.__filter_measured_channels(MeasuredChannelAnalog)
 
     def __analog_channels_pins(self) -> List[int]:
+        """
+        Returns a list of pin numbers for all analog and trimmer channels.
+
+        Returns:
+            List[int]: List of pin numbers.
+        """
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
 
     def __process_binary_data(self, raw_data: RawData, data_filter: float):
         """
-            Processing of binary analog data
+        Processes binary analog data and applies filtering.
+
+        Args:
+            raw_data (RawData): Raw measurement data.
+            data_filter (float): Filter parameter for the data.
         """
         print('Processing binary data')
 
@@ -67,7 +129,10 @@ class Analyzer:
 
     def __process_data(self, raw_data: RawData):
         """
-            Processing of analog data
+        Processes analog data from CSV and applies filtering.
+
+        Args:
+            raw_data (RawData): Raw measurement data.
         """
         print('Processing data')
 
@@ -88,8 +153,19 @@ class Analyzer:
         print('Data have been successfully processed')
 
     def __capture_data(self, measure_seconds: float, output_path: str) -> RawData:
+        """
+        Starts logic app, measurement and captures data from the analyzer.
+
+        Args:
+            measure_seconds (float): Duration of the measurement in seconds.
+            output_path (str): Output directory for the measurement data.
+
+        Returns:
+            RawData: Object containing paths to the captured data.
+        """
         print('Starting measurement')
-        with automation.Manager.connect(port=self.port) as manager:
+        with automation.Manager.launch(port=self.port) as manager:
+            manager.connect()
             analog_channels = self.__analog_channels_pins()
 
             device_configuration = automation.LogicDeviceConfiguration(
@@ -121,10 +197,21 @@ class Analyzer:
                 print('Measuring completed')
                 return RawData(analog_path=analog_filepath)
 
-    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, record_rep: bool, output_path: str = "."):
-        if record_rep > 0:
-            self.record_repetition(record_rep=record_rep, measure_seconds=measure_seconds, output_path=output_path)
-            return
+    def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, record_rep: bool | int, output_path: str = "."):
+        """
+        Main method for running the measurement and analysis process.
+
+        Args:
+            measure_seconds (float): Duration of the measurement in seconds.
+            show_graph (bool): Whether to show the result graph.
+            show_live_graph (bool): Whether to show a live graph.
+            key_interrupt (bool): Whether to wait for user input before each channel.
+            data_filter (float): Filter parameter for the data.
+            record_rep (bool): Number of repetitions for recording.
+            output_path (str, optional): Output directory for the measurement data.
+        """
+        if record_rep:
+            self.__record_repetition(record_rep, measure_seconds, output_path)
         
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
@@ -139,18 +226,27 @@ class Analyzer:
         elif show_live_graph:
             self.__plot_live_data(output_path=output_path)
 
-    def record_repetition(self, record_rep, output_path, measure_seconds):
+    def __record_repetition(self, record_rep, output_path, measure_seconds):
+        """
+        Repeats the measurement and analysis process multiple times.
+
+        Args:
+            record_rep (int): Number of repetitions.
+            output_path (str): Output directory for the measurement data.
+            measure_seconds (float): Duration of the measurement in seconds.
+        """
         for a in range(1, record_rep+1):
             input("Zmáčkni enter až budeš chtít měřit")
             self.analyze(measure_seconds=measure_seconds, show_graph=True, show_live_graph=False, output_path=output_path, key_interrupt=False, record_rep=False, data_filter=0)
 
-
     def __plot_data(self):
+        """
+        Plots the processed analog data for all channels.
+        """
         plt.xlabel("Time [s]")
         plt.ylabel("Voltage")
         plt.title("Analog")
 
-        lines = []
         for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
             plt.plot(channel.keys(), channel.values(), label=channel.name)
 
@@ -158,7 +254,12 @@ class Analyzer:
         plt.show()
     
     def __plot_live_data(self, output_path: str):
+        """
+        Plots live data from trimmer channels in real time.
 
+        Args:
+            output_path (str): Output directory for the measurement data.
+        """
         fig, axis = plt.subplots()
 
         channels_data = {}
@@ -171,6 +272,9 @@ class Analyzer:
         thread_data = { 'stop': False, 'data_updated': False }
 
         def thread_analyze():
+            """
+            Thread function for live data acquisition and analysis.
+            """
             while True:
                 if thread_data['stop']:
                     return
@@ -183,7 +287,9 @@ class Analyzer:
         analyze_thread.start()
 
         def update(frame):
-            
+            """
+            Update function for the live plot animation.
+            """
             if not thread_data['data_updated']:
                 return
 
@@ -211,6 +317,12 @@ class Analyzer:
         analyze_thread.join()
 
     def write_data_to_txt(self, output_path: str):
+        """
+        Writes filtered analog data for each channel to a text file.
+
+        Args:
+            output_path (str): Output directory for the text files.
+        """
         output_suffix = f'{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}.txt'
         analog_mereni_path = os.path.join(output_path, "analog_mereni")
         
@@ -231,8 +343,10 @@ class Analyzer:
                     f.write(f'{time_s: <15} | {value}\n')
 
     def print_stats(self):
+        """
+        Prints statistics for all analog channels, including min, max, average, threshold test, and noise.
+        """
         for channel in self.__analog_measured_channels():
-            
             print(f'{channel.name}, Channel {channel.pin}')
             if channel.noise_threshold is not None:
                 print(f'Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}, Šum: {channel.ripple()}\n')
