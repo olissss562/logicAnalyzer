@@ -5,7 +5,10 @@ from utils.channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChanne
 import time
 import os
 from pathlib import Path
+from dataclasses import dataclass
 
+
+@dataclass
 class StageManager:
     def __init__(self, config: AnalysisConfig, output_path: str, logic_path: str):
         self.stages = config.stages

@@ -66,5 +66,4 @@ class AnalysisConfig:
     Attributes:
         stages (list[AnalyzerStage]): List of measurement stages.
     """
-    config_name: str
     stages: list[AnalysisStage]

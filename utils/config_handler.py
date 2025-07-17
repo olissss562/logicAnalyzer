@@ -77,7 +77,7 @@ class Config:
     Config handling class
     """
     @classmethod
-    def change_config_path(cls, config_path):
+    def change_config_path(cls):
         root = Tk()
         root.withdraw()
         config_path = filedialog.askopenfilename(
@@ -95,7 +95,7 @@ class Config:
                 root.withdraw()
                 messagebox.showwarning("Warning","Not saleae measuring tool configuration file")
                 root.destroy()
-                cls.change_config_path(config_path)
+                cls.change_config_path()
 
         with open("./paths.json", "r", encoding="utf-8") as f:
             data = json.load(f)

@@ -6,18 +6,17 @@ from utils.config import *
 from utils.stage_manager import StageManager
 from colorama.ansi import Fore as txtclr
 import json
-import sys
+from sys import exit
 
-LOGIC_PATH = Path("C:\\Program Files\\Logic\\Logic.exe")
-PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+@staticmethod
+def json_loader(action: str, file_path: Path) -> dict:
 
-with open("./paths.json", "r", encoding="utf-8") as f:
-    data = json.load(f)
-    CONFIG_PATH = (data["config_path"])
-
-with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-    data = json.load(f)
-    OUTPUT_PATH = data["default_output"]
+    if Path(file_path).exists():
+        with open(file=file_path, mode=action, encoding="utf-8") as f:
+            data = json.load(f)
+            return data 
+    else: 
+        raise Exception(f"Path does not exist: {file_path}")
 
 
 def config_loader(config_path: Path) -> AnalysisConfig:
@@ -33,19 +32,10 @@ def config_loader(config_path: Path) -> AnalysisConfig:
     Raises:
         Exception: If the configuration file does not exist.
     """
-
-    with open("./paths.json", "r", encoding="utf-8") as f:
-        buffer = json.load(f)
-        config_path = buffer['config_path']
-        print(config_path)
-
     if not Path(config_path).exists():
         raise Exception(f"Wrong path to config. Path you entered " + txtclr.RED + f"{config_path}" + txtclr.RESET)
-
-    with open(config_path, "r", encoding='utf-8') as f:
-        buffer = f.read()
-        config = AnalysisConfig.from_json(buffer)
-
+    buffer = json_loader(action="r", file_path=config_path)
+    config = AnalysisConfig.from_dict(buffer)
     return config
 
 def main():
@@ -54,6 +44,8 @@ def main():
     Parses command-line arguments, loads configuration, and runs the selected stage(s).
     """
 
+
+    #arguments definition
     parser = argparse.ArgumentParser()
     parser.add_argument("-o", "--output", dest="output", type=str,
                         help="Output will be saved here, but just one time.")
@@ -77,6 +69,41 @@ def main():
                         help="Run single stage. Use either index of the stage or stage name")
     args = parser.parse_args()
 
+
+
+    if args.change_config:
+        try:
+            Config.change_config_path()
+        except Exception as e:
+            print(f"Could not change configuration file. error: {e}")
+            exit()
+
+
+    LOGIC_PATH = Path("C:\\Program Files\\Logic\\Logic.exe")
+    PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+
+    #getting config file path from paths.json and output path form config_file
+    try:
+        data = json_loader(action="r", file_path="./paths.json")
+        CONFIG_PATH = data["config_path"]
+        if not Path(CONFIG_PATH).exists():
+            print(f"Wrong configuration path in ./paths.json")
+            exit()
+    except Exception as e: 
+        print(f"Failed to open configuration file: error {e}")
+        exit()
+
+    try:
+        data = json_loader(action="r", file_path=CONFIG_PATH)
+        OUTPUT_PATH = data["default_output"]
+    except Exception as e: 
+        print(f"Failed loading output path: error {e}")
+        exit()
+
+
+
+
+    #argumetns functions
     if args.config_name:
         Config.show_name(CONFIG_PATH)
 
@@ -86,23 +113,22 @@ def main():
     if args.change_output:
         Output.change_output_path(CONFIG_PATH)
 
-    if args.change_config:
-        Config.change_config_path(CONFIG_PATH)
+    OUTPUT_PATH = Path(args.output + PATH_SUFFIX )if args.output else OUTPUT_PATH
+    OUTPUT_PATH = Path(OUTPUT_PATH + PATH_SUFFIX)
 
+    CONFIG_PATH = args.config if args.config else CONFIG_PATH
 
-    output_path = Path(args.output + PATH_SUFFIX )if args.output else OUTPUT_PATH
-    output_path = Path(output_path + PATH_SUFFIX)
+    print(f"Using config {CONFIG_PATH}")
 
-    config_path = args.config if args.config else CONFIG_PATH
-
-    print(f"Using config {config_path}")
-    config = config_loader(config_path)
+    #loading config into py object
+    conf = config_loader(CONFIG_PATH)
 
     #if logic2 software is installed in any other location than program files, it will cause problems
-    stage_manager = StageManager(config, output_path, LOGIC_PATH)
+    stage_manager = StageManager(conf, OUTPUT_PATH, LOGIC_PATH)
 
     stage = args.stage
 
+    #arg handeling for stage
     if stage is not None:
         if stage.isdigit():
             stage = int(stage)
