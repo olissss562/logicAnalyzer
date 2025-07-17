@@ -1,6 +1,6 @@
 # This file is used to ignore files which are generated
 # ----------------------------------------------------------------------------
-output/
+output/*
 .venv
 __pycache__
 .vscode/
@@ -9,6 +9,9 @@ __pycache__
 .qtcreator/
 test.py
 test.qml
+test.json
+tests/*
+*tests
 
 *~
 *.autosave

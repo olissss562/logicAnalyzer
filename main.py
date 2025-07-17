@@ -9,7 +9,7 @@ import json
 import sys
 
 LOGIC_PATH = Path("C:\\Program Files\\Logic\\Logic.exe")
-PATH_SUFFIX = f"output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 
 with open("./paths.json", "r", encoding="utf-8") as f:
     data = json.load(f)
