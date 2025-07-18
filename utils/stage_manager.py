@@ -143,17 +143,12 @@ class StageManager:
             stage : int, str
                 Selects stage, either by index or stage name
         """
-
-        print(kwargs)
-
         if "to_run" in kwargs and "manager" in kwargs:
-            print("running if")
             to_run = kwargs["to_run"]
             manager = kwargs["manager"]
             self.__run_with_manager(to_run=to_run, manager=manager)
         
         else:
-            print("running else")
             kwargs["to_run"]
             to_run = kwargs["to_run"]
             self.__run_without_manager(to_run)

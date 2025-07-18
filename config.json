@@ -4,6 +4,7 @@
     "stages": [
         {
             "name": "stage_Analog",
+            "type": "trimmer",
             "duration": 1,
             "show_graph": false,
             "show_live_graph": false,

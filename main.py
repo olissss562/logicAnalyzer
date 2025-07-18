@@ -137,6 +137,7 @@ def main():
         stage_manager.run_all()
 
 if __name__ == '__main__':
+    print("INITIALIZATION")
     main()
 
 """    try:

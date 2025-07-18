@@ -11,6 +11,10 @@ from utils.binary_parser import AnalogBinaryParser, AnalogData
 import pandas as pd
 from saleae.automation import Manager
 import asyncio
+import asyncio
+import aiofiles.os
+from typing import List
+
 
 
 class RawData:
@@ -66,6 +70,9 @@ class Analyzer:
         self.analog_sample_rate = analog_sample_rate 
         self.channels = channels
         self.manager = manager
+        for ch in channels:
+            if not hasattr(ch, 'pin'):
+                raise ValueError(f"Channel {ch.name} has no 'pin' attribute. Use MeasuredChannelAnalog or MeasuredChannelTrimmer.")
 
 
     def __filter_measured_channels(self, *klass) -> List:
@@ -78,7 +85,7 @@ class Analyzer:
         Returns:
             List: A list of channels whose type matches any of the provided classes.
         """
-        return [channel for channel in self.channels if type(channel) in klass]
+        return  [channel for channel in self.channels if isinstance(channel, klass)]
 
     def __trimmer_measured_channels(self) -> List[MeasuredChannelTrimmer]:
         """
@@ -117,7 +124,6 @@ class Analyzer:
         """
         print('Processing binary data')
 
-        channel: MeasuredChannel
         for channel in self.__filter_measured_channels(MeasuredChannelTrimmer):
             parser = AnalogBinaryParser()
             data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
@@ -127,25 +133,31 @@ class Analyzer:
             channel.add_values(time_s=data.timeline, values=data.samples)
             channel.filter_data(data_filter)
 
-    def __process_binary_data(self, raw_data: RawData, data_filter: float):
-        """
-        Processes binary analog data and applies filtering.
 
-        Args:
-            raw_data (RawData): Raw measurement data.
-            data_filter (float): Filter parameter for the data.
-        """
+    async def __process_single_channel(self, channel, raw_data, data_filter):
+        parser = AnalogBinaryParser()
+
+        loop = asyncio.get_event_loop()
+        file_path = raw_data.analog_channel_path(channel.pin)
+        
+        data = await loop.run_in_executor(None, parser.parse_file, file_path)
+
+        await aiofiles.os.remove(file_path)
+
+        channel.add_values(time_s=data.timeline, values=data.samples)
+        channel.filter_data(data_filter)
+
+    async def __process_binary_data(self, raw_data: RawData, data_filter: float):
         print('Processing binary data')
 
-        channel: MeasuredChannel
-        for channel in self.__filter_measured_channels(MeasuredChannelAnalog):
-            parser = AnalogBinaryParser()
-            data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
+        channels = self.__filter_measured_channels(MeasuredChannelAnalog)
 
-            os.remove(raw_data.analog_channel_path(channel.pin))
+        tasks = [
+            self.__process_single_channel(channel, raw_data, data_filter)
+            for channel in channels
+        ]
 
-            channel.add_values(time_s=data.timeline, values=data.samples)
-            channel.filter_data(data_filter)
+        await asyncio.gather(*tasks)
 
     def __capture_data(self, measure_seconds: float, output_path: str) -> RawData:
         """
@@ -212,7 +224,7 @@ class Analyzer:
                 input(f"{key_interrupt} {channel.pin}")
 
         raw_data = self.__capture_data(measure_seconds, output_path)
-        self.__process_binary_data(raw_data, data_filter)
+        asyncio.run(self.__process_binary_data(raw_data, data_filter))
 
         if show_graph:
             self.__plot_data()
@@ -246,7 +258,9 @@ class Analyzer:
 
         plt.legend()
         plt.show()
-    
+
+
+
     def __plot_live_data(self, output_path: str):
         """
         Plots live data from trimmer channels in real time.
@@ -273,7 +287,7 @@ class Analyzer:
                 if thread_data['stop']:
                     return
 
-                self.analyze(measure_seconds=0.0000000001, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False, data_filter=0, record_rep=False)
+                self.analyze(measure_seconds=1e-10, show_graph=False, show_live_graph=False, output_path=output_path, key_interrupt=False, data_filter=0, record_rep=False)
 
                 thread_data['data_updated'] = True
 
