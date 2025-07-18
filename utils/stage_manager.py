@@ -17,7 +17,7 @@ class StageManager:
     def __init__(self, config: AnalysisConfig, output_path: str):
         self.stages = config.stages
         self.output_path = output_path
-        logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
+        #logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
         self.__check_if_logic_running()
         
 
@@ -25,7 +25,7 @@ class StageManager:
     @staticmethod
     def __check_if_logic_running():
         try: 
-            with Manager.connect(port=10430, connect_timeout_seconds=0.5) as m:
+            with Manager.connect(port=10430, connect_timeout_seconds=0.1) as m:
                 with Manager.connect(port=10430) as m:
                     app_info = m.get_app_info()
                     pid = app_info.app_pid
@@ -65,6 +65,7 @@ class StageManager:
 
 
     def __run_with_manager(self, to_run, manager):
+        #used to run all-stage measurments, so that logic doesnt havo open and close all the time
         stage = None
 
         if type(to_run) == int:
@@ -98,6 +99,7 @@ class StageManager:
         a.print_stats()
 
     def __run_without_manager(self, to_run):
+        #used to run sinle stage measurments
         stage = None
 
         if type(to_run) == int:
@@ -134,18 +136,24 @@ class StageManager:
         """
             Runs stage.
 
+            If manager arguments is sent into function, measuring with manager will be started
+
             Parameters
             ----------
             stage : int, str
                 Selects stage, either by index or stage name
         """
 
-        if kwargs["to_run"] and kwargs["manager"]:
+        print(kwargs)
+
+        if "to_run" in kwargs and "manager" in kwargs:
+            print("running if")
             to_run = kwargs["to_run"]
             manager = kwargs["manager"]
             self.__run_with_manager(to_run=to_run, manager=manager)
         
         else:
+            print("running else")
             kwargs["to_run"]
             to_run = kwargs["to_run"]
             self.__run_without_manager(to_run)
@@ -156,6 +164,6 @@ class StageManager:
         """
             Runs all stages.
         """
-        with Manager.launch(port= 10430, ) as manager:
+        with Manager.launch(port= 10430) as manager:
             for i in range(len(self.stages)):
                 self.run_stage(to_run=i, manager=manager)
