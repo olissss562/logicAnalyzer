@@ -8,6 +8,9 @@ from colorama.ansi import Fore as txtclr
 import json
 from sys import exit
 
+
+PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
+
 @staticmethod
 def json_loader(action: str, file_path: Path) -> dict:
 
@@ -63,7 +66,7 @@ def main():
                         help="Show saleae measuring tool configuration file name")
 
     parser.add_argument("-c", "--config", dest="config", type=Path,
-                        help="Loads measuring form this config, but only this measuring, otherwise default is used. Use -cc to change permanently")
+                        help="Loads measuring form this config, but only for this measuring, otherwise default is used. Use -cc to change permanently")
 
     parser.add_argument("-s", "--stage", dest="stage", type=str,
                         help="Run single stage. Use either index of the stage or stage name")
@@ -77,10 +80,6 @@ def main():
         except Exception as e:
             print(f"Could not change configuration file. error: {e}")
             exit()
-
-
-    LOGIC_PATH = Path("C:\\Program Files\\Logic\\Logic.exe")
-    PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 
     #getting config file path from paths.json and output path form config_file
     try:
@@ -101,8 +100,6 @@ def main():
         exit()
 
 
-
-
     #argumetns functions
     if args.config_name:
         Config.show_name(CONFIG_PATH)
@@ -118,13 +115,15 @@ def main():
 
     CONFIG_PATH = args.config if args.config else CONFIG_PATH
 
-    print(f"Using config {CONFIG_PATH}")
+    conf_name = json_loader(action="r", file_path=CONFIG_PATH)["config_name"]
+
+    print(f"Using configuration: {conf_name}")
 
     #loading config into py object
     conf = config_loader(CONFIG_PATH)
 
     #if logic2 software is installed in any other location than program files, it will cause problems
-    stage_manager = StageManager(conf, OUTPUT_PATH, LOGIC_PATH)
+    stage_manager = StageManager(conf, OUTPUT_PATH)
 
     stage = args.stage
 
@@ -133,9 +132,15 @@ def main():
         if stage.isdigit():
             stage = int(stage)
 
-        stage_manager.run_stage(stage)
+        stage_manager.run_stage(to_run=stage)
     else:
         stage_manager.run_all()
 
 if __name__ == '__main__':
     main()
+
+"""    try:
+        main()
+    except Exception as e:
+        print(f"ERROR: {e}")
+"""

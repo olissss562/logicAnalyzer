@@ -18,8 +18,8 @@ class MeasuredChannel:
             name (str): Name of the channel.
         """
         self.name = name
-        self.data = {}
-        self.data_filtered = {}
+        self.data: dict = {}
+        self.data_filtered: dict = {}
 
     def add_values(self, time_s: List[float], values: List[float]):
         """
@@ -29,7 +29,7 @@ class MeasuredChannel:
             time_s (List[float]): List of time points.
             values (List[float]): List of measured values.
         """
-        new_data = {k: v for k, v in zip(time_s, values)}
+        new_data = dict(zip(time_s, values))
         self.data.update(new_data)
 
     def filter_data(self, distance: float):
@@ -58,21 +58,21 @@ class MeasuredChannel:
         self.data_filtered = {k: v for k, v in zip(new_timestamps, new_values)}
         print("Data are filtered")
 
-    def values(self) -> List[int]:
+    def values(self) -> List[float]:
         """
         Returns a list of filtered values.
 
         Returns:
-            List[int]: List of filtered values.
+            List[float]: List of filtered values.
         """
         return [self.data[key] for key in sorted(self.data_filtered.keys())]
 
-    def keys(self) -> List[int]:
+    def keys(self) -> List[float]:
         """
         Returns a list of filtered time keys.
 
         Returns:
-            List[int]: List of filtered time keys.
+            List[float]: List of filtered time keys.
         """
         return [key for key in sorted(self.data_filtered.keys())]
 

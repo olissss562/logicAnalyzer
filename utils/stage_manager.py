@@ -2,19 +2,38 @@ from utils.config import *
 from typing import List
 from utils.analyzer import Analyzer
 from utils.channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
-import time
 import os
 from pathlib import Path
-from dataclasses import dataclass
+from saleae.automation import Manager
+from saleae.automation.errors import UnknownError
+from sys import exit
+import psutil
+import logging
 
 
-@dataclass
+
+
 class StageManager:
-    def __init__(self, config: AnalysisConfig, output_path: str, logic_path: str):
+    def __init__(self, config: AnalysisConfig, output_path: str):
         self.stages = config.stages
         self.output_path = output_path
-        self.logic_path = logic_path
+        logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
+        self.__check_if_logic_running()
+        
 
+    #killing other instances of logic soo that script doesn't crash when started
+    @staticmethod
+    def __check_if_logic_running():
+        try: 
+            with Manager.connect(port=10430, connect_timeout_seconds=0.5) as m:
+                with Manager.connect(port=10430) as m:
+                    app_info = m.get_app_info()
+                    pid = app_info.app_pid
+                    to_kill = psutil.Process(pid=pid)
+                    to_kill.terminate()
+                    print("Other instances of Saleae logic software were killed.")
+        except Exception:
+            pass
 
     def __measurable_channels(self, stage_channels) -> List[MeasuredChannel]:
         """
@@ -23,7 +42,7 @@ class StageManager:
 
             Parameters
             ----------
-            stage_channels : AnalyzerChannelAnalog | AnalyzerChannelI2c 
+            stage_channels : AnalyzerChannelAnalog | AnalyzerChannelAnalog
                 List of stage channels
         """
         measurable_channels = []
@@ -45,15 +64,7 @@ class StageManager:
         return measurable_channels
 
 
-    def run_stage(self, to_run: int | str):
-        """
-            Runs stage.
-
-            Parameters
-            ----------
-            stage : int, str
-                Selects stage, either by index or stage name
-        """
+    def __run_with_manager(self, to_run, manager):
         stage = None
 
         if type(to_run) == int:
@@ -69,26 +80,82 @@ class StageManager:
             if stage is None:
                 raise Exception(f'Stage {to_run} not found')
 
-        print(f'Running stage {stage.name}')
-
         output_path = Path(os.path.join(f'{self.output_path}/{stage.name}'))
-
-        t = time.process_time()
 
         measurable_channels = self.__measurable_channels(stage.channels)    
 
-        a = Analyzer(channels=measurable_channels, logic_path=self.logic_path, analyzer_device_id="F4241")
-        a.analyze(measure_seconds=stage.duration, show_graph=stage.show_graph, show_live_graph=stage.show_live_graph, output_path=output_path, key_interrupt=stage.key_interrupt, record_rep=stage.record_rep, data_filter=stage.data_filter)
+        a = Analyzer(channels=measurable_channels, manager=manager, analyzer_device_id="F4241")
+        a.analyze(measure_seconds=stage.duration, 
+                    show_graph=stage.show_graph,    
+                    show_live_graph=stage.show_live_graph,  
+                    output_path=output_path, 
+                    key_interrupt=stage.key_interrupt,  
+                    record_rep=stage.record_rep,    
+                    data_filter=stage.data_filter   
+            )
 
         a.write_data_to_txt(output_path)
         a.print_stats()
 
-        elapsed = time.process_time() - t
-        print(f'Processing stage {stage.name} elapsed {elapsed}s\n')
+    def __run_without_manager(self, to_run):
+        stage = None
+
+        if type(to_run) == int:
+            try:
+                stage = self.stages[to_run]
+            except:
+                raise Exception(f"Stage {to_run} not found")
+        else:
+            for item in self.stages:
+                if item.name == to_run:
+                    stage = item
+                    break
+            if stage is None:
+                raise Exception(f'Stage {to_run} not found')
+
+        output_path = Path(os.path.join(f'{self.output_path}/{stage.name}'))
+
+        measurable_channels = self.__measurable_channels(stage.channels)
+
+        with Manager.launch(port=10430) as manager:    
+            a = Analyzer(channels=measurable_channels, manager=manager, analyzer_device_id="F4241")
+            a.analyze(measure_seconds=stage.duration, 
+                        show_graph=stage.show_graph,    
+                        show_live_graph=stage.show_live_graph,  
+                        output_path=output_path, 
+                        key_interrupt=stage.key_interrupt,  
+                        record_rep=stage.record_rep,    
+                        data_filter=stage.data_filter   
+                )
+            a.write_data_to_txt(output_path)
+            a.print_stats()
+
+    def run_stage(self, **kwargs):
+        """
+            Runs stage.
+
+            Parameters
+            ----------
+            stage : int, str
+                Selects stage, either by index or stage name
+        """
+
+        if kwargs["to_run"] and kwargs["manager"]:
+            to_run = kwargs["to_run"]
+            manager = kwargs["manager"]
+            self.__run_with_manager(to_run=to_run, manager=manager)
+        
+        else:
+            kwargs["to_run"]
+            to_run = kwargs["to_run"]
+            self.__run_without_manager(to_run)
+
+
 
     def run_all(self):
         """
             Runs all stages.
         """
-        for i in range(len(self.stages)):
-            self.run_stage(i)
+        with Manager.launch(port= 10430, ) as manager:
+            for i in range(len(self.stages)):
+                self.run_stage(to_run=i, manager=manager)

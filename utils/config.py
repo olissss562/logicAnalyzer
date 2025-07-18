@@ -24,6 +24,7 @@ class Analog:
 class Trimmer:
     """
     Represents a trimmer channel configuration for the analyzer.
+    Automatically repeats measuring until stopped.
 
     Attributes:
         name (str): Name of the channel.

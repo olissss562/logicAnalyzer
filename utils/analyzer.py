@@ -8,8 +8,8 @@ import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation as animation
 import threading
 from utils.binary_parser import AnalogBinaryParser, AnalogData
-from glob import glob
 import pandas as pd
+from saleae.automation import Manager
 
 class RawData:
     """
@@ -51,22 +51,20 @@ class Analyzer:
         channels (List[MeasuredChannel]): List of measured channels.
         logic_path (str): Path to the logic analyzer software.
     """
-    def __init__(self, channels: List[MeasuredChannel], logic_path: str, analyzer_device_id: str = 'F4241',  port: int = 10430, analog_sample_rate: int = 781250):
+    def __init__(self, channels: List[MeasuredChannel], manager: Manager, analyzer_device_id: str = 'F4241', analog_sample_rate: int = 781250):
         """
         Initializes the Analyzer object.
 
         Args:
             channels (List[MeasuredChannel]): List of measured channels.
-            logic_path (str): Path to the logic analyzer software.
             analyzer_device_id (str, optional): Device ID of the analyzer.
-            port (int, optional): Communication port.
             analog_sample_rate (int, optional): Analog sample rate in Hz.
         """
-        self.port = port
         self.analyzer_device_id = analyzer_device_id
         self.analog_sample_rate = analog_sample_rate 
         self.channels = channels
-        self.logic_path = logic_path
+        self.manager = manager
+
 
     def __filter_measured_channels(self, *klass) -> List:
         """
@@ -127,31 +125,6 @@ class Analyzer:
             channel.add_values(time_s=data.timeline, values=data.samples)
             channel.filter_data(data_filter)
 
-    def __process_data(self, raw_data: RawData):
-        """
-        Processes analog data from CSV and applies filtering.
-
-        Args:
-            raw_data (RawData): Raw measurement data.
-        """
-        print('Processing data')
-
-        df = pd.read_csv(raw_data.analog_path)
-        time_column = df['Time [s]'].tolist()
-        for channel_column in df.columns[1:]:
-            channel_num = int(channel_column.split(' ')[1])
-
-            channel: MeasuredChannel
-            for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
-                if channel.pin != channel_num:
-                    continue
-
-                channel_values = df[channel_column].tolist()
-                channel.add_values(time_column, channel_values)
-                channel.filter_data(0.1)
-
-        print('Data have been successfully processed')
-
     def __capture_data(self, measure_seconds: float, output_path: str) -> RawData:
         """
         Starts logic app, measurement and captures data from the analyzer.
@@ -164,38 +137,37 @@ class Analyzer:
             RawData: Object containing paths to the captured data.
         """
         print('Starting measurement')
-        with automation.Manager.launch(port=self.port) as manager:
-            manager.connect()
-            analog_channels = self.__analog_channels_pins()
+        self.manager.connect()
+        analog_channels = self.__analog_channels_pins()
 
-            device_configuration = automation.LogicDeviceConfiguration(
-                enabled_analog_channels=analog_channels,
-                analog_sample_rate=self.analog_sample_rate,
-            )
+        device_configuration = automation.LogicDeviceConfiguration(
+            enabled_analog_channels=analog_channels,
+            analog_sample_rate=self.analog_sample_rate,
+        )
 
-            capture_configuration = automation.CaptureConfiguration(
-                capture_mode=automation.TimedCaptureMode(duration_seconds=measure_seconds)
-            )
+        capture_configuration = automation.CaptureConfiguration(
+            capture_mode=automation.TimedCaptureMode(duration_seconds=measure_seconds)
+        )
 
-            with manager.start_capture(
-                    device_id=self.analyzer_device_id,
-                    device_configuration=device_configuration,
-                    capture_configuration=capture_configuration) as capture:
+        with self.manager.start_capture(
+                device_id=self.analyzer_device_id,
+                device_configuration=device_configuration,
+                capture_configuration=capture_configuration) as capture:
 
-                capture.wait()
+            capture.wait()
 
-                saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
+            saleae_output_dir = os.path.join(os.getcwd(), f'{output_path}/saleae_data')
 
-                os.makedirs(saleae_output_dir, exist_ok=True)
+            os.makedirs(saleae_output_dir, exist_ok=True)
 
-                capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
-                analog_filepath = os.path.join(saleae_output_dir)
+            capture.export_raw_data_binary(directory=saleae_output_dir, analog_channels=analog_channels)
+            analog_filepath = os.path.join(saleae_output_dir)
 
-                capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
-                capture.save_capture(filepath=capture_filepath)
+            capture_filepath = os.path.join(saleae_output_dir, 'capture.sal')
+            capture.save_capture(filepath=capture_filepath)
 
-                print('Measuring completed')
-                return RawData(analog_path=analog_filepath)
+            print('Measuring completed')
+            return RawData(analog_path=analog_filepath)
 
     def analyze(self, measure_seconds: float, show_graph: bool, show_live_graph: bool, key_interrupt: bool, data_filter: float, record_rep: bool | int, output_path: str = "."):
         """
@@ -216,14 +188,14 @@ class Analyzer:
         if key_interrupt:
             for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
                 input(f"{key_interrupt} {channel.pin}")
-                
+
         raw_data = self.__capture_data(measure_seconds, output_path)
         self.__process_binary_data(raw_data, data_filter)
 
         if show_graph:
             self.__plot_data()
 
-        elif show_live_graph:
+        if show_live_graph:
             self.__plot_live_data(output_path=output_path)
 
     def __record_repetition(self, record_rep, output_path, measure_seconds):
@@ -235,8 +207,8 @@ class Analyzer:
             output_path (str): Output directory for the measurement data.
             measure_seconds (float): Duration of the measurement in seconds.
         """
-        for a in range(1, record_rep+1):
-            input("Zmáčkni enter až budeš chtít měřit")
+        for a in range(record_rep):
+            input("Press enter when you are ready to measure.")
             self.analyze(measure_seconds=measure_seconds, show_graph=True, show_live_graph=False, output_path=output_path, key_interrupt=False, record_rep=False, data_filter=0)
 
     def __plot_data(self):

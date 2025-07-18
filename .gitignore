@@ -13,6 +13,8 @@ test.json
 tests/*
 *tests
 
+*output
+
 *~
 *.autosave
 *.a
