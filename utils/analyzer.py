@@ -10,6 +10,8 @@ import threading
 from utils.binary_parser import AnalogBinaryParser, AnalogData
 import pandas as pd
 from saleae.automation import Manager
+import asyncio
+
 
 class RawData:
     """
@@ -105,6 +107,26 @@ class Analyzer:
         """
         return [x.pin for x in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer)]
 
+    def __process_binary_data_trimmer(self, raw_data: RawData, data_filter: float):
+        """
+        Processes binary analog data and applies filtering.
+
+        Args:
+            raw_data (RawData): Raw measurement data.
+            data_filter (float): Filter parameter for the data.
+        """
+        print('Processing binary data')
+
+        channel: MeasuredChannel
+        for channel in self.__filter_measured_channels(MeasuredChannelTrimmer):
+            parser = AnalogBinaryParser()
+            data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
+
+            os.remove(raw_data.analog_channel_path(channel.pin))
+
+            channel.add_values(time_s=data.timeline, values=data.samples)
+            channel.filter_data(data_filter)
+
     def __process_binary_data(self, raw_data: RawData, data_filter: float):
         """
         Processes binary analog data and applies filtering.
@@ -116,7 +138,7 @@ class Analyzer:
         print('Processing binary data')
 
         channel: MeasuredChannel
-        for channel in self.__filter_measured_channels(MeasuredChannelAnalog, MeasuredChannelTrimmer):
+        for channel in self.__filter_measured_channels(MeasuredChannelAnalog):
             parser = AnalogBinaryParser()
             data: AnalogData = parser.parse_file(file_path=raw_data.analog_channel_path(channel.pin))
 

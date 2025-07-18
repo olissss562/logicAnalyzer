@@ -17,7 +17,7 @@ class StageManager:
     def __init__(self, config: AnalysisConfig, output_path: str):
         self.stages = config.stages
         self.output_path = output_path
-        #logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
+        logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
         self.__check_if_logic_running()
         
 
