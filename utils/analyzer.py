@@ -150,7 +150,7 @@ class Analyzer:
     async def __process_binary_data(self, raw_data: RawData, data_filter: float):
         print('Processing binary data')
 
-        channels = self.__filter_measured_channels(MeasuredChannelAnalog)
+        channels = self.__filter_measured_channels(MeasuredChannelAnalog | MeasuredChannelTrimmer)
 
         tasks = [
             self.__process_single_channel(channel, raw_data, data_filter)
