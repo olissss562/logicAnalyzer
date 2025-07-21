@@ -6,12 +6,11 @@ import json
 import sys
 
 
-
-
 class Output:
     """
     utils for output handling
     """
+
     @classmethod
     def load_config(cls, config_path: Path):
         """
@@ -27,9 +26,14 @@ class Output:
             Exception: If the configuration file does not exist.
         """
         if not config_path.exists():
-            raise Exception(f"Wrong path to config. Path you entered " + clr.RED + f"{config_path}" + clr.RESET)
+            raise Exception(
+                f"Wrong path to config. Path you entered "
+                + clr.RED
+                + f"{config_path}"
+                + clr.RESET
+            )
 
-        with open(config_path, "r", encoding='utf-8') as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config = json.load(f)
             return config
 
@@ -56,9 +60,7 @@ class Output:
         config_path = Path(config_path)
         root = Tk()
         root.withdraw()  # Hide the main window
-        folder_path = filedialog.askdirectory(
-            title="Select output folder"
-        )
+        folder_path = filedialog.askdirectory(title="Select output folder")
         root.destroy()
         if not folder_path:
             raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
@@ -68,7 +70,7 @@ class Output:
             config["default_output"] = folder_path
             cls.save_config(config=config, config_path=config_path)
             sys.exit("Output path changed")
-        except Exception as e: 
+        except Exception as e:
             print(f"Error loading config: {e}")
 
 
@@ -76,14 +78,14 @@ class Config:
     """
     Config handling class
     """
+
     @classmethod
     def change_config_path(cls):
         root = Tk()
         root.withdraw()
         config_path = filedialog.askopenfilename(
-            title="Select config file",
-                filetypes=[("JSON Files", "*.json")]
-            )
+            title="Select config file", filetypes=[("JSON Files", "*.json")]
+        )
         root.destroy()
 
         if not config_path:
@@ -93,7 +95,9 @@ class Config:
             if not data.get("stages"):
                 root = Tk()
                 root.withdraw()
-                messagebox.showwarning("Warning","Not saleae measuring tool configuration file")
+                messagebox.showwarning(
+                    "Warning", "Not saleae measuring tool configuration file"
+                )
                 root.destroy()
                 cls.change_config_path()
 
@@ -110,14 +114,16 @@ class Config:
         """Changes name of config file
 
         Arguments:
-            config_path 
+            config_path
         """
         with open(config_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             if not data.get("config_name"):
                 root = Tk()
                 root.withdraw()
-                messagebox.showwarning("Warning","Not saleae measuring tool configuration file")
+                messagebox.showwarning(
+                    "Warning", "Not saleae measuring tool configuration file"
+                )
                 root.destroy()
             data["config_name"] = new_name
             with open(config_path, "w", encoding="utf-8") as f:
@@ -142,8 +148,7 @@ class Config:
 
 
 if __name__ == "__main__":
-    try: 
+    try:
         Config.change_config_path()
     except Exception as e:
         print(f"Error while changing config path: {e}")
-

@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from dataclasses_json import dataclass_json
 from pathlib import Path
 
+
 @dataclass_json
 @dataclass
 class Analog:
@@ -14,10 +15,11 @@ class Analog:
         threshold (list[float | None]): List containing lower and upper threshold values.
         noise_threshold (float | None): Noise threshold value for the channel.
     """
+
     name: str
     analog_index: int
     threshold: list[float | None]
-    noise_threshold: float | None
+
 
 @dataclass_json
 @dataclass
@@ -30,8 +32,10 @@ class Trimmer:
         name (str): Name of the channel.
         analog_index (int): Index of the analog channel.
     """
+
     name: str
     analog_index: int
+
 
 @dataclass_json
 @dataclass
@@ -49,14 +53,12 @@ class AnalysisStage:
         data_filter (float): Filter parameter for the data.
         channels (list): List of channels used in this stage.
     """
+
     name: str
-    duration: float
-    show_graph: bool
-    show_live_graph: bool
-    key_interrupt: bool | str
-    record_rep: bool | int
-    data_filter: float
+    type: str
+    duration: float | None
     channels: list[Analog | Trimmer]
+
 
 @dataclass_json
 @dataclass
@@ -67,4 +69,5 @@ class AnalysisConfig:
     Attributes:
         stages (list[AnalyzerStage]): List of measurement stages.
     """
+
     stages: list[AnalysisStage]

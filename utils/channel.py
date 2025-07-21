@@ -1,6 +1,7 @@
 from typing import Tuple, List
 from dataclasses import dataclass
 
+
 class MeasuredChannel:
     """
     Base class representing a measured channel.
@@ -10,6 +11,7 @@ class MeasuredChannel:
         data (dict): Dictionary with time as key and measured value as value.
         data_filtered (dict): Dictionary with filtered data.
     """
+
     def __init__(self, name: str):
         """
         Initializes the MeasuredChannel object.
@@ -40,7 +42,7 @@ class MeasuredChannel:
             distance (float): Minimum difference between values to keep.
         """
         timestamps = list(self.data.keys())
-        values =   list(self.data.values())
+        values = list(self.data.values())
 
         size = len(timestamps)
 
@@ -52,7 +54,7 @@ class MeasuredChannel:
 
         for n in range(size):
             if abs(values[n] - new_values[-1]) > distance or n == size - 1:
-                new_timestamps.append(timestamps[n]) 
+                new_timestamps.append(timestamps[n])
                 new_values.append(values[n])
 
         self.data_filtered = {k: v for k, v in zip(new_timestamps, new_values)}
@@ -85,6 +87,7 @@ class MeasuredChannel:
         """
         return sum(self.data.values()) / len(self.data.values())
 
+
 class MeasuredChannelTrimmer(MeasuredChannel):
     """
     Represents a trimmer channel.
@@ -92,6 +95,7 @@ class MeasuredChannelTrimmer(MeasuredChannel):
     Attributes:
         pin (int): Analog index of the channel.
     """
+
     def __init__(self, name: str, analog_index: int):
         """
         Initializes the MeasuredChannelTrimmer object.
@@ -103,6 +107,7 @@ class MeasuredChannelTrimmer(MeasuredChannel):
         super().__init__(name)
         self.pin = analog_index
 
+
 class MeasuredChannelAnalog(MeasuredChannel):
     """
     Represents an analog measured channel.
@@ -112,7 +117,14 @@ class MeasuredChannelAnalog(MeasuredChannel):
         pin (int): Analog index of the channel.
         noise_threshold (float or None): Noise threshold value.
     """
-    def __init__(self, name: str, analog_index: int, threshold: Tuple[float, float] = None, noise_threshold: float = None):
+
+    def __init__(
+        self,
+        name: str,
+        analog_index: int,
+        threshold: Tuple[float, float] = None,
+        noise_threshold: float = None,
+    ):
         """
         Initializes the MeasuredChannelAnalog object.
 
@@ -144,7 +156,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
             float: Minimum value.
         """
         return min(self.data.values())
-    
+
     def ripple(self):
         """
         Checks if the noise is within the specified threshold.
@@ -178,7 +190,8 @@ class MeasuredChannelAnalog(MeasuredChannel):
             return False
 
         for value in self.data.values():
-            if (self.threshold[0] is not None and value < self.threshold[0]) or \
-                    (self.threshold[1] is not None and value > self.threshold[1]):
+            if (self.threshold[0] is not None and value < self.threshold[0]) or (
+                self.threshold[1] is not None and value > self.threshold[1]
+            ):
                 return "Value is out of threshold bounds"
         return "Value is within threshold bounds"
