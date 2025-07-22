@@ -37,7 +37,10 @@ class Analyzers(ABC):
         pass
 
     @staticmethod
-    def __pin_getter()
+    def __pin_getter():
+        """method used to get pins from analog channels
+        """
+        pass
 
     @staticmethod
     def __analog_channel_path(analog_data_path: Path, channel: int) -> Path:

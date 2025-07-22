@@ -1,24 +1,74 @@
 from dataclasses import dataclass
 from dataclasses_json import dataclass_json
-from pathlib import Path
+from typing import Tuple
 
 
 @dataclass_json
 @dataclass
-class Analog:
+class ShowGraph:
     """
-    Represents an analog channel configuration for the analyzer.
+    Shows graph after analog measuring.
 
     Attributes:
         name (str): Name of the channel.
         analog_index (int): Index of the analog channel.
         threshold (list[float | None]): List containing lower and upper threshold values.
-        noise_threshold (float | None): Noise threshold value for the channel.
     """
 
     name: str
     analog_index: int
-    threshold: list[float | None]
+    threshold: Tuple[float | None]
+
+
+@dataclass_json
+@dataclass
+class WaitForSignal:
+    """
+    Waits for terminal signal to start measuring.
+
+    Attributes:
+        name (str): Name of the channel.
+        analog_index (int): Index of the analog channel.
+        threshold (list[float | None]): List containing lower and upper threshold values.
+    """
+
+    name: str
+    analog_index: int
+    threshold: Tuple[float | None]
+
+
+@dataclass_json
+@dataclass
+class NoGraph:
+    """
+    Does not show graph after recording.
+
+    Attributes:
+        name (str): Name of the channel.
+        analog_index (int): Index of the analog channel.
+        threshold (list[float | None]): List containing lower and upper threshold values.
+    """
+
+    name: str
+    analog_index: int
+    threshold: Tuple[float | None]
+
+
+@dataclass_json
+@dataclass
+class MultipleShowGraph:
+    """
+    Does multiple recording depending on how many where setted. After each recording shows graph.
+
+    Attributes:
+        name (str): Name of the channel.
+        analog_index (int): Index of the analog channel.
+        threshold (list[float | None]): List containing lower and upper threshold values.
+    """
+
+    name: str
+    analog_index: int
+    threshold: Tuple[float | None]
 
 
 @dataclass_json
@@ -45,19 +95,19 @@ class AnalysisStage:
 
     Attributes:
         name (str): Name of the stage.
+        type (str): Defines which analyzer is used.
         duration (float): Duration of the stage in seconds.
-        show_graph (bool): Whether to show the result graph.
-        show_live_graph (bool): Whether to show a live graph.
-        key_interrupt (bool | str): Whether to wait for user input before the stage.
-        record_rep (bool | int): Number of repetitions for recording.
-        data_filter (float): Filter parameter for the data.
+        phrase (str): WaitForSignal parameter.
+        repeat_count (int): MultipleShowGraph parametr.
         channels (list): List of channels used in this stage.
     """
 
     name: str
     type: str
     duration: float | None
-    channels: list[Analog | Trimmer]
+    phrase: str | None
+    repeat_count: int | None
+    channels: list[NoGraph | ShowGraph | WaitForSignal | Trimmer]
 
 
 @dataclass_json
