@@ -105,7 +105,6 @@ class AnalogBinaryParser(SaleaeBinaryParser):
         Raises:
             Exception: If the file is not a valid Saleae analog file.
         """
-        print("Parsing file")
         identifier = stream.read(8)
         if identifier != BINARY_IDENTIFIER:
             raise Exception("Not a saleae file")

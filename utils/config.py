@@ -107,7 +107,7 @@ class AnalysisStage:
     duration: float | None
     phrase: str | None
     repeat_count: int | None
-    channels: list[NoGraph | ShowGraph | WaitForSignal | Trimmer]
+    channels: list[NoGraph | ShowGraph | WaitForSignal | MultipleShowGraph | Trimmer]
 
 
 @dataclass_json

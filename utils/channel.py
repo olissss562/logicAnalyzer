@@ -1,7 +1,3 @@
-from typing import Tuple, List
-from dataclasses import dataclass
-
-
 class MeasuredChannel:
     """
     Base class representing a measured channel.
@@ -20,10 +16,9 @@ class MeasuredChannel:
             name (str): Name of the channel.
         """
         self.name = name
-        self.data: dict = {}
-        self.data_filtered: dict = {}
+        self.data: dict[float, float] = {}
 
-    def add_values(self, time_s: List[float], values: List[float]):
+    def add_values(self, time_s: list[float], values: list[float]):
         """
         Adds measured values to the channel.
 
@@ -34,33 +29,7 @@ class MeasuredChannel:
         new_data = dict(zip(time_s, values))
         self.data.update(new_data)
 
-    def filter_data(self, distance: float):
-        """
-        Filters the data by value difference.
-
-        Args:
-            distance (float): Minimum difference between values to keep.
-        """
-        timestamps = list(self.data.keys())
-        values = list(self.data.values())
-
-        size = len(timestamps)
-
-        if size == 0:
-            return
-
-        new_timestamps = [timestamps[0]]
-        new_values = [values[0]]
-
-        for n in range(size):
-            if abs(values[n] - new_values[-1]) > distance or n == size - 1:
-                new_timestamps.append(timestamps[n])
-                new_values.append(values[n])
-
-        self.data_filtered = {k: v for k, v in zip(new_timestamps, new_values)}
-        print("Data are filtered")
-
-    def values(self) -> List[float]:
+    def values(self) -> list[float]:
         """
         Returns a list of filtered values.
 
@@ -69,7 +38,7 @@ class MeasuredChannel:
         """
         return [self.data[key] for key in sorted(self.data_filtered.keys())]
 
-    def keys(self) -> List[float]:
+    def keys(self) -> list[float]:
         """
         Returns a list of filtered time keys.
 
@@ -122,7 +91,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         self,
         name: str,
         analog_index: int,
-        threshold: Tuple[float, float] = None,
+        threshold: tuple[float, float] = None,
         noise_threshold: float = None,
     ):
         """
@@ -156,28 +125,6 @@ class MeasuredChannelAnalog(MeasuredChannel):
             float: Minimum value.
         """
         return min(self.data.values())
-
-    def ripple(self):
-        """
-        Checks if the noise is within the specified threshold.
-
-        Returns:
-            str: Information about the noise.
-        """
-        average = self.average()
-        average_upper = average + self.noise_threshold
-        average_lower = average - self.noise_threshold
-
-        if self.noise_threshold is None:
-            return "Noise threshold is not set"
-
-        for value in self.values():
-
-            if value < average_upper and value > average_lower:
-                return f"Noise is within {self.noise_threshold}V"
-
-            else:
-                return f"Noise is not within {self.noise_threshold}V"
 
     def is_out_of_bounds(self) -> str:
         """
