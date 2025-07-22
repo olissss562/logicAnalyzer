@@ -7,12 +7,17 @@ from channel import MeasuredChannel
 
 class Analyzers(ABC):
     def __init__(
-            self,
-            channels: list[MeasuredChannel]
-        ):
+            self, 
+            channels: list[MeasuredChannel],
+            analog_sample_rate: int =781250,
+            analyzer_device_id: str = "F4241"
+            
+            ):
 
         self.parser = AnalogBinaryParser()
-        self.channels = channels
+        self.channels = channels,
+
+
 
     @abstractmethod
     def analyze(
@@ -20,8 +25,8 @@ class Analyzers(ABC):
         output_path: Path,
         repeat_count: int = None,
         phrase: str = None,
-        duration: float = None
-        ):
+        duration: float = None,
+    ):
         """
         Main method of analyzer
 
@@ -30,10 +35,7 @@ class Analyzers(ABC):
         pass
 
     @abstractmethod
-    def __capture(
-        self,
-        mesure_second: float,
-        output_path: Path) -> Path:
+    def __capture(self, mesure_second: float, output_path: Path) -> Path:
         """
             Comunicates with saleae automation api and starts automated measuring.
 
@@ -46,7 +48,6 @@ class Analyzers(ABC):
         """
         pass
 
-    
     @staticmethod
     def __pin_getter():
         """
@@ -70,17 +71,19 @@ class Analyzers(ABC):
         pass
 
 
-
-
 class No_graph_analyzer(Analyzers):
     def __init__(self):
         super().__init__()
 
-    def analyze(self, output_path, repeat_count = None, phrase = None, duration = None):
-        binary_data_folder_path: Path = self.__capture(duration=duration, output_path=output_path)
-        binary_file_paths: list[str] = self.__analog_channel_path(analog_data_path=binary_data_folder_path)
-        for f in binary_file_paths: 
-            data  = self.parser.parse_file(Path(f))
+    def analyze(self, output_path, repeat_count=None, phrase=None, duration=None):
+        binary_data_folder_path: Path = self.__capture(
+            duration=duration, output_path=output_path
+        )
+        binary_file_paths: list[str] = self.__analog_channel_path(
+            analog_data_path=binary_data_folder_path
+        )
+        for f in binary_file_paths:
+            data = self.parser.parse_file(Path(f))
 
     def __capture(self, duration, output_path):
         pass
