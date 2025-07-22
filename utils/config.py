@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from dataclasses_json import dataclass_json
-from typing import Tuple
 
 
 @dataclass_json
@@ -17,7 +16,7 @@ class ShowGraph:
 
     name: str
     analog_index: int
-    threshold: Tuple[float | None]
+    threshold: list[float | None]
 
 
 @dataclass_json
@@ -34,7 +33,7 @@ class WaitForSignal:
 
     name: str
     analog_index: int
-    threshold: Tuple[float | None]
+    threshold: list[float | None]
 
 
 @dataclass_json
@@ -51,7 +50,7 @@ class NoGraph:
 
     name: str
     analog_index: int
-    threshold: Tuple[float | None]
+    threshold: list[float | None]
 
 
 @dataclass_json
@@ -68,7 +67,7 @@ class MultipleShowGraph:
 
     name: str
     analog_index: int
-    threshold: Tuple[float | None]
+    threshold: list[float | None]
 
 
 @dataclass_json
@@ -104,6 +103,7 @@ class AnalysisStage:
 
     name: str
     type: str
+    sample_rate: int | None
     duration: float | None
     phrase: str | None
     repeat_count: int | None

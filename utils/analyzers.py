@@ -9,13 +9,14 @@ class Analyzers(ABC):
     def __init__(
             self, 
             channels: list[MeasuredChannel],
-            analog_sample_rate: int =781250,
-            analyzer_device_id: str = "F4241"
-            
+            sample_rate: int = 781250,
+            device_id: str = "F4241"
             ):
 
+        self.device_id = device_id
         self.parser = AnalogBinaryParser()
         self.channels = channels,
+        self.sample_rate = sample_rate
 
 
 
@@ -71,7 +72,7 @@ class Analyzers(ABC):
         pass
 
 
-class No_graph_analyzer(Analyzers):
+class NoGraphAnalyzer(Analyzers):
     def __init__(self):
         super().__init__()
 
@@ -84,6 +85,7 @@ class No_graph_analyzer(Analyzers):
         )
         for f in binary_file_paths:
             data = self.parser.parse_file(Path(f))
+            data
 
     def __capture(self, duration, output_path):
         pass

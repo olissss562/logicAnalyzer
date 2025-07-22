@@ -91,8 +91,8 @@ class MeasuredChannelAnalog(MeasuredChannel):
         self,
         name: str,
         analog_index: int,
-        threshold: tuple[float, float] = None,
-        noise_threshold: float = None,
+        threshold: list[float] = None,
+        noise_bound: float = None,
     ):
         """
         Initializes the MeasuredChannelAnalog object.
@@ -101,12 +101,12 @@ class MeasuredChannelAnalog(MeasuredChannel):
             name (str): Name of the channel.
             analog_index (int): Analog index of the channel.
             threshold (Tuple[float, float], optional): Threshold values.
-            noise_threshold (float, optional): Noise threshold value.
+            noise (float, optional): Noise threshold value.
         """
         super().__init__(name)
         self.threshold = threshold
         self.pin = analog_index
-        self.noise_threshold = noise_threshold
+        self.noise_bound = noise_bound
 
     def max(self) -> float:
         """
@@ -126,19 +126,48 @@ class MeasuredChannelAnalog(MeasuredChannel):
         """
         return min(self.data.values())
 
-    def is_out_of_bounds(self) -> str:
+    def noise(self) -> float:
+        """
+        returns actual signal noise
+
+        Returns:
+            actual_noise (float): value of noise 
+        """
+
+        if self.noise_bound is None:
+            return None
+
+        actual_noise = self.max() - self.min()
+        return actual_noise
+
+    def is_out_of_bounds(self) -> list[float | None] | None:
         """
         Checks if any measured value is out of the specified threshold bounds.
 
         Returns:
             str: Information if the value is out of bounds.
         """
-        if self.threshold is None:
-            return False
+        t = self.threshold
+        min = self.min()
+        max = self.max()
 
-        for value in self.data.values():
-            if (self.threshold[0] is not None and value < self.threshold[0]) or (
-                self.threshold[1] is not None and value > self.threshold[1]
-            ):
-                return "Value is out of threshold bounds"
-        return "Value is within threshold bounds"
+        #local variable used to store how much were bounds exceeded
+        low_bound: float | None = None
+        high_bound: float | None = None
+
+        if t == None:
+            return None
+
+        if isinstance(t[1], float):
+            high_bound = max - t[1] if max - t[1] > 0 else None
+
+        if isinstance(t[0], float):
+            low_bound =  min - t[0] if min - t[0] < 0 else None
+
+        if low_bound is None and high_bound is None:
+            return None
+
+        return [low_bound, high_bound]
+
+
+

@@ -29,8 +29,9 @@ class StageManager:
                     to_kill = psutil.Process(pid=pid)
                     to_kill.terminate()
                     print("Other instances of Saleae logic software were killed.")
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Could not kill other insances of logic {e}")
+            exit()
 
     def __measurable_channels(self, stage_channels) -> List[MeasuredChannel]:
         """
@@ -49,13 +50,13 @@ class StageManager:
                 continue
 
             match channel:
-                case Analog():
+                case NoGraph() | MultipleShowGraph() | ShowGraph() | WaitForSignal():
                     measurable_channels.append(
                         MeasuredChannelAnalog(
                             channel.name,
                             channel.analog_index,
                             tuple(channel.threshold),
-                            channel.noise_threshold,
+                            channel.noise
                         )
                     )
 

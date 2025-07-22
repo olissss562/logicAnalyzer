@@ -7,11 +7,10 @@ __pycache__
 .venv3.9.0
 .python-version
 .qtcreator/
-test.py
 test.qml
 test.json
-tests/*
-*tests
+
+
 
 *output
 
