@@ -1,12 +1,11 @@
 from dataclasses import dataclass
 from dataclasses_json import dataclass_json
 
-
 @dataclass_json
 @dataclass
-class ShowGraph:
+class Analog:
     """
-    Shows graph after analog measuring.
+    Measures analog data.
 
     Attributes:
         name (str): Name of the channel.
@@ -16,59 +15,8 @@ class ShowGraph:
 
     name: str
     analog_index: int
-    threshold: list[float | None]
-
-
-@dataclass_json
-@dataclass
-class WaitForSignal:
-    """
-    Waits for terminal signal to start measuring.
-
-    Attributes:
-        name (str): Name of the channel.
-        analog_index (int): Index of the analog channel.
-        threshold (list[float | None]): List containing lower and upper threshold values.
-    """
-
-    name: str
-    analog_index: int
-    threshold: list[float | None]
-
-
-@dataclass_json
-@dataclass
-class NoGraph:
-    """
-    Does not show graph after recording.
-
-    Attributes:
-        name (str): Name of the channel.
-        analog_index (int): Index of the analog channel.
-        threshold (list[float | None]): List containing lower and upper threshold values.
-    """
-
-    name: str
-    analog_index: int
-    threshold: list[float | None]
-
-
-@dataclass_json
-@dataclass
-class MultipleShowGraph:
-    """
-    Does multiple recording depending on how many where setted. After each recording shows graph.
-
-    Attributes:
-        name (str): Name of the channel.
-        analog_index (int): Index of the analog channel.
-        threshold (list[float | None]): List containing lower and upper threshold values.
-    """
-
-    name: str
-    analog_index: int
-    threshold: list[float | None]
-
+    threshold: tuple[float | None]
+    noise_bound: float
 
 @dataclass_json
 @dataclass
@@ -107,7 +55,7 @@ class AnalysisStage:
     duration: float | None
     phrase: str | None
     repeat_count: int | None
-    channels: list[NoGraph | ShowGraph | WaitForSignal | MultipleShowGraph | Trimmer]
+    channels: tuple[Analog | Trimmer]
 
 
 @dataclass_json
@@ -120,4 +68,4 @@ class AnalysisConfig:
         stages (list[AnalyzerStage]): List of measurement stages.
     """
 
-    stages: list[AnalysisStage]
+    stages: tuple[AnalysisStage]

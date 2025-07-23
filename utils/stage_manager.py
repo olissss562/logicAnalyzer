@@ -1,11 +1,10 @@
-from utils.config import *
+from utils.config import AnalysisConfig
 from typing import List
 from utils.analyzer import Analyzer
-from utils.channel import MeasuredChannel, MeasuredChannelAnalog, MeasuredChannelTrimmer
+from utils.channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer
 import os
 from pathlib import Path
 from saleae.automation import Manager
-from saleae.automation.errors import UnknownError
 from sys import exit
 import psutil
 import logging
@@ -33,26 +32,38 @@ class StageManager:
             print(f"Could not kill other insances of logic {e}")
             exit()
 
-    def __measurable_channels(self, stage_channels) -> List[MeasuredChannel]:
+    def __measurable_channels(self, stage) -> List[Trimmer | NoGraph | ShowGraph | WaitForSignal | MultipleRecordings]:
         """
-        Converts config channels to MeasuredChannel type.
+        Converts config channels to MeasuredChannel types.
         Filters out channels without a name.
 
         Parameters
         ----------
-        stage_channels : AnalyzerChannelAnalog | AnalyzerChannelAnalog
-            List of stage channels
+        stage : AnalysisStage
+            Defines measuring behaviour.
         """
         measurable_channels = []
 
-        for channel in stage_channels:
-            if channel.name is None or len(channel.name) < 0:
-                continue
 
-            match channel:
-                case NoGraph() | MultipleShowGraph() | ShowGraph() | WaitForSignal():
+        if stage.type is None:
+            raise Exception(f"{stage.name} haven't got type.")
+
+        match stage.type:
+            case "no_graph":
+                for channel in stage.channels:
                     measurable_channels.append(
-                        MeasuredChannelAnalog(
+                        NoGraph(
+                            name=channel.name,
+                            analog_index=channel.analog_index,
+                            threshold=tuple(channel.threshold),
+                            noise_bound=channel.noise
+                        )
+                    )
+
+            case "show_graph":
+                for channel in stage.channels:
+                    measurable_channels.append(
+                        ShowGraph(
                             channel.name,
                             channel.analog_index,
                             tuple(channel.threshold),
@@ -60,13 +71,39 @@ class StageManager:
                         )
                     )
 
-                case Trimmer():
+            case "wait_for_signal":
+                for channel in stage.channels:
                     measurable_channels.append(
-                        MeasuredChannelTrimmer(channel.name, channel.analog_index)
+                        WaitForSignal(
+                            channel.name,
+                            channel.analog_index,
+                            tuple(channel.threshold),
+                            channel.noise
+                        )
                     )
 
-                case _:
-                    raise Exception(f"Invalid channel type {type(channel)}")
+            case "multiple_recordings":
+                for channel in stage.channels:
+                    measurable_channels.append(
+                        MultipleRecordings(
+                            channel.name,
+                            channel.analog_index,
+                            tuple(channel.threshold),
+                            channel.noise
+                        )
+                    )
+
+            case "trimmer":
+                for channel in stage.channels:
+                    measurable_channels.append(
+                        Trimmer(
+                            channel.name, 
+                            channel.analog_index
+                        )
+                    )
+
+            case _:
+                raise Exception(f"Invalid channel type {type(channel)}")
 
         return measurable_channels
 
@@ -89,7 +126,7 @@ class StageManager:
 
         output_path = Path(os.path.join(f"{self.output_path}/{stage.name}"))
 
-        measurable_channels = self.__measurable_channels(stage.channels)
+        measurable_channels = self.__measurable_channels(stage)
 
         a = Analyzer(
             channels=measurable_channels, manager=manager, analyzer_device_id="F4241"
@@ -163,7 +200,6 @@ class StageManager:
             self.__run_with_manager(to_run=to_run, manager=manager)
 
         else:
-            kwargs["to_run"]
             to_run = kwargs["to_run"]
             self.__run_without_manager(to_run)
 

@@ -31,16 +31,7 @@ class AnalogData:
         num_samples: int,
         samples: List[float],
     ):
-        """
-        Initializes the AnalogData object and generates the timeline.
 
-        Args:
-            begin_time (float): The start time of the measurement.
-            sample_rate (int): The sample rate in Hz.
-            downsample_rate (int): The downsampling rate.
-            num_samples (int): Number of samples.
-            samples (List[float]): List of sample values.
-        """
         self.begin_time = begin_time
         self.sample_rate = sample_rate
         self.downsample_rate = downsample_rate
@@ -66,7 +57,8 @@ class SaleaeBinaryParser:
     """
 
     def __init__(self):
-        pass
+        self.binary_data: AnalogData = None
+
 
     def parse_file(self, file_path: Path) -> AnalogData:
         """
@@ -80,17 +72,8 @@ class SaleaeBinaryParser:
         """
         self.filepath = file_path
         with open(file_path, "rb") as f:
-            return self.parse(f)
-
-
-class AnalogBinaryParser(SaleaeBinaryParser):
-    """
-    Parser for Saleae analog binary files.
-    """
-
-    def __init__(self):
-        super().__init__()
-        self.binary_data = None
+            return self.binary_data == self.parse(f)
+        
 
     def parse(self, stream: BytesIO) -> AnalogData:
         """
@@ -135,3 +118,4 @@ class AnalogBinaryParser(SaleaeBinaryParser):
             print("  {0:>20} {1:>10}".format("Time", "Voltage"))
         else:
             print("No data to print stats for.")
+

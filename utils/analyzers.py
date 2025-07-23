@@ -1,29 +1,28 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
 import os
-from binary_parser import AnalogBinaryParser
-from channel import MeasuredChannel
-
+from binary_parser import SaleaeBinaryParser
+from channel import MeasuredChannel, NoGraph, ShowGraph, WaitForSignal, Trimmer, MultipleRecordings
+from datetime import datetime
 
 class Analyzers(ABC):
     def __init__(
             self, 
             channels: list[MeasuredChannel],
+            output_path: Path,
             sample_rate: int = 781250,
             device_id: str = "F4241"
             ):
 
-        self.device_id = device_id
-        self.parser = AnalogBinaryParser()
         self.channels = channels,
+        self.output_path = output_path
         self.sample_rate = sample_rate
-
-
+        self.device_id = device_id
+        self.parser = SaleaeBinaryParser()
 
     @abstractmethod
     def analyze(
         self,
-        output_path: Path,
         repeat_count: int = None,
         phrase: str = None,
         duration: float = None,
@@ -36,13 +35,12 @@ class Analyzers(ABC):
         pass
 
     @abstractmethod
-    def __capture(self, mesure_second: float, output_path: Path) -> Path:
+    def __capture(self, duration: float) -> Path:
         """
             Comunicates with saleae automation api and starts automated measuring.
 
         Arguments:
-            mesure_second -- how long to measure
-            output_path -- where to save
+            duration (float): How long the measuring will be.
 
         Returns:
             Path where are binary data gonna be store in format ./analog_channel_num.bin.
@@ -50,56 +48,90 @@ class Analyzers(ABC):
         pass
 
     @staticmethod
-    def __pin_getter():
+    def __analog_channel_path(analog_data_path: Path) -> list[str]:
         """
-        method used to get pins from analog channels
-        """
-        pass
-
-    @abstractmethod
-    @staticmethod
-    def __analog_channel_path(analog_data_path: Path, channel: int) -> Path:
-        """
-        Returns the file path for the binary data of a specific analog channel.
-
+            
+        
         Args:
             analog_data_path (Path): path to where binary data are stored
-            channel (int): Channel number.
 
         Returns:
-            Path: Path to the binary file for the given channel.
+            list[str]: Paths to binary files for each channel.
         """
-        pass
+        return os.listdir(path=analog_data_path)
+
 
 
 class NoGraphAnalyzer(Analyzers):
-    def __init__(self):
-        super().__init__()
+    def __init__(self, channels: list[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None):
+        super().__init__(         
+            channels=channels,
+            output_path=output_path,
+            sample_rate=sample_rate,
+            device_id=device_id
+            )
 
-    def analyze(self, output_path, repeat_count=None, phrase=None, duration=None):
+    def analyze(self, duration: float):
         binary_data_folder_path: Path = self.__capture(
-            duration=duration, output_path=output_path
+            duration=duration, 
         )
         binary_file_paths: list[str] = self.__analog_channel_path(
             analog_data_path=binary_data_folder_path
         )
+
+        x = 0
         for f in binary_file_paths:
             data = self.parser.parse_file(Path(f))
-            data
+            channel: NoGraph = self.channels[x]
+            channel.add_values(time_s=data.timeline, values=data.samples)
 
-    def __capture(self, duration, output_path):
+    def __capture(self, duration):
         pass
 
-    @staticmethod
-    def __analog_channel_path(analog_data_path: Path) -> list[str]:
+
+    def write_data_to_txt(self, channel: NoGraph):
         """
-        Returns paths as list of strings to all the binary files for single channels.
+        Writes filtered analog data for each channel to a text file.
 
         Args:
-            analog_data_path (Path): path to where binary data are stored
-
-        Returns:
-            Path: Path to the binary file for the given channel.
+            channel (NoGraph): Channel that is being measured.
         """
-        bin_files_path = os.listdir(path=analog_data_path)
-        return bin_files_path
+
+        file_name = f'{channel.name}_analyza.txt'
+        analog_mereni_path = os.path.join(self.output_path, "analyza_mereni")
+
+        os.makedirs(analog_mereni_path, exist_ok=True)
+
+        file_path = os.path.join(analog_mereni_path, file_name)
+        with open(file_path, "w", encoding="utf-8") as f:
+            f.write(
+                f"Kanál: {channel.name}, \nIndex kanálu: {channel.pin}\n"
+            )
+            f.write(
+                f"Min: {channel.min()}, \nMax: {channel.max()}, \nAvg: {channel.average()}\n"
+            )
+            if channel.threshold is not None:
+                f.write(
+                    f"thresholdy: ({channel.threshold[0]}V, {channel.threshold[1]}V)\n"
+                )
+                if (t := channel.is_out_of_bounds()):
+                    f.write(f"Přesažení thresholdů:\n"
+                            f"  spodní o {t[0]}V\n"
+                            f"  horní o {t[1]}V\n")
+            if channel.noise_threshold is not None:
+                f.write(f"šum napětí: {channel.noise()}V")
+
+    def print_stats(self):
+        """
+        Prints statistics for all analog channels, including min, max, average, threshold test, and noise.
+        """
+        for channel in self.__analog_measured_channels():
+            print(f"{channel.name}, Channel {channel.pin}")
+            if channel.noise_threshold is not None:
+                print(
+                    f"Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}, Šum: {channel.ripple()}\n"
+                )
+            else:
+                print(
+                    f"Min: {channel.min()}, Max: {channel.max()}, Avg: {channel.average()}, Test thresholdů: {channel.is_out_of_bounds()}\n"
+                )

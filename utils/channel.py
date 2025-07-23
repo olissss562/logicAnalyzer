@@ -8,14 +8,16 @@ class MeasuredChannel:
         data_filtered (dict): Dictionary with filtered data.
     """
 
-    def __init__(self, name: str):
+    def __init__(self, name: str, pin: int):
         """
         Initializes the MeasuredChannel object.
 
         Args:
             name (str): Name of the channel.
+            pin (int): Index of the channel.
         """
         self.name = name
+        self.pin = pin
         self.data: dict[float, float] = {}
 
     def add_values(self, time_s: list[float], values: list[float]):
@@ -29,23 +31,23 @@ class MeasuredChannel:
         new_data = dict(zip(time_s, values))
         self.data.update(new_data)
 
-    def values(self) -> list[float]:
+    def values(self) -> tuple[float]:
         """
         Returns a list of filtered values.
 
         Returns:
             List[float]: List of filtered values.
         """
-        return [self.data[key] for key in sorted(self.data_filtered.keys())]
+        return tuple(self.data.values())
 
-    def keys(self) -> list[float]:
+    def keys(self) -> tuple[float]:
         """
         Returns a list of filtered time keys.
 
         Returns:
             List[float]: List of filtered time keys.
         """
-        return [key for key in sorted(self.data_filtered.keys())]
+        return tuple(self.data.keys())
 
     def average(self) -> float:
         """
@@ -54,27 +56,8 @@ class MeasuredChannel:
         Returns:
             float: Average value.
         """
-        return sum(self.data.values()) / len(self.data.values())
-
-
-class MeasuredChannelTrimmer(MeasuredChannel):
-    """
-    Represents a trimmer channel.
-
-    Attributes:
-        pin (int): Analog index of the channel.
-    """
-
-    def __init__(self, name: str, analog_index: int):
-        """
-        Initializes the MeasuredChannelTrimmer object.
-
-        Args:
-            name (str): Name of the channel.
-            analog_index (int): Analog index of the channel.
-        """
-        super().__init__(name)
-        self.pin = analog_index
+        values = self.data.values()
+        return sum(values) / len(values)
 
 
 class MeasuredChannelAnalog(MeasuredChannel):
@@ -91,21 +74,11 @@ class MeasuredChannelAnalog(MeasuredChannel):
         self,
         name: str,
         analog_index: int,
-        threshold: list[float] = None,
+        threshold: tuple[float] = None,
         noise_bound: float = None,
     ):
-        """
-        Initializes the MeasuredChannelAnalog object.
-
-        Args:
-            name (str): Name of the channel.
-            analog_index (int): Analog index of the channel.
-            threshold (Tuple[float, float], optional): Threshold values.
-            noise (float, optional): Noise threshold value.
-        """
-        super().__init__(name)
+        super().__init__(name=name, pin=analog_index)
         self.threshold = threshold
-        self.pin = analog_index
         self.noise_bound = noise_bound
 
     def max(self) -> float:
@@ -133,19 +106,19 @@ class MeasuredChannelAnalog(MeasuredChannel):
         Returns:
             actual_noise (float): value of noise 
         """
-
         if self.noise_bound is None:
             return None
 
         actual_noise = self.max() - self.min()
         return actual_noise
 
-    def is_out_of_bounds(self) -> list[float | None] | None:
+    def is_out_of_bounds(self) -> tuple[float | None] | None:
         """
         Checks if any measured value is out of the specified threshold bounds.
 
         Returns:
-            str: Information if the value is out of bounds.
+            tuple(float) | None: if bounds were exceeded, returns tuple(float) (low bound and high bound).
+            If bounds weren't exceeded, returns None.
         """
         t = self.threshold
         min = self.min()
@@ -167,7 +140,46 @@ class MeasuredChannelAnalog(MeasuredChannel):
         if low_bound is None and high_bound is None:
             return None
 
-        return [low_bound, high_bound]
+        return tuple(low_bound, high_bound)
 
+class Trimmer(MeasuredChannel):
+    """
+    Represents a trimmer channel.
+
+    Attributes:
+        name (str): Name of the channel.
+        pin (int): Analog index of the channel.
+    """
+
+    def __init__(self, name: str, analog_index: int):
+        """
+        Initializes the MeasuredChannelTrimmer object.
+
+        Args:
+            name (str): Name of the channel.
+            analog_index (int): Analog index of the channel.
+        """
+        super().__init__(name=name, pin=analog_index)
+
+
+
+class NoGraph(MeasuredChannelAnalog):
+    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+        super().__init__(name, analog_index, threshold, noise_bound)
+
+
+class ShowGraph(MeasuredChannelAnalog):
+    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+        super().__init__(name, analog_index, threshold, noise_bound)
+
+
+class WaitForSignal(MeasuredChannelAnalog):
+    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+        super().__init__(name, analog_index, threshold, noise_bound)
+
+
+class MultipleRecordings(MeasuredChannelAnalog):
+    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+        super().__init__(name, analog_index, threshold, noise_bound)
 
 

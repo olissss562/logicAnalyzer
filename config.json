@@ -142,7 +142,7 @@
         },
         {
             "name": "stage_URSENSE_FLASH",
-            "type": "multiple_recording",
+            "type": "multiple_recordings",
             "duration": 1,
             "repeat_count": 2,
             "channels": [
