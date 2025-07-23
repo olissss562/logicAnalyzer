@@ -10,6 +10,7 @@
                 {
                     "name": "J12_+3,3V",
                     "analog_index": 0,
+                    "noise_bound": 0.1,
                     "threshold": [
                         3.2,
                         3.4
@@ -18,6 +19,7 @@
                 {
                     "name": "J12_-3,3V",
                     "analog_index": 1,
+                    "noise_bound": 0.1,
                     "threshold": [
                         -3.2,
                         -3.4
@@ -26,6 +28,7 @@
                 {
                     "name": "J12_+5V",
                     "analog_index": 2,
+                    "noise_bound": 0.1,
                     "threshold": [
                         4.9,
                         5.1
@@ -34,6 +37,7 @@
                 {
                     "name": "J12_-5V",
                     "analog_index": 3,
+                    "noise_bound": 0.1,
                     "threshold": [
                         -4.9,
                         -5.1
@@ -59,6 +63,7 @@
                 {
                     "name": "CU_I2C_OUTSIDE_CMOS_SDA",
                     "analog_index": 0,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -67,6 +72,7 @@
                 {
                     "name": "CU_I2C_OUTSIDE_CMOS_SCL",
                     "analog_index": 1,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -75,6 +81,7 @@
                 {
                     "name": "CU_I2C_INSIDE_CMOS_SDA",
                     "analog_index": 2,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -83,6 +90,7 @@
                 {
                     "name": "CU_I2C_INSIDE_CMOS_SCL",
                     "analog_index": 3,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -99,6 +107,7 @@
                 {
                     "name": "SOURCE_A_ACT_SENSE_A",
                     "analog_index": 0,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -107,6 +116,7 @@
                 {
                     "name": "SOURCE_B_ACT_SENSE_B",
                     "analog_index": 1,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -122,6 +132,7 @@
                 {
                     "name": "ADC0 (PIN Detector",
                     "analog_index": 0,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
@@ -138,6 +149,7 @@
                 {
                     "name": "URSENSE FLASH",
                     "analog_index": 0,
+                    "noise_bound": 0.1,
                     "threshold": [
                         null,
                         null
