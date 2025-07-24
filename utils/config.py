@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from dataclasses_json import dataclass_json
 
 @dataclass_json
@@ -15,8 +15,8 @@ class Analog:
 
     name: str
     analog_index: int
-    threshold: tuple[float | None]
-    noise_bound: float
+    threshold: tuple[float | None, float | None] | None
+    noise_bound: float | None
 
 @dataclass_json
 @dataclass
@@ -51,11 +51,11 @@ class AnalysisStage:
 
     name: str
     type: str
-    sample_rate: int | None
-    duration: float | None
-    phrase: str | None
-    repeat_count: int | None
-    channels: tuple[Analog | Trimmer]
+    sample_rate: int 
+    channels: list[Analog | Trimmer]
+    duration: float | None = field(default=None)
+    phrase: str | None = field(default=None)
+    repeat_count: int | None = field(default=None)
 
 
 @dataclass_json
@@ -68,4 +68,6 @@ class AnalysisConfig:
         stages (list[AnalyzerStage]): List of measurement stages.
     """
 
-    stages: tuple[AnalysisStage]
+    config_name: str
+    default_output: str
+    stages: list[AnalysisStage]

@@ -5,6 +5,7 @@
         {
             "name": "stage_Analog",
             "type": "no_graph",
+            "sample_rate": 50,
             "duration": 1,
             "channels": [
                 {
@@ -48,6 +49,7 @@
         {
             "name": "stage_Trimmer",
             "type": "trimmer",
+            "sample_rate": 50,
             "channels": [
                 {
                     "name": "O2 Vref/2=1,25V",
@@ -58,6 +60,7 @@
         {
             "name": "stage_I2C",
             "type": "show_graph",
+            "sample_rate": 50,
             "duration": 1,
             "channels": [
                 {
@@ -101,6 +104,7 @@
         {
             "name": "stage_Lights",
             "type": "wait_for_signal",
+            "sample_rate": 50,
             "duration": 1,
             "phrase": "Waiting, press enter when ready.",
             "channels": [
@@ -127,6 +131,7 @@
         {
             "name": "stage_PIN_detector",
             "type": "show_graph",
+            "sample_rate": 50,
             "duration": 5,
             "channels": [
                 {
@@ -143,6 +148,7 @@
         {
             "name": "stage_URSENSE_FLASH",
             "type": "multiple_recordings",
+            "sample_rate": 50,
             "duration": 1,
             "repeat_count": 2,
             "channels": [

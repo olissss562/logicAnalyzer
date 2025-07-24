@@ -44,7 +44,11 @@ def config_loader(config_path: Path) -> AnalysisConfig:
             + txtclr.RESET
         )
     buffer = json_loader(action="r", file_path=config_path)
-    config = AnalysisConfig.from_dict(buffer)
+    try:
+        config = AnalysisConfig.from_dict(buffer)
+    except KeyError as e:
+        print(f"Missing key in config: {e}")
+        exit(1)
     return config
 
 
@@ -120,7 +124,7 @@ def main():
             print(f"Could not change configuration file. error: {e}")
             exit()
 
-    # getting config file path from paths.json and output path form config_file
+    # getting config file path from paths.json 
     try:
         data = json_loader(action="r", file_path="./paths.json")
         CONFIG_PATH = data["config_path"]
@@ -131,6 +135,7 @@ def main():
         print(f"Failed to open configuration file: error {e}")
         exit()
 
+    #loading output path
     try:
         data = json_loader(action="r", file_path=CONFIG_PATH)
         OUTPUT_PATH = data["default_output"]
@@ -148,7 +153,7 @@ def main():
     if args.change_output:
         Output.change_output_path(CONFIG_PATH)
 
-    OUTPUT_PATH = Path(args.output + PATH_SUFFIX) if args.output else OUTPUT_PATH
+    OUTPUT_PATH = Path(args.output) if args.output else OUTPUT_PATH
     OUTPUT_PATH = Path(OUTPUT_PATH + PATH_SUFFIX)
 
     CONFIG_PATH = args.config if args.config else CONFIG_PATH

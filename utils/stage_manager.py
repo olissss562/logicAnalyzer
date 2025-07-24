@@ -1,7 +1,7 @@
-from utils.config import AnalysisConfig
+from utils.config import AnalysisConfig, AnalysisStage
 from typing import List
-from utils.analyzer import Analyzer
-from utils.channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer
+from utils.analyzers import NoGraphAnalyzer
+from utils.channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
 from saleae.automation import Manager
@@ -22,17 +22,15 @@ class StageManager:
     def __check_if_logic_running():
         try:
             with Manager.connect(port=10430, connect_timeout_seconds=0.1) as m:
-                with Manager.connect(port=10430) as m:
-                    app_info = m.get_app_info()
-                    pid = app_info.app_pid
-                    to_kill = psutil.Process(pid=pid)
-                    to_kill.terminate()
-                    print("Other instances of Saleae logic software were killed.")
-        except Exception as e:
-            print(f"Could not kill other insances of logic {e}")
-            exit()
+                app_info = m.get_app_info()
+                pid = app_info.app_pid
+                process = psutil.Process(pid)
+                process.terminate()
+                print("Other instances of Saleae Logic software were killed.")
 
-    def __measurable_channels(self, stage) -> List[Trimmer | NoGraph | ShowGraph | WaitForSignal | MultipleRecordings]:
+        except Exception:
+            print("starting logic")
+    def __measurable_channels(self, stage: AnalysisStage) -> tuple[MeasuredChannel]:
         """
         Converts config channels to MeasuredChannel types.
         Filters out channels without a name.
@@ -41,9 +39,12 @@ class StageManager:
         ----------
         stage : AnalysisStage
             Defines measuring behaviour.
+
+        Returns
+        -------
+        Tuple of MeasuredChannels.
         """
         measurable_channels = []
-
 
         if stage.type is None:
             raise Exception(f"{stage.name} haven't got type.")
@@ -56,7 +57,7 @@ class StageManager:
                             name=channel.name,
                             analog_index=channel.analog_index,
                             threshold=tuple(channel.threshold),
-                            noise_bound=channel.noise
+                            noise_bound=channel.noise_bound
                         )
                     )
 
@@ -64,10 +65,10 @@ class StageManager:
                 for channel in stage.channels:
                     measurable_channels.append(
                         ShowGraph(
-                            channel.name,
-                            channel.analog_index,
-                            tuple(channel.threshold),
-                            channel.noise
+                            name=channel.name,
+                            analog_index=channel.analog_index,
+                            threshold=tuple(channel.threshold),
+                            noise_bound=channel.noise_bound
                         )
                     )
 
@@ -78,7 +79,7 @@ class StageManager:
                             channel.name,
                             channel.analog_index,
                             tuple(channel.threshold),
-                            channel.noise
+                            channel.noise_bound
                         )
                     )
 
@@ -89,7 +90,7 @@ class StageManager:
                             channel.name,
                             channel.analog_index,
                             tuple(channel.threshold),
-                            channel.noise
+                            channel.noise_bound
                         )
                     )
 
@@ -103,9 +104,37 @@ class StageManager:
                     )
 
             case _:
-                raise Exception(f"Invalid channel type {type(channel)}")
+                raise Exception(f"Invalid channel type {stage.type}")
 
         return measurable_channels
+
+    def __run(self, ouput_path: Path, measured_channels: tuple[MeasuredChannel], stage: AnalysisStage, manager: Manager, sample_rate: int | None, device_id: str | None):
+        match stage.type:
+            case "no_graph":
+                a = NoGraphAnalyzer(output_path=ouput_path, 
+                                    channels=measured_channels, 
+                                    manager=manager, 
+                                    sample_rate=sample_rate, 
+                                    device_id=device_id
+                )
+                a.analyze(stage.duration)
+
+            case "show_graph":
+                exit(f"Not yet defined starting of stage: {stage.name}")
+
+            case "wait_for_signal":
+                exit(f"Not yet defined starting of stage: {stage.name}")
+
+
+            case "multiple_recordings":
+                exit(f"Not yet defined starting of stage: {stage.name}")
+
+
+            case "trimmer":
+                exit(f"Not yet defined starting of stage: {stage.name}")
+
+            case _:
+                raise Exception(f"Invalid channel type: {stage.type}")
 
     def __run_with_manager(self, to_run, manager):
         # used to run all-stage measurments, so that logic doesnt havo open and close all the time
@@ -127,26 +156,14 @@ class StageManager:
         output_path = Path(os.path.join(f"{self.output_path}/{stage.name}"))
 
         measurable_channels = self.__measurable_channels(stage)
+        self.__run(ouput_path=output_path, measured_channels=measurable_channels,stage=stage, manager=manager,sample_rate=stage.sample_rate, device_id="F4241")
 
-        a = Analyzer(
-            channels=measurable_channels, manager=manager, analyzer_device_id="F4241"
-        )
-        a.analyze(
-            measure_seconds=stage.duration,
-            show_graph=stage.show_graph,
-            show_live_graph=stage.show_live_graph,
-            output_path=output_path,
-            key_interrupt=stage.key_interrupt,
-            record_rep=stage.record_rep,
-            data_filter=stage.data_filter,
-        )
 
-        a.write_data_to_txt(output_path)
-        a.print_stats()
+
 
     def __run_without_manager(self, to_run):
         # used to run sinle stage measurments
-        stage = None
+        stage: AnalysisStage = None
 
         if type(to_run) == int:
             try:
@@ -163,25 +180,11 @@ class StageManager:
 
         output_path = Path(os.path.join(f"{self.output_path}/{stage.name}"))
 
-        measurable_channels = self.__measurable_channels(stage.channels)
+        measurable_channels = self.__measurable_channels(stage)
 
         with Manager.launch(port=10430) as manager:
-            a = Analyzer(
-                channels=measurable_channels,
-                manager=manager,
-                analyzer_device_id="F4241",
-            )
-            a.analyze(
-                measure_seconds=stage.duration,
-                show_graph=stage.show_graph,
-                show_live_graph=stage.show_live_graph,
-                output_path=output_path,
-                key_interrupt=stage.key_interrupt,
-                record_rep=stage.record_rep,
-                data_filter=stage.data_filter,
-            )
-            a.write_data_to_txt(output_path)
-            a.print_stats()
+            self.__run(ouput_path=output_path, measured_channels=measurable_channels,stage=stage, manager=manager,sample_rate=stage.sample_rate, device_id="F4241")
+
 
     def run_stage(self, **kwargs):
         """

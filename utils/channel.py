@@ -8,7 +8,7 @@ class MeasuredChannel:
         data_filtered (dict): Dictionary with filtered data.
     """
 
-    def __init__(self, name: str, pin: int):
+    def __init__(self, name: str, analog_index: int):
         """
         Initializes the MeasuredChannel object.
 
@@ -17,7 +17,7 @@ class MeasuredChannel:
             pin (int): Index of the channel.
         """
         self.name = name
-        self.pin = pin
+        self.analog_index = analog_index
         self.data: dict[float, float] = {}
 
     def add_values(self, time_s: list[float], values: list[float]):
@@ -77,7 +77,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         threshold: tuple[float] = None,
         noise_bound: float = None,
     ):
-        super().__init__(name=name, pin=analog_index)
+        super().__init__(name=name, analog_index=analog_index)
         self.threshold = threshold
         self.noise_bound = noise_bound
 
@@ -159,7 +159,7 @@ class Trimmer(MeasuredChannel):
             name (str): Name of the channel.
             analog_index (int): Analog index of the channel.
         """
-        super().__init__(name=name, pin=analog_index)
+        super().__init__(name=name, analog_index=analog_index)
 
 
 
