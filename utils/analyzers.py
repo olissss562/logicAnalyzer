@@ -7,6 +7,11 @@ from datetime import datetime
 from shutil import get_terminal_size
 from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfiguration, TimedCaptureMode
 from sys import exit
+from multiprocessing import Process, Pool
+
+def parse_wrapper(args):
+    parser, file_path = args
+    return parser.parse_file(file_path)
 
 class Analyzers():
     def __init__(
@@ -91,21 +96,19 @@ class NoGraphAnalyzer(Analyzers):
             )
 
     def analyze(self, duration: float):
-        binary_data_folder_path: Path = self._capture(
-            duration=duration, 
-        )
-        binary_file_paths: list[str] = self._analog_channel_path(
-            analog_data_path=binary_data_folder_path
-        )
+        binary_data_folder_path: Path = self._capture(duration=duration)
+        binary_file_paths: list[Path] = [
+            Path(p) for p in self._analog_channel_path(analog_data_path=binary_data_folder_path)
+        ]
 
-        x = 0
-        for f in binary_file_paths:
-            data = self.parser.parse_file(Path(f))
-            channel: NoGraph = self.channels[x]
+        with Pool() as pool:
+            results = pool.map(parse_wrapper, [(self.parser, path) for path in binary_file_paths])
+
+        for idx, data in enumerate(results):
+            channel: NoGraph = self.channels[idx]
             channel.add_values(time_s=data.timeline, values=data.samples)
             self.write_data_to_txt(channel=channel)
             self.print_stats(channel=channel)
-            x += 1
 
     def _capture(self, duration) -> Path:
         self.manager.connect()
