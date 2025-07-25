@@ -5,8 +5,8 @@
         {
             "name": "stage_Analog",
             "type": "no_graph",
-            "sample_rate": 50,
             "duration": 1,
+            "sample_rate": 50,
             "channels": [
                 {
                     "name": "J12_+3,3V",

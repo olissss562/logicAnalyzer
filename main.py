@@ -45,11 +45,14 @@ def config_loader(config_path: Path) -> AnalysisConfig:
         )
     buffer = json_loader(action="r", file_path=config_path)
     try:
-        config = AnalysisConfig.from_dict(buffer)
+        config: AnalysisConfig = AnalysisConfig.from_dict(buffer)
     except KeyError as e:
         print(f"Missing key in config: {e}")
         exit(1)
     return config
+
+
+
 
 
 def main():
@@ -164,6 +167,7 @@ def main():
 
     # loading config into py object
     conf = config_loader(CONFIG_PATH)
+
 
     # if logic2 software is installed in any other location than program files, it will cause problems
     stage_manager = StageManager(conf, OUTPUT_PATH)

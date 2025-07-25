@@ -15,8 +15,8 @@ class Analog:
 
     name: str
     analog_index: int
-    threshold: tuple[float | None, float | None] | None
-    noise_bound: float | None
+    threshold: tuple[float | None, float | None] | None = field(default=None)
+    noise_bound: float | None = field(default=None)
 
 @dataclass_json
 @dataclass
@@ -51,9 +51,9 @@ class AnalysisStage:
 
     name: str
     type: str
-    sample_rate: int 
     channels: list[Analog | Trimmer]
     duration: float | None = field(default=None)
+    sample_rate: int | None = field(default=None)
     phrase: str | None = field(default=None)
     repeat_count: int | None = field(default=None)
 

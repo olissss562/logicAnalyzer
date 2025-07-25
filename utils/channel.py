@@ -74,7 +74,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         self,
         name: str,
         analog_index: int,
-        threshold: tuple[float] = None,
+        threshold: tuple[float, float] = None,
         noise_bound: float = None,
     ):
         super().__init__(name=name, analog_index=analog_index)
@@ -112,7 +112,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         actual_noise = self.max() - self.min()
         return actual_noise
 
-    def is_out_of_bounds(self) -> tuple[float | None] | None:
+    def is_out_of_bounds(self) -> tuple[float | None, float | None] | None:
         """
         Checks if any measured value is out of the specified threshold bounds.
 
@@ -140,7 +140,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         if low_bound is None and high_bound is None:
             return None
 
-        return tuple(low_bound, high_bound)
+        return tuple([low_bound, high_bound])
 
 class Trimmer(MeasuredChannel):
     """

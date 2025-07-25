@@ -3,6 +3,7 @@ import struct
 from pathlib import Path
 from typing import List
 from io import BytesIO
+from os import remove
 
 TYPE_DIGITAL = 0
 TYPE_ANALOG = 1
@@ -37,7 +38,7 @@ class AnalogData:
         self.downsample_rate = downsample_rate
         self.num_samples = num_samples
         self.samples = samples
-        self.timeline = []
+        self.timeline: list[float] = []
 
         self.__generate_timeline()
 
@@ -72,7 +73,9 @@ class SaleaeBinaryParser:
         """
         self.filepath = file_path
         with open(file_path, "rb") as f:
-            return self.binary_data == self.parse(f)
+            self.binary_data = self.parse(f)
+        remove(file_path)
+        return self.binary_data 
         
 
     def parse(self, stream: BytesIO) -> AnalogData:

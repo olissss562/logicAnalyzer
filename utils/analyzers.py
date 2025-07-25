@@ -25,6 +25,12 @@ class Analyzers():
         self.device_id = device_id
         self.parser = SaleaeBinaryParser()
 
+        #setting default values
+        if self.sample_rate is None:
+            self.sample_rate = 781250
+        if self.device_id is None:
+            self.device_id = "F4241"
+
     def _pins(self) -> list[int]:
         pins: list[int] = []
         for channel in self.channels:
@@ -67,7 +73,11 @@ class Analyzers():
         Returns:
             list[str]: Paths to binary files for each channel.
         """
-        return os.listdir(path=analog_data_path)
+        file_names = os.listdir(path=analog_data_path)
+        file_paths: list[Path] = []
+        for file_name in file_names:
+            file_paths.append(os.path.join(analog_data_path, file_name))
+        return file_paths
 
 
 class NoGraphAnalyzer(Analyzers):
@@ -103,7 +113,6 @@ class NoGraphAnalyzer(Analyzers):
             enabled_analog_channels=self._pins(),
             analog_sample_rate=self.sample_rate
         )
-        print(self.sample_rate)
         
         capture_configuration = CaptureConfiguration(
             capture_mode=TimedCaptureMode(duration_seconds=duration)
@@ -119,8 +128,6 @@ class NoGraphAnalyzer(Analyzers):
 
             sal_file_output = os.path.join(self.output_path, "saleae_data")
             bin_data_output = os.path.join(self.output_path, "binary_data")
-
-            print(sal_file_output, "\n", self.output_path)
 
             os.makedirs(bin_data_output, exist_ok=True)
 
@@ -147,36 +154,45 @@ class NoGraphAnalyzer(Analyzers):
         file_path = os.path.join(analog_mereni_path, file_name)
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(
-                f"Kanál: {channel.name}, \nIndex kanálu: {channel.pin}\n"
+                f"Kanál: {channel.name}, \nIndex kanálu: {channel.analog_index}\n"
             )
             f.write(
-                f"Min: {channel.min()}, \nMax: {channel.max()}, \nAvg: {channel.average()}\n"
+                f"Min: {channel.min():.2f}, \n"
+                f"Average: {channel.average():.2f}, \n"
+                f"Max: {channel.max():.2f}\n"
             )
             if channel.threshold is not None:
                 f.write(
-                    f"thresholdy: ({channel.threshold[0]}V, {channel.threshold[1]}V)\n"
+                    f"thresholdy: ({channel.threshold[0]:.2f}V, {channel.threshold[1]:.2f}V)\n"
                 )
                 if (t := channel.is_out_of_bounds()):
-                    f.write(f"Přesažení thresholdů:\n"
-                            f"  spodní o {t[0]}V\n"
-                            f"  horní o {t[1]}V\n")
+                    f.write(
+                        f"Přesažení thresholdů:\n"
+                        f"  spodní o {t[0]:.2f}V\n"
+                        f"  horní o {t[1]:.2f}V\n"
+                    )
             if channel.noise_bound is not None:
-                f.write(f"šum napětí: {channel.noise()}V")
+                f.write(f"šum napětí: {channel.noise():.2f}V")
+
 
     def print_stats(self, channel: NoGraph):
         """
         Prints statistics for all analog channels, including min, max, average, threshold test, and noise.
         """
         t_width = get_terminal_size().columns
-        print(f"{'=' * t_width}")
-        print(f"Nazev kanálu: {channel.name}, \nNa portu: {channel.pin}")
+        print(f"{'=' * t_width}\n")
+        print(f"Nazev kanálu: {channel.name}, \nNa portu: {channel.analog_index}")
         print(
-            f"Min: {channel.min()}V, \n"
-            f"Avg: {channel.average()}V, \n"
-            f"Max: {channel.max()}V"
+            f"Min: {channel.min():.2f}V, \n"
+            f"Avg: {channel.average():.2f}V, \n"
+            f"Max: {channel.max():.2f}V."
         )
-        if (t := channel.is_out_of_bounds() is not None): 
-            print(f"Spodní threshold přesažen o: {t[0]}V\n"
-                    f"Horní threshold přesažen o: {t[0]}V\n")
-        if channel.noise_threshold is not None:
-            print(f"Signál se pohyboval v hranici {channel.noise()}V\n")
+        if (t := channel.is_out_of_bounds()) is not None: 
+            print(f"Thresholdy {channel.threshold[0]}V a {channel.threshold[1]}V.")
+            print(f"Spodní threshold přesažen o: {t[0]:.2f}V.\n"
+                f"Horní threshold přesažen o: {t[1]:.2f}V.")
+        if channel.noise_bound is not None:
+            if (channel.noise() > channel.noise_bound):
+                print(f"Signál přesáhl povolenou hranici: {channel.noise_bound} o {(channel.noise()-channel.noise_bound):.2f}V.\n")
+            else:
+                print(f"Signál nepřesáhl hranici {channel.noise_bound},\n pohyboval se v hranici {channel.noise():.2f}V.\n")
