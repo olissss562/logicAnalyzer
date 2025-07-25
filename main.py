@@ -1,9 +1,9 @@
 from pathlib import Path
 from datetime import datetime
 import argparse
-from utils.config_handler import Output, Config
-from utils.config import *
-from utils.stage_manager import StageManager
+from core.config_handler import Output, Config
+from core.config import *
+from core.stage_manager import StageManager
 from colorama.ansi import Fore as txtclr
 import json
 from sys import exit
