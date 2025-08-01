@@ -1,6 +1,6 @@
 {
     "config_name": "config_file_test",
-    "default_output": "C:/Users/olive/Desktop/work/logic-analyzer",
+    "default_output": "",
     "stages": [
         {
             "name": "stage_Analog",

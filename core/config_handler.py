@@ -101,11 +101,11 @@ class Config:
                 root.destroy()
                 cls.change_config_path()
 
-        with open("./paths.json", "r", encoding="utf-8") as f:
+        with open("./run.json", "r", encoding="utf-8") as f:
             data = json.load(f)
             data["config_path"] = config_path
 
-        with open("./paths.json", "w", encoding="utf-8") as f:
+        with open("./run.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
             sys.exit("config_path changed")
 
@@ -135,6 +135,18 @@ class Config:
         with open(config_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             sys.exit(f"config name: {data["config_name"]}")
+
+    @classmethod
+    def logic_app_path(cls):
+    #writes path to logic app  to run.json
+        logic_path = filedialog.askopenfilename(filetypes=[("AppImage", "*.AppImage")])
+        with open(file="./run.json", mode="r") as f:
+            f["logic_path"] = logic_path
+
+            with open(mode="w", file="./run.json") as data:
+                json.dump(f, data, indent=5)
+                print(f"logic path: {logic_path} setted to ./run.json ")
+        sys.exit()
 
 
 """if __name__ == "__main__":

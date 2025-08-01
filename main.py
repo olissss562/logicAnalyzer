@@ -9,18 +9,42 @@ import json
 from sys import exit
 
 
+RUN_FILE = Path("./run.json")
 PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 
 
+
+def start_mode():
+    #checks run.json
+    with open(file=RUN_FILE, mode="r") as r:
+        run = json.load(r)
+        if not run["already_run"]:
+            print(f"You are running this software for the first time on this device.\nSet configuration file first! Use command python {Path(__file__).name} -cc")
+            with open(file=RUN_FILE, mode="w") as f:
+                json.dump({"already_run": True}, f, indent=5)
+            exit()
+
+        if not Path(run["logic_path"]).exists():
+            Config.logic_app_path()
+
+        if not Path(run["config_path"]).exists():
+            Config.change_config_path()
+
+
+
 @staticmethod
-def json_loader(action: str, file_path: Path) -> dict:
+def json_loader(file_path: Path) -> dict:
 
     if Path(file_path).exists():
-        with open(file=file_path, mode=action, encoding="utf-8") as f:
+        with open(file=file_path, mode="r", encoding="utf-8") as f:
             data = json.load(f)
             return data
     else:
         raise Exception(f"Path does not exist: {file_path}")
+    
+
+def first_run():
+    pass
 
 
 def config_loader(config_path: Path) -> AnalysisConfig:
@@ -43,7 +67,7 @@ def config_loader(config_path: Path) -> AnalysisConfig:
             + f"{config_path}"
             + txtclr.RESET
         )
-    buffer = json_loader(action="r", file_path=config_path)
+    buffer = json_loader(file_path=config_path)
     try:
         config: AnalysisConfig = AnalysisConfig.from_dict(buffer)
     except KeyError as e:
@@ -120,33 +144,7 @@ def main():
     )
     args = parser.parse_args()
 
-    if args.change_config:
-        try:
-            Config.change_config_path()
-        except Exception as e:
-            print(f"Could not change configuration file. error: {e}")
-            exit()
-
-    # getting config file path from paths.json 
-    try:
-        data = json_loader(action="r", file_path="./paths.json")
-        CONFIG_PATH = data["config_path"]
-        if not Path(CONFIG_PATH).exists():
-            print(f"Wrong configuration path in ./paths.json")
-            exit()
-    except Exception as e:
-        print(f"Failed to open configuration file: error {e}")
-        exit()
-
-    #loading output path
-    try:
-        data = json_loader(action="r", file_path=CONFIG_PATH)
-        OUTPUT_PATH = data["default_output"]
-    except Exception as e:
-        print(f"Failed loading output path: error {e}")
-        exit()
-
-    # argumetns functions
+        # argumetns functions
     if args.config_name:
         Config.show_name(CONFIG_PATH)
 
@@ -156,12 +154,41 @@ def main():
     if args.change_output:
         Output.change_output_path(CONFIG_PATH)
 
+    if args.change_config:
+        try:
+            Config.change_config_path()
+        except Exception as e:
+            print(f"Could not change configuration file. error: {e}")
+            exit()
+
+    # getting config file path from paths.json 
+    try:
+        CONFIG_PATH = Path("")
+        start_mode()
+        with open(file=RUN_FILE, mode="r") as run:
+            run_data = json.load(run)
+            CONFIG_PATH: Path = Path(run_data["config_path"])
+
+    except Exception as e:
+        print(f"Failed to open configuration file: error {e}")
+        exit()
+
+    #loading output path
+    try:
+        data = json_loader(file_path=CONFIG_PATH)
+        OUTPUT_PATH = data["default_output"]
+    except Exception as e:
+        print(f"Failed loading output path: error {e}")
+        exit()
+
+
+
     OUTPUT_PATH = Path(args.output) if args.output else OUTPUT_PATH
     OUTPUT_PATH = Path(OUTPUT_PATH + PATH_SUFFIX)
 
     CONFIG_PATH = args.config if args.config else CONFIG_PATH
 
-    conf_name = json_loader(action="r", file_path=CONFIG_PATH)["config_name"]
+    conf_name = json_loader(file_path=CONFIG_PATH)["config_name"]
 
     print(f"Using configuration: {conf_name}")
 
