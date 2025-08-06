@@ -1,6 +1,5 @@
 {
     "config_name": "config_file_test",
-    "default_output": "",
     "stages": [
         {
             "name": "stage_Analog",

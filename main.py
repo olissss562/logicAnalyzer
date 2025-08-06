@@ -79,13 +79,8 @@ def config_loader(config_path: Path) -> AnalysisConfig:
 
 
 
-def main():
-    """
-    Main entry point for the logic analyzer automation script.
-    Parses command-line arguments, loads configuration, and runs the selected stage(s).
-    """
 
-    # arguments definition
+def init_args():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "-o",
@@ -143,7 +138,9 @@ def main():
         help="Run single stage. Use either index of the stage or stage name",
     )
     args = parser.parse_args()
+    return args
 
+def start_up(args):
         # argumetns functions
     if args.config_name:
         Config.show_name(CONFIG_PATH)
@@ -158,7 +155,7 @@ def main():
         try:
             Config.change_config_path()
         except Exception as e:
-            print(f"Could not change configuration file. error: {e}")
+            print(f"Could not change configuration file. {e}")
             exit()
 
     # getting config file path from paths.json 
@@ -170,15 +167,13 @@ def main():
             CONFIG_PATH: Path = Path(run_data["config_path"])
 
     except Exception as e:
-        print(f"Failed to open configuration file: error {e}")
+        print(f"Failed to open configuration file: {e}")
         exit()
 
     #loading output path
-    try:
-        data = json_loader(file_path=CONFIG_PATH)
-        OUTPUT_PATH = data["default_output"]
+    
     except Exception as e:
-        print(f"Failed loading output path: error {e}")
+        print(f"Failed loading output path: {e}")
         exit()
 
 
@@ -209,6 +204,14 @@ def main():
         stage_manager.run_stage(to_run=stage)
     else:
         stage_manager.run_all()
+
+
+def main():
+    """
+    Main entry point for the logic analyzer automation script.
+    Parses command-line arguments, loads configuration, and runs the selected stage(s).
+    """
+    # arguments definition
 
 
 if __name__ == "__main__":
