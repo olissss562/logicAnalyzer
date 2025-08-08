@@ -34,17 +34,20 @@ def start_mode():
 
 @staticmethod
 def json_loader(file_path: Path) -> dict:
-
     if Path(file_path).exists():
         with open(file=file_path, mode="r", encoding="utf-8") as f:
             data = json.load(f)
             return data
     else:
         raise Exception(f"Path does not exist: {file_path}")
-    
 
-def first_run():
-    pass
+
+def check_if_can_start():
+    run = json_loader(RUN_FILE)
+    for path in run:
+        if run[path] is not None:
+            raise Exception(f"Cannot start, because run.json not set correctly: {path}: {run[path]}") 
+    return True
 
 
 def config_loader(config_path: Path) -> AnalysisConfig:
@@ -197,7 +200,7 @@ def start_up(args):
     stage = args.stage
 
     # arg handeling for stage
-    if stage is not None:
+    if stage is not None:   
         if stage.isdigit():
             stage = int(stage)
 
@@ -211,7 +214,12 @@ def main():
     Main entry point for the logic analyzer automation script.
     Parses command-line arguments, loads configuration, and runs the selected stage(s).
     """
-    # arguments definition
+    try:
+        check_if_can_start()
+    except Exception as e:
+        print(e)
+        exit(1)
+
 
 
 if __name__ == "__main__":
