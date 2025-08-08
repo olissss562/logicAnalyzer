@@ -14,21 +14,20 @@ PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 
 
 
-def start_mode():
-    #checks run.json
-    with open(file=RUN_FILE, mode="r") as r:
-        run = json.load(r)
-        if not run["already_run"]:
-            print(f"You are running this software for the first time on this device.\nSet configuration file first! Use command python {Path(__file__).name} -cc")
-            with open(file=RUN_FILE, mode="w") as f:
-                json.dump({"already_run": True}, f, indent=5)
-            exit()
+def set_run():
+    #sets ./run.json 
+    run = json_loader(RUN_FILE)
 
-        if not Path(run["logic_path"]).exists():
-            Config.logic_app_path()
+    if not Path(run["logic_path"]).exists() or run["logic_path"] is None:
+        Config.logic_app_path()
 
-        if not Path(run["config_path"]).exists():
-            Config.change_config_path()
+    if not Path(run["config_path"]).exists() or run["config_path"] is None:
+        Config.change_config_path()
+
+    if not run["output_path"] or run["output_path"] is None:
+        conf = json_loader(run["config_path"])
+        run["output_path"] = Path.home() + "Saleae_measurings" + conf["config_name"]
+        Output.save_config(run_file=run, run_path=RUN_FILE)
 
 
 
@@ -46,7 +45,7 @@ def check_if_can_start():
     run = json_loader(RUN_FILE)
     for path in run:
         if run[path] is not None:
-            raise Exception(f"Cannot start, because run.json not set correctly: {path}: {run[path]}") 
+            raise Exception(f"Cannot start, because run.json is not set correctly: {path}: {run[path]}") 
     return True
 
 
@@ -79,12 +78,16 @@ def config_loader(config_path: Path) -> AnalysisConfig:
     return config
 
 
-
-
-
-
 def init_args():
     parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "-st",
+        "--start-up",
+        dest="start_up",
+        action="store_true",
+        help="Repaires starting of script. Use when you want to start using different configuration file."
+    )
     parser.add_argument(
         "-o",
         "--output",
@@ -145,6 +148,8 @@ def init_args():
 
 def start_up(args):
         # argumetns functions
+    if args.start_up:
+        set_run()
     if args.config_name:
         Config.show_name(CONFIG_PATH)
 
@@ -208,16 +213,21 @@ def start_up(args):
     else:
         stage_manager.run_all()
 
+def arguments():
+    args = init_args()
+    start_up(args=args)
 
 def main():
     """
     Main entry point for the logic analyzer automation script.
     Parses command-line arguments, loads configuration, and runs the selected stage(s).
     """
+
     try:
         check_if_can_start()
     except Exception as e:
         print(e)
+        set_run()
         exit(1)
 
 

@@ -38,7 +38,7 @@ class Output:
             return config
 
     @classmethod
-    def save_config(cls, config: dict, config_path: Path):
+    def save_config(cls, run_file: dict, run_path: Path):
         """
         Saves the configuration dictionary to a JSON file.
 
@@ -50,14 +50,14 @@ class Output:
             json.dump(config, f, indent=4)
 
     @classmethod
-    def change_output_path(cls, config_path: Path):
+    def change_output_path(cls, run_file: Path):
         """
         Opens a folder selection dialog for the user to choose an output directory.
 
         Returns:
             Path: Path to the selected output directory, or None if cancelled.
         """
-        config_path = Path(config_path)
+        config_path = Path(run_file)
         root = Tk()
         root.withdraw()  # Hide the main window
         folder_path = filedialog.askdirectory(title="Select output folder")
@@ -66,8 +66,8 @@ class Output:
             raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
 
         try:
-            config = cls.load_config(config_path)
-            config["default_output"] = folder_path
+            run = cls.load_config(config_path)
+            run["output_path"] = folder_path
             cls.save_config(config=config, config_path=config_path)
             sys.exit("Output path changed")
         except Exception as e:
