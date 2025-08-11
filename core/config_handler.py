@@ -81,7 +81,7 @@ class Output:
             conf_name = conf["config_name"]
         run["output_path"] = str(Path.home() / "Saleae_measurings" / conf_name)
         try:
-            makedirs(run["output_path"], mode=False)
+            makedirs(run["output_path"], exist_ok=False)
         except Exception as e:
             print(f"Error while creating main output folder in documents. {e}")
         cls.save_config(file=run, path=path)

@@ -11,7 +11,11 @@ from sys import exit
 
 RUN_FILE = Path("./run.json")
 PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
-
+RUN_TEMPLATE = {
+    "output_path": "",
+    "config_path": "",
+    "logic_path": ""
+}
 
 
 def set_run():
@@ -59,7 +63,7 @@ def check_if_can_start():
 
         return exceptions
     except:
-        raise Exception(f"Corrupted file. Refreshing...")
+        raise Exception(0, f"Corrupted file. Refreshing...")
 
 
 
@@ -246,7 +250,10 @@ def main():
             set_run()
             exit(1)
     except Exception as e:
-        print(e)
+        print(e.args[1])
+        if e.args[0] == 0:
+            Output.save_config(RUN_TEMPLATE, RUN_FILE)
+            print("Succesfully repaired run.json, start script again.")
 
 if __name__ == "__main__":
     print("Starting up")
