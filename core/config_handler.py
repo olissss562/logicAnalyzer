@@ -4,7 +4,7 @@ from pathlib import Path
 from colorama import Fore as clr
 import json
 import sys
-
+from os import makedirs
 
 class Output:
     """
@@ -80,6 +80,10 @@ class Output:
             conf = json.load(f)
             conf_name = conf["config_name"]
         run["output_path"] = str(Path.home() / "Saleae_measurings" / conf_name)
+        try:
+            makedirs(run["output_path"], mode=False)
+        except Exception as e:
+            print(f"Error while creating main output folder in documents. {e}")
         cls.save_config(file=run, path=path)
         print(f"output_path: {run["output_path"]}")
 

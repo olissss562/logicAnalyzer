@@ -45,18 +45,22 @@ def json_loader(file_path: Path) -> dict:
 
 
 def check_if_can_start():
-    exceptions = []
-    run = json_loader(RUN_FILE)
-    if not run["logic_path"] or not Path(run["logic_path"]).exists():
-        exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
+    try: 
+        exceptions = []
+        run = json_loader(RUN_FILE)
+        if not run["logic_path"] or not Path(run["logic_path"]).exists():
+            exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
 
-    if not run["config_path"] or not Path(run["config_path"]).exists():
-        exceptions.append(Exception(f"config_path not set correctly in {RUN_FILE}."))
+        if not run["config_path"] or not Path(run["config_path"]).exists():
+            exceptions.append(Exception(f"config_path not set correctly in {RUN_FILE}."))
 
-    if not run["output_path"] or not Path(run["output_path"]).exists():
-        exceptions.append(Exception(f"output_path not set correctly in {RUN_FILE}."))
+        if not run["output_path"] or not Path(run["output_path"]).exists():
+            exceptions.append(Exception(f"output_path not set correctly in {RUN_FILE}."))
 
-    return exceptions
+        return exceptions
+    except:
+        raise Exception(f"Corrupted file. Refreshing...")
+
 
 
 
@@ -234,14 +238,15 @@ def main():
     Main entry point for the logic analyzer automation script.
     Parses command-line arguments, loads configuration, and runs the selected stage(s).
     """
-    
-    exceptions = check_if_can_start()
-    if len(exceptions) > 0:
-        for exc in exceptions:
-            print(exc)
-        set_run()
-        exit(1)
-
+    try: 
+        exceptions = check_if_can_start()
+        if len(exceptions) > 0:
+            for exc in exceptions:
+                print(exc)
+            set_run()
+            exit(1)
+    except Exception as e:
+        print(e)
 
 if __name__ == "__main__":
     print("Starting up")
