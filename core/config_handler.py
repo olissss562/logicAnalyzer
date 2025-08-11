@@ -38,7 +38,7 @@ class Output:
             return config
 
     @classmethod
-    def save_config(cls, run_file: dict, run_path: Path):
+    def save_config(cls, file: dict, path: Path):
         """
         Saves the configuration dictionary to a JSON file.
 
@@ -46,8 +46,8 @@ class Output:
             config (dict): Configuration data to save.
             config_path (Path): Path to the JSON config file.
         """
-        with open(config_path, "w", encoding="utf-8") as f:
-            json.dump(config, f, indent=4)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(file, f, indent=1)
 
     @classmethod
     def change_output_path(cls, run_file: Path):
@@ -68,11 +68,20 @@ class Output:
         try:
             run = cls.load_config(config_path)
             run["output_path"] = folder_path
-            cls.save_config(config=config, config_path=config_path)
+            cls.save_config(file=config, path=config_path)
             sys.exit("Output path changed")
         except Exception as e:
             print(f"Error loading config: {e}")
 
+    @classmethod
+    def set_path_to_default(cls, run: dict, path: Path):
+        conf_name = ""
+        with open(run["config_path"], "r") as f:
+            conf = json.load(f)
+            conf_name = conf["config_name"]
+        run["output_path"] = str(Path.home() / "Saleae_measurings" / conf_name)
+        cls.save_config(file=run, path=path)
+        print(f"output_path: {run["output_path"]}")
 
 class Config:
     """
@@ -107,7 +116,7 @@ class Config:
 
         with open("./run.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
-            sys.exit("config_path changed")
+            print(f"config path: {data["config_path"]}")
 
     @classmethod
     def change_config_name(cls, config_path: Path, new_name: str):
@@ -139,15 +148,14 @@ class Config:
     @classmethod
     def logic_app_path(cls):
     #writes path to logic app  to run.json
-        logic_path = filedialog.askopenfilename(filetypes=[("AppImage", "*.AppImage")])
+        logic_path = filedialog.askopenfilename(filetypes=[("Desktop file", "*.desktop")])
         with open(file="./run.json", mode="r") as f:
-            f["logic_path"] = logic_path
+            file = json.load(f)
+            file["logic_path"] = logic_path
 
             with open(mode="w", file="./run.json") as data:
-                json.dump(f, data, indent=5)
-                print(f"logic path: {logic_path} setted to ./run.json ")
-        sys.exit()
-
+                json.dump(file, data, indent=5)
+                print(f"logic path: {logic_path}")
 
 """if __name__ == "__main__":
     o = Output

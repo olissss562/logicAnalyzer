@@ -18,16 +18,19 @@ def set_run():
     #sets ./run.json 
     run = json_loader(RUN_FILE)
 
-    if not Path(run["logic_path"]).exists() or run["logic_path"] is None:
+    if not run["logic_path"] or not Path(run["logic_path"]).exists():
+        print("Set new path to logic AppImage")
         Config.logic_app_path()
 
-    if not Path(run["config_path"]).exists() or run["config_path"] is None:
+    if not run["config_path"] or not Path(run["config_path"]).exists():
+        print("Set new path to config")
         Config.change_config_path()
+        #reload the run file in case output path needs to be changed too
+        run = json_loader(RUN_FILE)
 
-    if not run["output_path"] or run["output_path"] is None:
-        conf = json_loader(run["config_path"])
-        run["output_path"] = Path.home() + "Saleae_measurings" + conf["config_name"]
-        Output.save_config(run_file=run, run_path=RUN_FILE)
+    if not run["output_path"] or not Path(run["output_path"]).exists():
+        print("Set new path for output")
+        Output.set_path_to_default(run=run, path=RUN_FILE)
 
 
 
@@ -42,11 +45,20 @@ def json_loader(file_path: Path) -> dict:
 
 
 def check_if_can_start():
+    exceptions = []
     run = json_loader(RUN_FILE)
-    for path in run:
-        if run[path] is not None:
-            raise Exception(f"Cannot start, because run.json is not set correctly: {path}: {run[path]}") 
-    return True
+    if not run["logic_path"] or not Path(run["logic_path"]).exists():
+        exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
+
+    if not run["config_path"] or not Path(run["config_path"]).exists():
+        exceptions.append(Exception(f"config_path not set correctly in {RUN_FILE}."))
+
+    if not run["output_path"] or not Path(run["output_path"]).exists():
+        exceptions.append(Exception(f"output_path not set correctly in {RUN_FILE}."))
+
+    return exceptions
+
+
 
 
 def config_loader(config_path: Path) -> AnalysisConfig:
@@ -222,18 +234,17 @@ def main():
     Main entry point for the logic analyzer automation script.
     Parses command-line arguments, loads configuration, and runs the selected stage(s).
     """
-
-    try:
-        check_if_can_start()
-    except Exception as e:
-        print(e)
+    
+    exceptions = check_if_can_start()
+    if len(exceptions) > 0:
+        for exc in exceptions:
+            print(exc)
         set_run()
         exit(1)
 
 
-
 if __name__ == "__main__":
-    print("INITIALIZATION")
+    print("Starting up")
     main()
 
 """    try:
