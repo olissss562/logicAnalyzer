@@ -10,9 +10,10 @@ import logging
 
 
 class StageManager:
-    def __init__(self, config: AnalysisConfig, output_path: str):
+    def __init__(self, config: AnalysisConfig, output_path: str, logic_path: Path):
         self.stages = config.stages
         self.output_path = output_path
+        self.logic_path = logic_path
         logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
         self.__check_if_logic_running()
 
@@ -48,7 +49,7 @@ class StageManager:
         if stage.type is None:
             raise Exception(f"{stage.name} haven't got type.")
 
-        match stage.type:
+        match stage.analyzer_type:
             case "no_graph":
                 for channel in stage.channels:
                     measurable_channels.append(

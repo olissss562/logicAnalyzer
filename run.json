@@ -1,5 +1,5 @@
 {
-     "output_path": "",
-     "config_path": "",
-     "logic_path": []
+ "output_path": "/home/thabiganiga/Documents/Saleae_measurings/config_file_test",
+ "config_path": "/home/thabiganiga/PSI/software/logic-analyzer/config.json",
+ "logic_path": "/usr/share/applications/saleae-logic2.desktop"
 }

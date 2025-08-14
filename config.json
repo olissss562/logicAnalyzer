@@ -1,9 +1,10 @@
-{
+{   
+    "device_name": "multicultivator",
     "config_name": "config_file_test",
     "stages": [
         {
             "name": "stage_Analog",
-            "type": "no_graph",
+            "analyzer_type": "no_graph",
             "duration": 10,
             "sample_rate": 781250,
             "channels": [
@@ -47,7 +48,7 @@
         },
         {
             "name": "stage_Trimmer",
-            "type": "trimmer",
+            "analyzer_type": "trimmer",
             "sample_rate": 50,
             "channels": [
                 {
@@ -58,7 +59,7 @@
         },
         {
             "name": "stage_I2C",
-            "type": "show_graph",
+            "analyzer_type": "show_graph",
             "sample_rate": 50,
             "duration": 1,
             "channels": [
@@ -102,7 +103,7 @@
         },
         {
             "name": "stage_Lights",
-            "type": "wait_for_signal",
+            "analyzer_type": "wait_for_signal",
             "sample_rate": 50,
             "duration": 1,
             "phrase": "Waiting, press enter when ready.",
@@ -129,7 +130,7 @@
         },
         {
             "name": "stage_PIN_detector",
-            "type": "show_graph",
+            "analyzer_type": "show_graph",
             "sample_rate": 50,
             "duration": 5,
             "channels": [
@@ -146,7 +147,7 @@
         },
         {
             "name": "stage_URSENSE_FLASH",
-            "type": "multiple_recordings",
+            "analyzer_type": "multiple_recordings",
             "sample_rate": 50,
             "duration": 1,
             "repeat_count": 2,

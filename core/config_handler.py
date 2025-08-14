@@ -79,7 +79,7 @@ class Output:
         with open(run["config_path"], "r") as f:
             conf = json.load(f)
             conf_name = conf["config_name"]
-        run["output_path"] = str(Path.home() / "Saleae_measurings" / conf_name)
+        run["output_path"] = str(Path.home() / "Documents" / "Saleae_measurings" / conf_name)
         try:
             makedirs(run["output_path"], exist_ok=False)
         except Exception as e:

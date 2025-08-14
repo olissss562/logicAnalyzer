@@ -50,7 +50,7 @@ class AnalysisStage:
     """
 
     name: str
-    type: str
+    analyzer_type: str
     channels: list[Analog | Trimmer]
     duration: float | None = field(default=None)
     sample_rate: int | None = field(default=None)
@@ -69,5 +69,4 @@ class AnalysisConfig:
     """
 
     config_name: str
-    default_output: str
     stages: list[AnalysisStage]

@@ -1,5 +1,4 @@
 from pathlib import Path
-from datetime import datetime
 import argparse
 from core.config_handler import Output, Config
 from core.config import *
@@ -10,18 +9,35 @@ from sys import exit
 
 
 RUN_FILE = Path("./run.json")
-PATH_SUFFIX = f"/output/output-{datetime.now().strftime("%Y-%m-%d_%H-%M-%S")}"
 RUN_TEMPLATE = {
     "output_path": "",
     "config_path": "",
     "logic_path": ""
 }
 
+@staticmethod
+def json_loader(file_path: Path) -> dict:
+    """loads any json file and returns it as dict
+
+    Args:
+        file_path (Path): pretty self-descriptive dont u think? 
+
+    Raises:
+        Exception: paths does not exist exception
+
+    Returns:
+        dict: contents of json file in dict
+    """
+    if Path(file_path).exists():
+        with open(file=file_path, mode="r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data
+    else:
+        raise Exception(f"Path does not exist: {file_path}")
 
 def set_run():
     #sets ./run.json 
     run = json_loader(RUN_FILE)
-
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
         print("Set new path to logic AppImage")
         Config.logic_app_path()
@@ -38,14 +54,6 @@ def set_run():
 
 
 
-@staticmethod
-def json_loader(file_path: Path) -> dict:
-    if Path(file_path).exists():
-        with open(file=file_path, mode="r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data
-    else:
-        raise Exception(f"Path does not exist: {file_path}")
 
 
 def check_if_can_start():
@@ -64,9 +72,6 @@ def check_if_can_start():
         return exceptions
     except:
         raise Exception(0, f"Corrupted file. Refreshing...")
-
-
-
 
 
 def config_loader(config_path: Path) -> AnalysisConfig:
@@ -98,8 +103,20 @@ def config_loader(config_path: Path) -> AnalysisConfig:
     return config
 
 
-def init_args():
+
+def start():
+    """
+    Main entry point after initialization, starts all measurings
+    """
+    # argumetns functions
     parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "serial_number",
+        nargs="?",
+        type=str,
+        help="Compulsory argument. Program won't start without it, due to unclassified output."
+    )
 
     parser.add_argument(
         "-st",
@@ -163,11 +180,12 @@ def init_args():
         type=str,
         help="Run single stage. Use either index of the stage or stage name",
     )
-    args = parser.parse_args()
-    return args
 
-def start_up(args):
-        # argumetns functions
+    args = parser.parse_args()
+
+    if not args.serial_number:
+        exit(f"{txtclr.RED}Serial number must be entered!{txtclr.RESET} see --help.")
+
     if args.start_up:
         set_run()
     if args.config_name:
@@ -186,34 +204,37 @@ def start_up(args):
             print(f"Could not change configuration file. {e}")
             exit()
 
-    # getting config file path from paths.json 
+    # getting config file path from run.json 
     try:
-        CONFIG_PATH = Path("")
-        start_mode()
         with open(file=RUN_FILE, mode="r") as run:
             run_data = json.load(run)
             CONFIG_PATH: Path = Path(run_data["config_path"])
-
     except Exception as e:
-        print(f"Failed to open configuration file: {e}")
-        exit()
+        exit(f"Failed to open configuration file: {e}")
 
     #loading output path
-    
+    try:
+        with open(file=RUN_FILE, mode="r") as f:
+            run = json.load(f)
+            OUTPUT_PATH: Path = Path(run["output_path"]) 
     except Exception as e:
-        print(f"Failed loading output path: {e}")
-        exit()
-
+        exit(f"Failed to load output path: {e}")
 
 
     OUTPUT_PATH = Path(args.output) if args.output else OUTPUT_PATH
-    OUTPUT_PATH = Path(OUTPUT_PATH + PATH_SUFFIX)
-
     CONFIG_PATH = args.config if args.config else CONFIG_PATH
 
-    conf_name = json_loader(file_path=CONFIG_PATH)["config_name"]
+    configuration = json_loader(file_path=CONFIG_PATH)
+
+    device_name = configuration["device_name"] 
+    conf_name = configuration["config_name"]
+
+    PATH_SUFFIX = Path(f"{device_name}-{args.serial_number}")
+
+    OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX  
 
     print(f"Using configuration: {conf_name}")
+    print(f"Output path: {OUTPUT_PATH}")
 
     # loading config into py object
     conf = config_loader(CONFIG_PATH)
@@ -233,14 +254,8 @@ def start_up(args):
     else:
         stage_manager.run_all()
 
-def arguments():
-    args = init_args()
-    start_up(args=args)
-
-def main():
-    """
-    Main entry point for the logic analyzer automation script.
-    Parses command-line arguments, loads configuration, and runs the selected stage(s).
+def initialization():
+    """Checks if app variables are available, and repaires them if needed.
     """
     try: 
         exceptions = check_if_can_start()
@@ -253,14 +268,20 @@ def main():
         print(e.args[1])
         if e.args[0] == 0:
             Output.save_config(RUN_TEMPLATE, RUN_FILE)
-            print("Succesfully repaired run.json, start script again.")
+            exit("Succesfully repaired run.json, start script again.")
+
+
+
+def main():
+    """
+    Main entry point for the logic analyzer automation script.
+    Parses command-line arguments, loads configuration, and runs the selected stage(s).
+    """
+    initialization()
+    start()
+
 
 if __name__ == "__main__":
     print("Starting up")
     main()
 
-"""    try:
-        main()
-    except Exception as e:
-        print(f"ERROR: {e}")
-"""
