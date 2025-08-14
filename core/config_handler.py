@@ -152,7 +152,7 @@ class Config:
     @classmethod
     def logic_app_path(cls):
     #writes path to logic app  to run.json
-        logic_path = filedialog.askopenfilename(filetypes=[("Desktop file", "*.desktop")])
+        logic_path = filedialog.askopenfilename(filetypes=[("Desktop file", "*.desktop"), ("EXE file", "*.exe"), ("AppImage", "*.AppImage")])
         with open(file="./run.json", mode="r") as f:
             file = json.load(f)
             file["logic_path"] = logic_path

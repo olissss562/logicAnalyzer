@@ -30,6 +30,7 @@ class StageManager:
 
         except Exception:
             print("starting logic")
+
     def __measurable_channels(self, stage: AnalysisStage) -> tuple[MeasuredChannel]:
         """
         Converts config channels to MeasuredChannel types.
@@ -46,7 +47,7 @@ class StageManager:
         """
         measurable_channels = []
 
-        if stage.type is None:
+        if stage.analyzer_type is None:
             raise Exception(f"{stage.name} haven't got type.")
 
         match stage.analyzer_type:
@@ -156,7 +157,14 @@ class StageManager:
         output_path = Path(os.path.join(f"{self.output_path}/{stage.name}"))
 
         measurable_channels = self.__measurable_channels(stage)
-        self.__run(ouput_path=output_path, measured_channels=measurable_channels,stage=stage, manager=manager,sample_rate=stage.sample_rate, device_id="F4241")
+        self.__run(
+        ouput_path=output_path, 
+        measured_channels=measurable_channels,
+        stage=stage, 
+        manager=manager,
+        sample_rate=stage.sample_rate, 
+        device_id="F4241"
+        )
 
 
 
@@ -182,8 +190,18 @@ class StageManager:
 
         measurable_channels = self.__measurable_channels(stage)
 
-        with Manager.launch(port=10430) as manager:
-            self.__run(ouput_path=output_path, measured_channels=measurable_channels,stage=stage, manager=manager,sample_rate=stage.sample_rate, device_id="F4241")
+        with Manager.launch(
+            port=10430,
+            application_path=self.logic_path
+            ) as manager:
+            self.__run(
+            ouput_path=output_path, 
+            measured_channels=measurable_channels,
+            stage=stage, 
+            manager=manager,
+            sample_rate=stage.sample_rate, 
+            device_id="F4241"
+            )
 
 
     def run_stage(self, **kwargs):
@@ -210,6 +228,9 @@ class StageManager:
         """
         Runs all stages.
         """
-        with Manager.launch(port=10430) as manager:
+        with Manager.launch(
+            port=10430,
+            application_path=self.logic_path
+        ) as manager:
             for i in range(len(self.stages)):
                 self.run_stage(to_run=i, manager=manager)

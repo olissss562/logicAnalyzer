@@ -39,7 +39,7 @@ def set_run():
     #sets ./run.json 
     run = json_loader(RUN_FILE)
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
-        print("Set new path to logic AppImage")
+        print("Set new path to saleae logic app")
         Config.logic_app_path()
 
     if not run["config_path"] or not Path(run["config_path"]).exists():
@@ -209,16 +209,10 @@ def start():
         with open(file=RUN_FILE, mode="r") as run:
             run_data = json.load(run)
             CONFIG_PATH: Path = Path(run_data["config_path"])
+            OUTPUT_PATH: Path = Path(run_data["output_path"])
+            LOGIC_PATH: Path = Path(run_data["logic_path"])
     except Exception as e:
         exit(f"Failed to open configuration file: {e}")
-
-    #loading output path
-    try:
-        with open(file=RUN_FILE, mode="r") as f:
-            run = json.load(f)
-            OUTPUT_PATH: Path = Path(run["output_path"]) 
-    except Exception as e:
-        exit(f"Failed to load output path: {e}")
 
 
     OUTPUT_PATH = Path(args.output) if args.output else OUTPUT_PATH
@@ -241,7 +235,7 @@ def start():
 
 
     # if logic2 software is installed in any other location than program files, it will cause problems
-    stage_manager = StageManager(conf, OUTPUT_PATH)
+    stage_manager = StageManager(config=conf, output_path=OUTPUT_PATH, logic_path=LOGIC_PATH)
 
     stage = args.stage
 
