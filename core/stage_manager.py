@@ -1,5 +1,5 @@
 from .config import AnalysisConfig, AnalysisStage
-from .analyzers import NoGraphAnalyzer
+from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer
 from .channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
@@ -106,7 +106,13 @@ class StageManager:
                 a.analyze(stage.duration)
 
             case "show_graph":
-                exit(f"Not yet defined starting of stage: {stage.name}")
+                a = ShowGraphAnalyzer(output_path=ouput_path, 
+                                    channels=measured_channels, 
+                                    manager=manager, 
+                                    sample_rate=sample_rate, 
+                                    device_id=device_id
+                )
+                a.analyze(stage.duration)
 
             case "wait_for_signal":
                 exit(f"Not yet defined starting of stage: {stage.name}")

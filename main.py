@@ -7,6 +7,7 @@ from colorama.ansi import Fore as txtclr
 from saleae.automation import Manager
 import json
 from sys import exit
+import traceback
 
 
 RUN_FILE = Path("./run.json")
@@ -240,9 +241,10 @@ def start():
 
     stage = args.stage
 
-    if Manager.connect(port=10430):
+    try:
         with Manager.connect(
-            port=10430
+            port=10430,
+            connect_timeout_seconds=1
             ) as manager:
 
             if stage is not None:   
@@ -252,22 +254,25 @@ def start():
 
             else:
                 stage_manager.run_all(manager)
+    except Exception as e:
+        print(f"Could not connect: {e}")
+        traceback.print_exc()
+        try:
+            print("Starting logic")
+            with Manager.launch(
+                port=10430,
+                application_path=LOGIC_PATH
+            ) as manager:
 
-    else:
-        print("Starting logic")
-        with Manager.launch(
-            port=10430,
-            application_path=LOGIC_PATH
-        ) as manager:
+                if stage is not None:   
+                    if stage.isdigit():
+                        stage = int(stage)
+                    stage_manager.run_stage(to_run=stage, manager=manager)
 
-            if stage is not None:   
-                if stage.isdigit():
-                    stage = int(stage)
-                stage_manager.run_stage(to_run=stage, manager=manager)
-
-            else:
-                stage_manager.run_all(manager)
-
+                else:
+                    stage_manager.run_all(manager)
+        except Exception as e:
+            exit(f"Launch logic beforehand if you keep seeing this error: {e}")
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed.

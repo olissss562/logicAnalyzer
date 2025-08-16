@@ -3,7 +3,10 @@ import struct
 from pathlib import Path
 from typing import List
 from io import BytesIO
+from os import rmdir
+from os.path import dirname 
 from os import remove
+from os import listdir
 
 TYPE_DIGITAL = 0
 TYPE_ANALOG = 1
@@ -73,7 +76,11 @@ class SaleaeBinaryParser:
         self.filepath = file_path
         with open(file_path, "rb") as f:
             self.binary_data = self.parse(f)
-        remove(file_path)
+        '''        remove(file_path)
+        if len(listdir(dirname(file_path))) == 0:
+            dir_name = Path(dirname(file_path))
+            rmdir(dir_name)'''
+
         return self.binary_data 
         
 
