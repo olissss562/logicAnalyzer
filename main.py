@@ -4,6 +4,7 @@ from core.config_handler import Output, Config
 from core.config import *
 from core.stage_manager import StageManager
 from colorama.ansi import Fore as txtclr
+from saleae.automation import Manager
 import json
 from sys import exit
 
@@ -235,18 +236,38 @@ def start():
 
 
     # if logic2 software is installed in any other location than program files, it will cause problems
-    stage_manager = StageManager(config=conf, output_path=OUTPUT_PATH, logic_path=LOGIC_PATH)
+    stage_manager = StageManager(config=conf, output_path=OUTPUT_PATH)
 
     stage = args.stage
 
-    # arg handeling for stage
-    if stage is not None:   
-        if stage.isdigit():
-            stage = int(stage)
+    if Manager.connect(port=10430):
+        with Manager.connect(
+            port=10430
+            ) as manager:
 
-        stage_manager.run_stage(to_run=stage)
+            if stage is not None:   
+                if stage.isdigit():
+                    stage = int(stage)
+                stage_manager.run_stage(to_run=stage, manager=manager)
+
+            else:
+                stage_manager.run_all(manager)
+
     else:
-        stage_manager.run_all()
+        print("Starting logic")
+        with Manager.launch(
+            port=10430,
+            application_path=LOGIC_PATH
+        ) as manager:
+
+            if stage is not None:   
+                if stage.isdigit():
+                    stage = int(stage)
+                stage_manager.run_stage(to_run=stage, manager=manager)
+
+            else:
+                stage_manager.run_all(manager)
+
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed.

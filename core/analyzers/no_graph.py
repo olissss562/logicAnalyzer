@@ -6,6 +6,7 @@ from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfigur
 from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
 
+
 def parse_wrapper(args):
     parser, file_path = args
     return parser.parse_file(file_path)
@@ -25,7 +26,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
         binary_file_paths: list[Path] = [
             Path(p) for p in self._analog_channel_path(analog_data_path=binary_data_folder_path)
         ]
-
+        
         with Pool() as pool:
             results = pool.map(parse_wrapper, [(self.parser, path) for path in binary_file_paths])
 
