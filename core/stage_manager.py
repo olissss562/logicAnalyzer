@@ -101,7 +101,8 @@ class StageManager:
                                     channels=measured_channels, 
                                     manager=manager, 
                                     sample_rate=sample_rate, 
-                                    device_id=device_id
+                                    device_id=device_id,
+                                    stage_name=stage.name
                 )
                 a.analyze(stage.duration)
 
@@ -110,20 +111,21 @@ class StageManager:
                                     channels=measured_channels, 
                                     manager=manager, 
                                     sample_rate=sample_rate, 
-                                    device_id=device_id
+                                    device_id=device_id,
+                                    stage_name=stage.name
                 )
                 a.analyze(stage.duration)
 
             case "wait_for_signal":
-                exit(f"Not yet defined starting of stage: {stage.name}")
+                print(f"Not yet defined starting of stage: {stage.name}")
 
 
             case "multiple_recordings":
-                exit(f"Not yet defined starting of stage: {stage.name}")
+                print(f"Not yet defined starting of stage: {stage.name}")
 
 
             case "trimmer":
-                exit(f"Not yet defined starting of stage: {stage.name}")
+                print(f"Not yet defined starting of stage: {stage.name}")
 
             case _:
                 raise Exception(f"Invalid channel type: {stage.type}")

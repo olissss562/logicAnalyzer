@@ -11,6 +11,7 @@ class BaseAnalyzer():
             channels: tuple[MeasuredChannel],
             output_path: Path,
             manager: Manager,
+            stage_name: str,
             sample_rate: int = 781250,
             device_id: str = "F4241"
             ):
@@ -18,6 +19,7 @@ class BaseAnalyzer():
         self.channels = channels
         self.output_path = output_path
         self.manager = manager
+        self.stage_name = stage_name
         self.sample_rate = sample_rate
         self.device_id = device_id
         self.parser = SaleaeBinaryParser()

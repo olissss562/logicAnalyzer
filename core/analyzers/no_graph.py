@@ -12,11 +12,12 @@ def parse_wrapper(args):
     return parser.parse_file(file_path)
 
 class NoGraphAnalyzer(BaseAnalyzer):
-    def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager):
+    def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name: str):
         super().__init__(         
             channels=channels,
             output_path=output_path,
             manager=manager,
+            stage_name=stage_name,
             sample_rate=sample_rate,
             device_id=device_id
             )
@@ -26,7 +27,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
         binary_file_paths: list[Path] = [
             Path(p) for p in self._analog_channel_path(analog_data_path=binary_data_folder_path)
         ]
-        
+
         with Pool() as pool:
             results = pool.map(parse_wrapper, [(self.parser, path) for path in binary_file_paths])
 
@@ -53,6 +54,8 @@ class NoGraphAnalyzer(BaseAnalyzer):
             capture_configuration=capture_configuration
             ) as capture:
 
+
+            print(f"\nStarting capture of {self.stage_name}\n")
             capture.wait()
 
             sal_file_output = os.path.join(self.output_path, "saleae_data")
