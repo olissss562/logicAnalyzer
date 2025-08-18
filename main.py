@@ -270,7 +270,7 @@ def start():
                 stage_manager.run_all(manager)
     except Exception as e:
         print(f"Could not connect to logic")
-        traceback.print_exc()
+        #traceback.print_exc()
         try:
             print("Starting logic")
             with Manager.launch(
