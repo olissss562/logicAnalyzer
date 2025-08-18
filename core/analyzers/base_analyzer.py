@@ -4,6 +4,7 @@ import os
 from core.binary_parser import SaleaeBinaryParser
 from core.channel import MeasuredChannel
 from saleae.automation import Manager
+from typing import Dict
 
 class BaseAnalyzer():
     def __init__(
@@ -77,3 +78,10 @@ class BaseAnalyzer():
         for file_name in file_names:
             file_paths.append(os.path.join(analog_data_path, file_name))
         return file_paths
+
+    def link_channel_to_file(self, output_path) -> Dict[str, Path]:
+        files: Dict[str, MeasuredChannel] = {}
+        output = os.listdir(output_path)
+        for path, channel in zip(output, self.channels):
+            files[channel.name] = Path(output_path) / path
+        return files

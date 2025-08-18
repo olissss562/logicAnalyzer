@@ -6,7 +6,7 @@ from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfigur
 from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
 import matplotlib.pyplot as plt
-
+from colorama.ansi import Fore as clr
 
 def parse_wrapper(args):
     parser, file_path = args
@@ -48,6 +48,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
         ax.set_ylabel("voltage [V]")
         plt.grid(visible=True)
 
+        
         lines = []
         for channel in self.channels:
             line, = ax.plot(timeline, channel.values(), label=channel.name)
@@ -96,7 +97,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
             capture_configuration=capture_configuration
             ) as capture:
 
-            print(f"\nStarting capture of: {self.stage_name}\n")
+            print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
             capture.wait()
 
             sal_file_output = os.path.join(self.output_path, "saleae_data")

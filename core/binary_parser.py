@@ -33,6 +33,7 @@ class AnalogData:
         downsample_rate: int,
         num_samples: int,
         samples: List[float],
+        channel_name: str = None
     ):
 
         self.begin_time = begin_time
@@ -40,6 +41,7 @@ class AnalogData:
         self.downsample_rate = downsample_rate
         self.num_samples = num_samples
         self.samples = samples
+        self.channel_name= channel_name
         self.timeline: list[float] = []
 
         self.__generate_timeline()
@@ -63,7 +65,7 @@ class SaleaeBinaryParser:
         self.binary_data: AnalogData = None
 
 
-    def parse_file(self, file_path: Path) -> AnalogData:
+    def parse_file(self, file_path: Path, channel_name: str) -> AnalogData:
         """
         Parses a binary file and returns AnalogData.
 
@@ -73,13 +75,14 @@ class SaleaeBinaryParser:
         Returns:
             AnalogData: Parsed analog data.
         """
-        self.filepath = file_path
+        
         with open(file_path, "rb") as f:
             self.binary_data = self.parse(f)
         '''        remove(file_path)
         if len(listdir(dirname(file_path))) == 0:
             dir_name = Path(dirname(file_path))
             rmdir(dir_name)'''
+        self.binary_data.channel_name = channel_name
 
         return self.binary_data 
         

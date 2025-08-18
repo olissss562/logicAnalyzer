@@ -1,5 +1,5 @@
 from .config import AnalysisConfig, AnalysisStage
-from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer
+from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer, TrimmerAnalyzer
 from .channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
@@ -125,7 +125,14 @@ class StageManager:
 
 
             case "trimmer":
-                print(f"Not yet defined starting of stage: {stage.name}")
+                a = TrimmerAnalyzer(output_path=ouput_path, 
+                                    channels=measured_channels, 
+                                    manager=manager, 
+                                    sample_rate=sample_rate, 
+                                    device_id=device_id,
+                                    stage_name=stage.name
+                )
+                a.analyze()
 
             case _:
                 raise Exception(f"Invalid channel type: {stage.type}")

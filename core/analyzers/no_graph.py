@@ -5,6 +5,7 @@ from shutil import get_terminal_size
 from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfiguration, TimedCaptureMode
 from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
+from colorama.ansi import Fore as clr
 
 
 def parse_wrapper(args):
@@ -38,7 +39,6 @@ class NoGraphAnalyzer(BaseAnalyzer):
             self.print_stats(channel=channel)
 
     def _capture(self, duration) -> Path:
-        self.manager.connect()
         device_configuration = LogicDeviceConfiguration(
             enabled_analog_channels=self._pins(),
             analog_sample_rate=self.sample_rate
@@ -55,7 +55,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
             ) as capture:
 
 
-            print(f"\nStarting capture of {self.stage_name}\n")
+            print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
             capture.wait()
 
             sal_file_output = os.path.join(self.output_path, "saleae_data")
@@ -66,7 +66,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
             capture.export_raw_data_binary(directory=bin_data_output)
 
             capture.save_capture(filepath=sal_file_output)
-
+            self.link_channel_to_file(bin_data_output)
             return Path(bin_data_output)
 
 
