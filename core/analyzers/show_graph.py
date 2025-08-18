@@ -46,6 +46,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
         fig, ax = plt.subplots()
         ax.set_xlabel("timeline [s]")
         ax.set_ylabel("voltage [V]")
+        plt.grid(visible=True)
 
         lines = []
         for channel in self.channels:
