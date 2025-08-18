@@ -85,7 +85,7 @@ class Output:
         except Exception as e:
             print(f"Error while creating main output folder in documents. {e}")
         cls.save_config(file=run, path=path)
-        print(f"output_path: {run["output_path"]}")
+        print(f"output_path: {run["output_path"]}\n")
 
 class Config:
     """
@@ -120,7 +120,7 @@ class Config:
 
         with open("./run.json", "w", encoding="utf-8") as f:
             json.dump(data, f, indent=1)
-            print(f"config path: {data["config_path"]}")
+            print(f"config path: {data["config_path"]}\n")
 
     @classmethod
     def change_config_name(cls, config_path: Path, new_name: str):
@@ -159,7 +159,7 @@ class Config:
 
             with open(mode="w", file="./run.json") as data:
                 json.dump(file, data, indent=5)
-                print(f"logic path: {logic_path}")
+                print(f"logic path: {logic_path}\n")
 
 """if __name__ == "__main__":
     o = Output

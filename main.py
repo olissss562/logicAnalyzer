@@ -41,20 +41,33 @@ def set_run():
     #sets ./run.json 
     run = json_loader(RUN_FILE)
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
-        print("Set new path to saleae logic app")
+        print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
         Config.logic_app_path()
 
     if not run["config_path"] or not Path(run["config_path"]).exists():
-        print("Set new path to config")
+        print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
         Config.change_config_path()
         #reload the run file in case output path needs to be changed too
         run = json_loader(RUN_FILE)
 
     if not run["output_path"] or not Path(run["output_path"]).exists():
-        print("Set new path for output")
+        print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
         Output.set_path_to_default(run=run, path=RUN_FILE)
+    exit()
 
+def change_run(): 
+    run = json_loader(RUN_FILE)
+    print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
+    Config.logic_app_path()
 
+    print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
+    Config.change_config_path()
+    #reload the run file in case output path needs to be changed too
+    run = json_loader(RUN_FILE)
+
+    print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
+    Output.set_path_to_default(run=run, path=RUN_FILE)
+    exit()
 
 
 
@@ -189,7 +202,8 @@ def start():
         exit(f"{txtclr.RED}Serial number must be entered!{txtclr.RESET} see --help.")
 
     if args.start_up:
-        set_run()
+        change_run()
+
     if args.config_name:
         Config.show_name(CONFIG_PATH)
 
@@ -255,7 +269,7 @@ def start():
             else:
                 stage_manager.run_all(manager)
     except Exception as e:
-        print(f"Could not connect: {e}")
+        print(f"Could not connect to logic")
         traceback.print_exc()
         try:
             print("Starting logic")
@@ -302,6 +316,6 @@ def main():
 
 
 if __name__ == "__main__":
-    print("Starting up")
+    print("STARTING UP\n")
     main()
 
