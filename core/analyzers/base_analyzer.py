@@ -6,6 +6,14 @@ from core.channel import MeasuredChannel
 from saleae.automation import Manager
 from typing import Dict
 
+
+def parse_wrapper(args):
+    parser: SaleaeBinaryParser
+    file_path: Path
+    channel_name: str
+    parser, file_path, channel_name = args
+    return parser.parse_file(file_path=file_path, channel_name=channel_name)
+
 class BaseAnalyzer():
     def __init__(
             self, 

@@ -13,13 +13,8 @@ from core.analyzers.base_analyzer import BaseAnalyzer
 from core.binary_parser import SaleaeBinaryParser, AnalogData
 from os import remove, rmdir, listdir
 from os.path import dirname
+from .base_analyzer import parse_wrapper
 
-def parse_wrapper(args):
-    parser: SaleaeBinaryParser
-    file_path: Path
-    channel_name: str
-    parser, file_path, channel_name = args
-    return parser.parse_file(file_path=file_path, channel_name=channel_name)
 
 class TrimmerAnalyzer(BaseAnalyzer):
     def __init__(self, channels: tuple[Trimmer], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name):

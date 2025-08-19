@@ -7,10 +7,9 @@ from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
 import matplotlib.pyplot as plt
 from colorama.ansi import Fore as clr
+from .base_analyzer import parse_wrapper
 
-def parse_wrapper(args):
-    parser, file_path = args
-    return parser.parse_file(file_path)
+
 
 class ShowGraphAnalyzer(BaseAnalyzer):
     def __init__(self, channels: tuple[ShowGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name):

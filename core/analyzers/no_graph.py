@@ -6,11 +6,10 @@ from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfigur
 from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
 from colorama.ansi import Fore as clr
+from core.binary_parser import SaleaeBinaryParser, AnalogData
+from typing import Dict
+from .base_analyzer import parse_wrapper
 
-
-def parse_wrapper(args):
-    parser, file_path = args
-    return parser.parse_file(file_path)
 
 class NoGraphAnalyzer(BaseAnalyzer):
     def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name: str):
@@ -22,23 +21,24 @@ class NoGraphAnalyzer(BaseAnalyzer):
             sample_rate=sample_rate,
             device_id=device_id
             )
+        self.parser = SaleaeBinaryParser()
 
     def analyze(self, duration: float):
-        binary_data_folder_path: Path = self._capture(duration=duration)
-        binary_file_paths: list[Path] = [
-            Path(p) for p in self._analog_channel_path(analog_data_path=binary_data_folder_path)
-        ]
-
+        binary_data: Dict[str, Path] = self._capture(duration=duration)
         with Pool() as pool:
-            results = pool.map(parse_wrapper, [(self.parser, path) for path in binary_file_paths])
+            results: list[AnalogData] = pool.map(
+                parse_wrapper,
+                [(self.parser, path, name) for name, path in binary_data.items()]
+            )
 
-        for idx, data in enumerate(results):
-            channel: NoGraph = self.channels[idx]
-            channel.add_values(time_s=data.timeline, values=data.samples)
-            self.write_data_to_txt(channel=channel)
-            self.print_stats(channel=channel)
+        for data in results:
+            for channel in self.channels:
+                if data.channel_name == channel.name:
+                    channel.add_values(time_s=data.timeline, values=data.samples)
+                    self.write_data_to_txt(channel=channel)
+                    self.print_stats(channel=channel)
 
-    def _capture(self, duration) -> Path:
+    def _capture(self, duration: float) -> Dict[str, Path]:
         device_configuration = LogicDeviceConfiguration(
             enabled_analog_channels=self._pins(),
             analog_sample_rate=self.sample_rate
@@ -52,8 +52,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
             device_configuration=device_configuration,
             device_id=self.device_id,
             capture_configuration=capture_configuration
-            ) as capture:
-
+        ) as capture:
 
             print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
             capture.wait()
@@ -64,10 +63,12 @@ class NoGraphAnalyzer(BaseAnalyzer):
             os.makedirs(bin_data_output, exist_ok=True)
 
             capture.export_raw_data_binary(directory=bin_data_output)
-
             capture.save_capture(filepath=sal_file_output)
-            self.link_channel_to_file(bin_data_output)
-            return Path(bin_data_output)
+
+            os.listdir(bin_data_output)
+            binary_data = self.link_channel_to_file(bin_data_output)
+
+            return binary_data
 
 
     def write_data_to_txt(self, channel: NoGraph):
