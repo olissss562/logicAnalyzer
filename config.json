@@ -52,7 +52,7 @@
             "sample_rate": 50,
             "channels": [
                 {
-                    "name": "O2 Vref/2=1,25V",
+                    "name": "O2 Vref/2=1,25V v1",
                     "analog_index": 0
                 }
             ]
