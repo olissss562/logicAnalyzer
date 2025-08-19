@@ -8,7 +8,7 @@ from saleae.automation import Manager
 import json
 from sys import exit
 import traceback
-
+import grpc
 
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {
@@ -258,7 +258,8 @@ def start():
     try:
         with Manager.connect(
             port=10430,
-            connect_timeout_seconds=1
+            connect_timeout_seconds=1,
+            grpc_channel_arguments=[("grpc.enable_http_proxy", 0)]
             ) as manager:
 
             if stage is not None:   

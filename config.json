@@ -69,7 +69,7 @@
                     "noise_bound": 0.1,
                     "threshold": [
                         null,
-                        null
+                        5
                     ]
                 },
                 {
