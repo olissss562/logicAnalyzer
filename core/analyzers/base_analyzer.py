@@ -29,7 +29,7 @@ class BaseAnalyzer():
             output_path: Path,
             manager: Manager,
             stage_name: str,
-            sample_rate: int = 781250,
+            sample_rate: int = 50,
             device_id: str = "F4241"
             ):
 

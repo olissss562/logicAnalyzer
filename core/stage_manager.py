@@ -1,6 +1,6 @@
 from .config import AnalysisConfig, AnalysisStage
-from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer, TrimmerAnalyzer
-from .channel import NoGraph, WaitForSignal, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
+from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer, TrimmerAnalyzer, MulitpleRecordingAnalyzer
+from .channel import NoGraph, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
 from saleae.automation import Manager
@@ -58,17 +58,6 @@ class StageManager:
                         )
                     )
 
-            case "wait_for_signal":
-                for channel in stage.channels:
-                    measurable_channels.append(
-                        WaitForSignal(
-                            channel.name,
-                            channel.analog_index,
-                            tuple(channel.threshold),
-                            channel.noise_bound
-                        )
-                    )
-
             case "multiple_recordings":
                 for channel in stage.channels:
                     measurable_channels.append(
@@ -116,13 +105,15 @@ class StageManager:
                 )
                 a.analyze(stage.duration)
 
-            case "wait_for_signal":
-                print(f"Not yet defined starting of stage: {stage.name}")
-
-
             case "multiple_recordings":
-                print(f"Not yet defined starting of stage: {stage.name}")
-
+                a = MulitpleRecordingAnalyzer(output_path=ouput_path, 
+                                    channels=measured_channels, 
+                                    manager=manager, 
+                                    sample_rate=sample_rate, 
+                                    device_id=device_id,
+                                    stage_name=stage.name
+                )
+                a.analyze(stage.duration)
 
             case "trimmer":
                 a = TrimmerAnalyzer(output_path=ouput_path, 

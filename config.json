@@ -5,8 +5,8 @@
         {
             "name": "stage_Analog",
             "analyzer_type": "no_graph",
-            "duration": 2,
-            "sample_rate": 781250,
+            "duration": 5,
+            "sample_rate": 31250,
             "channels": [
                 {
                     "name": "J12_+3,3V",
@@ -103,10 +103,9 @@
         },
         {
             "name": "stage_Lights",
-            "analyzer_type": "wait_for_signal",
+            "analyzer_type": "multiple_recordings",
             "sample_rate": 50,
             "duration": 1,
-            "phrase": "Waiting, press enter when ready.",
             "channels": [
                 {
                     "name": "SOURCE_A_ACT_SENSE_A",
@@ -150,7 +149,6 @@
             "analyzer_type": "multiple_recordings",
             "sample_rate": 50,
             "duration": 1,
-            "repeat_count": 2,
             "channels": [
                 {
                     "name": "URSENSE FLASH",

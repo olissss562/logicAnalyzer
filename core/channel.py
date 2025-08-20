@@ -173,11 +173,6 @@ class ShowGraph(MeasuredChannelAnalog):
         super().__init__(name, analog_index, threshold, noise_bound)
 
 
-class WaitForSignal(MeasuredChannelAnalog):
-    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
-        super().__init__(name, analog_index, threshold, noise_bound)
-
-
 class MultipleRecordings(MeasuredChannelAnalog):
     def __init__(self, name, analog_index, threshold = None, noise_bound = None):
         super().__init__(name, analog_index, threshold, noise_bound)
