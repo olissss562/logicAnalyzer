@@ -5,7 +5,7 @@
         {
             "name": "stage_Analog",
             "analyzer_type": "no_graph",
-            "duration": 0.001,
+            "duration": 2,
             "sample_rate": 781250,
             "channels": [
                 {

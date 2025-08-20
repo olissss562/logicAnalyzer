@@ -10,7 +10,9 @@ from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfigur
 from colorama.ansi import Fore as clr
 from os import remove, rmdir, listdir
 from os.path import dirname
-
+from time import time
+from functools import wraps
+from types import FunctionType
 
 
 def parse_wrapper(args):
@@ -50,6 +52,8 @@ class BaseAnalyzer():
         for channel in self.channels:
             pins.append(channel.analog_index)
         return pins
+
+
 
     @abstractmethod
     def analyze():

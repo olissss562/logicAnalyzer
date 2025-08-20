@@ -9,6 +9,7 @@ import json
 from sys import exit
 import traceback
 import grpc
+from types import FunctionType
 
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {
@@ -16,6 +17,16 @@ RUN_TEMPLATE = {
     "config_path": "",
     "logic_path": ""
 }
+
+def time_elapsed(func: FunctionType):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        t1 = time()
+        result = func(*args, **kwargs)
+        t2 = time()
+        print(f"Precedure {func.__name__} took {t2 - t1:.2f}s")
+        return result
+    return wrapper
 
 @staticmethod
 def json_loader(file_path: Path) -> dict:
