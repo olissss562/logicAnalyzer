@@ -13,6 +13,7 @@ from os import remove, rmdir, listdir
 from os.path import dirname
 import matplotlib.pyplot as plt
 from shutil import get_terminal_size
+from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfiguration, TimedCaptureMode
 
 class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name: str):
@@ -29,13 +30,13 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def analyze(self, duration: float):
         yes = ("y", "yes", "Y", "Yes", "ye", "Ye")
         no = ("n", "no", "No", "NO", "N")
-        index = 0
+        index = 1
 
 
         while True:
             question = input(f"Do you want to measure {self.stage_name}? Yes/No: ")
             if question in yes:
-                binary_data: Dict[str, Path] = self._capture(duration=duration)
+                binary_data: Dict[str, Path] = self._capture(duration=duration, index=index)
                 with Pool() as pool:
                     results: list[AnalogData] = pool.map(
                         parse_wrapper,
@@ -63,6 +64,49 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                 break
             else:
                 print(f"Try again, \"{question}\" is not answer.")
+
+
+    def _capture(self, duration: float, index: int) -> Dict[str, Path]:
+        """
+            Comunicates with saleae automation api and starts automated measuring.
+
+        Arguments:
+            duration (float): How long the measuring will be.
+
+        Returns:
+            Dict of channel name and path to binary data that are later used in analyzer
+        """
+
+        device_configuration = LogicDeviceConfiguration(
+            enabled_analog_channels=self._pins(),
+            analog_sample_rate=self.sample_rate
+        )
+        
+        capture_configuration = CaptureConfiguration(
+            capture_mode=TimedCaptureMode(duration_seconds=duration)
+        )
+
+        with self.manager.start_capture(
+            device_configuration=device_configuration,
+            device_id=self.device_id,
+            capture_configuration=capture_configuration
+        ) as capture:
+
+            print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
+            capture.wait()
+
+            sal_file_output = os.path.join(self.output_path, f"saleae_data_{index}")
+            bin_data_output = os.path.join(self.output_path, "binary_data")
+
+            os.makedirs(bin_data_output, exist_ok=True)
+
+            capture.export_raw_data_binary(directory=bin_data_output)
+            capture.save_capture(filepath=sal_file_output)
+
+            os.listdir(bin_data_output)
+            binary_data = self.link_channel_to_file(bin_data_output)
+
+            return binary_data
 
     def _plot_graph(self):
         timeline = self.channels[0].keys()  

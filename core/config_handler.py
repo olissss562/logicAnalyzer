@@ -68,10 +68,10 @@ class Output:
         try:
             run = cls.load_config(config_path)
             run["output_path"] = folder_path
-            cls.save_config(file=config, path=config_path)
-            sys.exit("Output path changed")
+            cls.save_config(file=run, path=config_path)
+            sys.exit("Output path changed.")
         except Exception as e:
-            print(f"Error loading config: {e}")
+            raise
 
     @classmethod
     def set_path_to_default(cls, run: dict, path: Path):
@@ -129,19 +129,22 @@ class Config:
         Arguments:
             config_path
         """
-        with open(config_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            if not data.get("config_name"):
-                root = Tk()
-                root.withdraw()
-                messagebox.showwarning(
-                    "Warning", "Not saleae measuring tool configuration file"
-                )
-                root.destroy()
-            data["config_name"] = new_name
-            with open(config_path, "w", encoding="utf-8") as f:
-                json.dump(data, f, indent=2)
-            sys.exit(f"config name changed to: {new_name}")
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if not data.get("config_name"):
+                    root = Tk()
+                    root.withdraw()
+                    messagebox.showwarning(
+                        "Warning", "Not saleae measuring tool configuration file"
+                    )
+                    root.destroy()
+                data["config_name"] = new_name
+                with open(config_path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2)
+                sys.exit(f"config name changed to: {new_name}")
+        except Exception as e:
+            raise
 
     @classmethod
     def show_name(cls, config_path: Path):
@@ -175,4 +178,4 @@ if __name__ == "__main__":
     try:
         Config.change_config_path()
     except Exception as e:
-        print(f"Error while changing config path: {e}")
+        print(f"Error: {e}")

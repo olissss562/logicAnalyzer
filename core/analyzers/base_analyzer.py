@@ -14,7 +14,6 @@ from time import time
 from functools import wraps
 from types import FunctionType
 
-
 def parse_wrapper(args):
     parser: SaleaeBinaryParser
     file_path: Path
@@ -94,7 +93,7 @@ class BaseAnalyzer():
             print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
             capture.wait()
 
-            sal_file_output = os.path.join(self.output_path, "saleae_data")
+            sal_file_output = os.path.join(self.output_path, f"saleae_data")
             bin_data_output = os.path.join(self.output_path, "binary_data")
 
             os.makedirs(bin_data_output, exist_ok=True)

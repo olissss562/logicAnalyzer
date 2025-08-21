@@ -209,27 +209,16 @@ def start():
 
     args = parser.parse_args()
 
-    if not args.serial_number:
-        exit(f"{txtclr.RED}Serial number must be entered!{txtclr.RESET} see --help.")
-
     if args.start_up:
         change_run()
 
-    if args.config_name:
-        Config.show_name(CONFIG_PATH)
-
-    if args.change_config_name:
-        Config.change_config_name(CONFIG_PATH, args.change_config_name)
 
     if args.change_output:
-        Output.change_output_path(CONFIG_PATH)
-
-    if args.change_config:
         try:
-            Config.change_config_path()
+            Output.change_output_path(RUN_FILE)
+            exit("Default output changed.")
         except Exception as e:
-            print(f"Could not change configuration file. {e}")
-            exit()
+            exit(f"Error while changing default output path: {e}")
 
     # getting config file path from run.json 
     try:
@@ -242,8 +231,29 @@ def start():
         exit(f"Failed to open configuration file: {e}")
 
 
+    if args.change_config:
+        try:
+            Config.change_config_path()
+            exit("Config changed.")
+        except Exception as e:
+            print(f"Could not change configuration file. {e}")
+            exit()
+
     OUTPUT_PATH = Path(args.output) if args.output else OUTPUT_PATH
     CONFIG_PATH = args.config if args.config else CONFIG_PATH
+
+    if args.change_config_name:
+        try:
+            Config.change_config_name(CONFIG_PATH, args.change_config_name)
+            exit("Configuration file name changed.")
+        except Exception as e:
+            exit(f"Error happend while changing configuration file name: {e}")
+
+    if args.config_name:
+        Config.show_name(CONFIG_PATH)
+
+    if not args.serial_number:
+        exit(f"{txtclr.RED}Serial number must be entered!{txtclr.RESET} see --help.")
 
     configuration = json_loader(file_path=CONFIG_PATH)
 
