@@ -83,7 +83,17 @@ class StageManager:
 
         return measurable_channels
 
-    def __start(self, ouput_path: Path, measured_channels: tuple[MeasuredChannel], stage: AnalysisStage, manager: Manager, sample_rate: int | None, device_id: str | None):
+    def __start(
+        self,
+        ouput_path: Path, 
+        measured_channels: tuple[MeasuredChannel], 
+        stage: AnalysisStage, 
+        manager: Manager, 
+        sample_rate: int | None, 
+        device_id: str | None,      
+        mode: int = 0,
+        export_format: str = ".svg"
+        ):
         match stage.analyzer_type:
             case "no_graph":
                 a = NoGraphAnalyzer(output_path=ouput_path, 
@@ -103,7 +113,7 @@ class StageManager:
                                     device_id=device_id,
                                     stage_name=stage.name
                 )
-                a.analyze(stage.duration)
+                a.analyze(stage.duration, mode=mode, export_format=export_format)
 
             case "multiple_recordings":
                 a = MulitpleRecordingAnalyzer(output_path=ouput_path, 
