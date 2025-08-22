@@ -223,7 +223,6 @@ class BaseAnalyzer:
                 2 : Only graphs for each channel
             export_format (str): formats supported by matplolib for exporting
         """
-        ouput = os.path.join(self.output_path, "analyza_mereni")
 
         formats = (
             "eps",
@@ -297,7 +296,7 @@ class BaseAnalyzer:
                     except Exception:"""
                     pass
 
-                fig.savefig(f"{ouput}{channel.name}", format=export_format)
+            fig.savefig(f"{self.output_path}{self.stage_name}.{export_format}", format=export_format)
 
             if show:
                 plt.show()
@@ -353,7 +352,7 @@ class BaseAnalyzer:
                 except Exception:"""
                 pass
 
-            fig.savefig(f"{ouput}{self.stage_name}", format=export_format)
+            fig.savefig(f"{self.output_path}{self.stage_name}.{export_format}", format=export_format)
 
             if show:
                 plt.show()
