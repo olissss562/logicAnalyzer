@@ -164,6 +164,7 @@ class Config:
                 ("Desktop file", "*.desktop"),
                 ("EXE file", "*.exe"),
                 ("AppImage", "*.AppImage"),
+                ("Executable", "*")
             ]
         )
         with open(file="./run.json", mode="r") as f:

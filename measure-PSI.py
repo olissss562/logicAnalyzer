@@ -11,7 +11,7 @@ from grpc._channel import _InactiveRpcError
 from types import FunctionType
 import textwrap
 from saleae.automation.errors import MissingDeviceError
-
+import traceback
 
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": ""}
@@ -381,7 +381,8 @@ def start():
             elif type(e) is _InactiveRpcError:
                 exit(f"Try launching Logic beforehand if you keep seeing this error.")
             else:
-                exit("Something went terribly wrong, do not contact me -OP.")
+                traceback.print_exception(e)
+                exit(f"Something went terribly wrong, do not contact me -OP.: {e}")
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed."""
