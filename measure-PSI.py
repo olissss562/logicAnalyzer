@@ -346,8 +346,7 @@ def start():
                 )
     except Exception as e:
         if type(e) is MissingDeviceError:
-            exit(f"Make sure Saleae analyzer is connected. \n   ",
-            f"If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+            exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
         print(f"Could not connect to logic")
         traceback.print_exc()
         try:
@@ -374,8 +373,7 @@ def start():
                     )
         except Exception as e:
             if type(e) is MissingDeviceError:
-                exit(f"Make sure Saleae analyzer is connected. \n   ",
-                f"If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+                exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
             # traceback.print_exc()
             exit(f"Launch logic beforehand if you keep seeing this error: {e}")
 

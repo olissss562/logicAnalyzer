@@ -25,7 +25,6 @@ from screeninfo import get_monitors
 
 SCREEN_WIDTH = get_monitors()[0].width
 SCREEN_HEIGHT = get_monitors()[0].height
-print(SCREEN_WIDTH)
 
 def parse_wrapper(args):
     parser: SaleaeBinaryParser
