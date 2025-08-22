@@ -99,7 +99,7 @@ class BaseAnalyzer:
                 capture_configuration=capture_configuration,
             ) as capture:
 
-                print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
+                print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}")
                 capture.wait()
 
                 sal_file_output = os.path.join(self.output_path, f"saleae_data")
@@ -250,7 +250,7 @@ class BaseAnalyzer:
             export_format = "svg"
 
         def _gen_em_lonely(
-            self, export_format: str, output: Path, show: bool
+            self, export_format: str, show: bool
         ):
             for channel in self.channels:
                 timeline = channel.keys()
@@ -302,7 +302,7 @@ class BaseAnalyzer:
                 plt.show()
 
         def _gen_em_together(
-            self, export_format: str, output: Path, show: bool
+            self, export_format: str, show: bool
         ):
             timeline = self.channels[0].keys()
 
@@ -359,18 +359,18 @@ class BaseAnalyzer:
 
         if mode == 0:
             _gen_em_together(
-                self=self, export_format=export_format, output=ouput, show=True
+                self=self, export_format=export_format, show=True
             )
             _gen_em_lonely(
-                self=self, export_format=export_format, output=ouput, show=False
+                self=self, export_format=export_format, show=False
             )
 
         if mode == 1:
             _gen_em_together(
-                self=self, export_format=export_format, output=ouput, show=True
+                self=self, export_format=export_format, show=True
             )
 
         if mode == 2:
             _gen_em_lonely(
-                self=self, export_format=export_format, output=ouput, show=True
+                self=self, export_format=export_format, show=True
             )

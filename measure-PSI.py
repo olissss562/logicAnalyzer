@@ -7,11 +7,12 @@ from colorama.ansi import Fore as txtclr
 from saleae.automation import Manager
 import json
 from sys import exit
-import traceback
-import grpc
+from grpc._channel import _InactiveRpcError
 from types import FunctionType
 import textwrap
 from saleae.automation.errors import MissingDeviceError
+
+
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": ""}
 
@@ -345,12 +346,14 @@ def start():
                     device_id=DEVICE_ID,
                 )
     except Exception as e:
-        if type(e) is MissingDeviceError:
+        if type(e) is _InactiveRpcError:
+            print(f"\n{txtclr.RED}Could not connect to logic{txtclr.RESET}\n")
+        elif type(e) is MissingDeviceError:
             exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
-        print(f"Could not connect to logic")
-        traceback.print_exc()
+        else:
+            exit("Something went terribly wrong, do not contact me -OP.")
         try:
-            print("Starting logic")
+            print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
             with Manager.launch(port=10430, application_path=LOGIC_PATH) as manager:
 
                 if stage is not None:
@@ -372,11 +375,13 @@ def start():
                         device_id=DEVICE_ID,
                     )
         except Exception as e:
+
             if type(e) is MissingDeviceError:
                 exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
-            # traceback.print_exc()
-            exit(f"Launch logic beforehand if you keep seeing this error: {e}")
-
+            elif type(e) is _InactiveRpcError:
+                exit(f"Try launching Logic beforehand if you keep seeing this error.")
+            else:
+                exit("Something went terribly wrong, do not contact me -OP.")
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed."""
