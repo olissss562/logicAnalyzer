@@ -30,6 +30,9 @@ class MeasuredChannel:
         """
         new_data = dict(zip(time_s, values))
         self.data.update(new_data)
+    
+    def clean(self):
+        self.data = {}
 
     def values(self) -> tuple[float]:
         """

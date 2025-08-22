@@ -61,6 +61,8 @@ class TrimmerAnalyzer(BaseAnalyzer):
                         self.index,
                         channel.average(),
                     )
+                    channel.clean()
+        
 
         self.index += 1
 

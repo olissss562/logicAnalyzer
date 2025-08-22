@@ -10,7 +10,7 @@ __pycache__
 test.qml
 test.json
 
-
+.*
 
 *output
 

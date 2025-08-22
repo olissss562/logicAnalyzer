@@ -40,7 +40,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         )
         self.parser = SaleaeBinaryParser()
 
-    def analyze(self, duration: float):
+    def analyze(self, duration: float, export_format, mode):
         yes = ("y", "yes", "Y", "Yes", "ye", "Ye")
         no = ("n", "no", "No", "NO", "N")
         index = 1
@@ -77,7 +77,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             p = Path(dir_name) / name
                             remove(p)
                 rmdir(dir_name)
-                self._plot_graph()
+                self._plot_graph(mode=mode, export_format=export_format)
                 index += 1
             elif question in no:
                 break
@@ -124,45 +124,6 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             binary_data = self.link_channel_to_file(bin_data_output)
 
             return binary_data
-
-    def _plot_graph(self):
-        timeline = self.channels[0].keys()
-
-        fig, ax = plt.subplots()
-        ax.set_xlabel("timeline [s]")
-        ax.set_ylabel("voltage [V]")
-        plt.grid(visible=True)
-
-        lines = []
-        for channel in self.channels:
-            (line,) = ax.plot(timeline, channel.values(), label=channel.name)
-            lines.append(line)
-
-        leg = ax.legend()
-
-        for legline, legtext, origline in zip(leg.get_lines(), leg.get_texts(), lines):
-            legline.set_picker(True)
-            legtext.set_picker(True)
-            legline._line = origline
-            legtext._line = origline
-
-        def on_pick(event):
-            legitem = event.artist
-            origline = legitem._line
-            visible = not origline.get_visible()
-            origline.set_visible(visible)
-
-            if isinstance(legitem, type(leg.get_lines()[0])):
-                legitem.set_alpha(1.0 if visible else 0.2)
-            else:
-                legitem.set_alpha(1.0 if visible else 0.2)
-                idx = leg.get_texts().index(legitem)
-                leg.get_lines()[idx].set_alpha(1.0 if visible else 0.2)
-
-            fig.canvas.draw()
-
-        fig.canvas.mpl_connect("pick_event", on_pick)
-        plt.show()
 
     def write_data_to_txt(self, channel, index):
         """
