@@ -10,6 +10,7 @@ from sys import exit
 import traceback
 import grpc
 from types import FunctionType
+import textwrap
 
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {
@@ -51,6 +52,10 @@ def json_loader(file_path: Path) -> dict:
 def set_run():
     #sets ./run.json 
     run = json_loader(RUN_FILE)
+    if not run["device_id"]:
+        print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
+        run["device_id"]= input()
+        Output.save_config(file=run, path=RUN_FILE)
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
         Config.logic_app_path()
@@ -67,7 +72,13 @@ def set_run():
     exit()
 
 def change_run(): 
+    
     run = json_loader(RUN_FILE)
+
+    print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
+    run["device_id"]= input()
+    Output.save_config(file=run, path=RUN_FILE)
+
     print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
     Config.logic_app_path()
 
@@ -86,6 +97,8 @@ def check_if_can_start():
     try: 
         exceptions = []
         run = json_loader(RUN_FILE)
+        if not run["device_id"]:
+            exceptions.append(Exception(f"device_id not set in {RUN_FILE}."))
         if not run["logic_path"] or not Path(run["logic_path"]).exists():
             exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
 
@@ -207,7 +220,34 @@ def start():
         help="Run single stage. Use either index of the stage or stage name",
     )
 
+    parser.add_argument(
+        "-m",
+        "--mode",
+        help=textwrap.dedent("""\
+            Used to change mode of graphs plotting.
+                - 0: Plots graph where are all lines in one and then each one separately.
+                - 1: Plots graph where are all lines in one graph.
+                - 2: Plots for each channel its own graph.
+            Default is 0.
+            """),
+        default=0,
+        type=int,
+        dest="mode"
+    )
+
+    parser.add_argument(
+        "-e",
+        "--export-format",
+        help="Define in which format should be graphs exported, default is .svg",
+        dest="export_format",
+        type=str,
+        default="svg"
+    )
+
     args = parser.parse_args()
+
+    mode = args.mode
+    export_format = args.export_format
 
     if args.start_up:
         change_run()
@@ -227,6 +267,7 @@ def start():
             CONFIG_PATH: Path = Path(run_data["config_path"])
             OUTPUT_PATH: Path = Path(run_data["output_path"])
             LOGIC_PATH: Path = Path(run_data["logic_path"])
+            DEVICE_ID: str = run_data["device_id"]
     except Exception as e:
         exit(f"Failed to open configuration file: {e}")
 
@@ -286,10 +327,10 @@ def start():
             if stage is not None:   
                 if stage.isdigit():
                     stage = int(stage)
-                stage_manager.run_stage(to_run=stage, manager=manager)
+                stage_manager.run_stage(to_run=stage, manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
 
             else:
-                stage_manager.run_all(manager)
+                stage_manager.run_all(manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
     except Exception as e:
         print(f"Could not connect to logic")
         traceback.print_exc()
@@ -303,10 +344,10 @@ def start():
                 if stage is not None:   
                     if stage.isdigit():
                         stage = int(stage)
-                    stage_manager.run_stage(to_run=stage, manager=manager)
+                    stage_manager.run_stage(to_run=stage, manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
 
                 else:
-                    stage_manager.run_all(manager)
+                    stage_manager.run_all(manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
         except Exception as e:
             #traceback.print_exc()
             exit(f"Launch logic beforehand if you keep seeing this error: {e}")

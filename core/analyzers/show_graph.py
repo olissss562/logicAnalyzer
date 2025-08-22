@@ -52,7 +52,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
 
         self._plot_graph(mode=mode, export_format=export_format)
 
-    def _plot_graph(self, mode: int = 0, export_format: str = ".svg"):
+    def _plot_graph(self, mode: int, export_format: str ):
         """method for generating graphs in matplotlib
 
         Args:
@@ -69,8 +69,8 @@ class ShowGraphAnalyzer(BaseAnalyzer):
             if export_format is None: 
                 print(f".svg used as export format")
             else:
-                print(f"{export_format} format is not supported by matplolib, options: {formats}\n .svg used instead.")
-            export_format = ".svg"
+                print(f"{export_format} format is not supported by matplolib, options: {formats}\n svg used instead.")
+            export_format = "svg"
 
         def _gen_em_lonely(self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool):
             for channel in self.channels:
@@ -85,11 +85,11 @@ class ShowGraphAnalyzer(BaseAnalyzer):
 
                 leg = ax.legend()
 
-                for legline, legtext, origline in zip(leg.get_lines(), leg.get_texts(), line):
+                for legline, legtext in zip(leg.get_lines(), leg.get_texts()):
                     legline.set_picker(True)
-                    legtext.set_picker(True)   
-                    legline._line = origline
-                    legtext._line = origline
+                    legtext.set_picker(True)
+                    legline._line = line
+                    legtext._line = line
 
                 def on_pick(event):
                     legitem = event.artist
@@ -120,7 +120,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
                 fig.savefig(f"{ouput}{channel.name}", format=export_format)
             
             if show:
-                fig.show()
+                plt.show()
 
         def _gen_em_together(self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool):
             timeline = self.channels[0].keys()
@@ -173,7 +173,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
 
 
             if show:
-                fig.show()
+                plt.show()
 
 
         if mode == 0:

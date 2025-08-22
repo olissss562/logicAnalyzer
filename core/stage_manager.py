@@ -89,10 +89,10 @@ class StageManager:
         measured_channels: tuple[MeasuredChannel], 
         stage: AnalysisStage, 
         manager: Manager, 
+        mode: int, 
+        export_format: str,
         sample_rate: int | None, 
-        device_id: str | None,      
-        mode: int = 0,
-        export_format: str = ".svg"
+        device_id: str | None      
         ):
         match stage.analyzer_type:
             case "no_graph":
@@ -138,7 +138,7 @@ class StageManager:
             case _:
                 raise Exception(f"Invalid channel type: {stage.type}")
 
-    def __run(self, to_run, manager):
+    def __run(self, to_run, manager, mode, export_format, device_id):
         stage = None
 
         if type(to_run) == int:
@@ -162,11 +162,13 @@ class StageManager:
         measured_channels=measurable_channels,
         stage=stage, 
         manager=manager,
-        sample_rate=stage.sample_rate, 
-        device_id="F4241"
+        sample_rate=stage.sample_rate,
+        mode=mode,
+        export_format=export_format,
+        device_id=device_id
         )
 
-    def run_stage(self, to_run, manager):
+    def run_stage(self, to_run, manager, mode, export_format, device_id):
         """
         Runs stage.
 
@@ -177,13 +179,13 @@ class StageManager:
         stage : int, str
             Selects stage, either by index or stage name
         """
-        self.__run(to_run=to_run, manager=manager)
+        self.__run(to_run=to_run, manager=manager, mode=mode, export_format=export_format, device_id=device_id)
 
 
-    def run_all(self, manager):
+    def run_all(self, manager, mode, export_format, device_id):
         """
         Runs all stages.
         """
 
         for i in range(len(self.stages)):
-            self.run_stage(to_run=i, manager=manager)
+            self.run_stage(to_run=i, manager=manager, mode=mode, export_format=export_format, device_id=device_id)
