@@ -19,7 +19,13 @@ from time import time
 from functools import wraps
 from types import FunctionType
 import matplotlib.pyplot as plt
+from matplotlib.backend_bases import FigureManagerBase
+from saleae.automation.errors import MissingDeviceError
+from screeninfo import get_monitors
 
+SCREEN_WIDTH = get_monitors()[0].width
+SCREEN_HEIGHT = get_monitors()[0].height
+print(SCREEN_WIDTH)
 
 def parse_wrapper(args):
     parser: SaleaeBinaryParser
@@ -87,28 +93,30 @@ class BaseAnalyzer:
         capture_configuration = CaptureConfiguration(
             capture_mode=TimedCaptureMode(duration_seconds=duration)
         )
+        try: 
+            with self.manager.start_capture(
+                device_configuration=device_configuration,
+                device_id=self.device_id,
+                capture_configuration=capture_configuration,
+            ) as capture:
 
-        with self.manager.start_capture(
-            device_configuration=device_configuration,
-            device_id=self.device_id,
-            capture_configuration=capture_configuration,
-        ) as capture:
+                print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
+                capture.wait()
 
-            print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
-            capture.wait()
+                sal_file_output = os.path.join(self.output_path, f"saleae_data")
+                bin_data_output = os.path.join(self.output_path, "binary_data")
 
-            sal_file_output = os.path.join(self.output_path, f"saleae_data")
-            bin_data_output = os.path.join(self.output_path, "binary_data")
+                os.makedirs(bin_data_output, exist_ok=True)
 
-            os.makedirs(bin_data_output, exist_ok=True)
+                capture.export_raw_data_binary(directory=bin_data_output)
+                capture.save_capture(filepath=sal_file_output)
 
-            capture.export_raw_data_binary(directory=bin_data_output)
-            capture.save_capture(filepath=sal_file_output)
+                os.listdir(bin_data_output)
+                binary_data = self.link_channel_to_file(bin_data_output)
 
-            os.listdir(bin_data_output)
-            binary_data = self.link_channel_to_file(bin_data_output)
-
-            return binary_data
+                return binary_data
+        except MissingDeviceError as e:
+            raise 
 
     @staticmethod
     def _analog_channel_path(analog_data_path: Path) -> list[str]:
@@ -281,14 +289,14 @@ class BaseAnalyzer:
 
                 fig.canvas.mpl_connect("pick_event", on_pick)
 
-                manager = plt.get_current_fig_manager()
+                manager: FigureManagerBase = plt.get_current_fig_manager()
                 try:
-                    manager.full_screen_toggle()
+                    manager.resize(SCREEN_WIDTH-100, SCREEN_HEIGHT-100)
                 except AttributeError:
-                    try:
+                    """try:
                         manager.window.showMaximized()
-                    except Exception:
-                        pass
+                    except Exception:"""
+                    pass
 
                 fig.savefig(f"{ouput}{channel.name}", format=export_format)
 
