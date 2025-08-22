@@ -346,12 +346,12 @@ class BaseAnalyzer:
 
             manager = plt.get_current_fig_manager()
             try:
-                manager.full_screen_toggle()
+                manager.resize(SCREEN_WIDTH-100, SCREEN_HEIGHT-100)
             except AttributeError:
-                try:
+                """try:
                     manager.window.showMaximized()
-                except Exception:
-                    pass
+                except Exception:"""
+                pass
 
             fig.savefig(f"{ouput}{self.stage_name}", format=export_format)
 
