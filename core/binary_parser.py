@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import List
 from io import BytesIO
 from os import rmdir
-from os.path import dirname 
+from os.path import dirname
 from os import remove
 from os import listdir
 
@@ -12,6 +12,7 @@ TYPE_DIGITAL = 0
 TYPE_ANALOG = 1
 BINARY_IDENTIFIER = b"<SALEAE>"
 MIN_SUPPORTED_VERSION = 0
+
 
 class AnalogData:
     """
@@ -33,7 +34,7 @@ class AnalogData:
         downsample_rate: int,
         num_samples: int,
         samples: List[float],
-        channel_name: str = None
+        channel_name: str = None,
     ):
 
         self.begin_time = begin_time
@@ -41,7 +42,7 @@ class AnalogData:
         self.downsample_rate = downsample_rate
         self.num_samples = num_samples
         self.samples = samples
-        self.channel_name= channel_name
+        self.channel_name = channel_name
         self.timeline: list[float] = []
 
         self.__generate_timeline()
@@ -64,7 +65,6 @@ class SaleaeBinaryParser:
     def __init__(self):
         self.binary_data: AnalogData = None
 
-
     def parse_file(self, file_path: Path, channel_name: str) -> AnalogData:
         """
         Parses a binary file and returns AnalogData.
@@ -75,17 +75,16 @@ class SaleaeBinaryParser:
         Returns:
             AnalogData: Parsed analog data.
         """
-        
+
         with open(file_path, "rb") as f:
             self.binary_data = self.parse(f)
-        '''        remove(file_path)
+        """        remove(file_path)
         if len(listdir(dirname(file_path))) == 0:
             dir_name = Path(dirname(file_path))
-            rmdir(dir_name)'''
+            rmdir(dir_name)"""
         self.binary_data.channel_name = channel_name
 
-        return self.binary_data 
-        
+        return self.binary_data
 
     def parse(self, stream: BytesIO) -> AnalogData:
         """
@@ -130,4 +129,3 @@ class SaleaeBinaryParser:
             print("  {0:>20} {1:>10}".format("Time", "Voltage"))
         else:
             print("No data to print stats for.")
-

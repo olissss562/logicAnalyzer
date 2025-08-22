@@ -1,5 +1,10 @@
 from .config import AnalysisConfig, AnalysisStage
-from .analyzers import NoGraphAnalyzer, ShowGraphAnalyzer, TrimmerAnalyzer, MulitpleRecordingAnalyzer
+from .analyzers import (
+    NoGraphAnalyzer,
+    ShowGraphAnalyzer,
+    TrimmerAnalyzer,
+    MulitpleRecordingAnalyzer,
+)
 from .channel import NoGraph, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
@@ -8,13 +13,11 @@ from sys import exit
 import logging
 
 
-
 class StageManager:
     def __init__(self, config: AnalysisConfig, output_path: str):
         self.stages = config.stages
         self.output_path = output_path
         logging.getLogger("saleae.automation.manager").setLevel(logging.ERROR)
-
 
     def __measurable_channels(self, stage: AnalysisStage) -> tuple[MeasuredChannel]:
         """
@@ -43,7 +46,7 @@ class StageManager:
                             name=channel.name,
                             analog_index=channel.analog_index,
                             threshold=tuple(channel.threshold),
-                            noise_bound=channel.noise_bound
+                            noise_bound=channel.noise_bound,
                         )
                     )
 
@@ -54,7 +57,7 @@ class StageManager:
                             name=channel.name,
                             analog_index=channel.analog_index,
                             threshold=tuple(channel.threshold),
-                            noise_bound=channel.noise_bound
+                            noise_bound=channel.noise_bound,
                         )
                     )
 
@@ -65,17 +68,14 @@ class StageManager:
                             channel.name,
                             channel.analog_index,
                             tuple(channel.threshold),
-                            channel.noise_bound
+                            channel.noise_bound,
                         )
                     )
 
             case "trimmer":
                 for channel in stage.channels:
                     measurable_channels.append(
-                        Trimmer(
-                            channel.name, 
-                            channel.analog_index
-                        )
+                        Trimmer(channel.name, channel.analog_index)
                     )
 
             case _:
@@ -85,53 +85,57 @@ class StageManager:
 
     def __start(
         self,
-        ouput_path: Path, 
-        measured_channels: tuple[MeasuredChannel], 
-        stage: AnalysisStage, 
-        manager: Manager, 
-        mode: int, 
+        ouput_path: Path,
+        measured_channels: tuple[MeasuredChannel],
+        stage: AnalysisStage,
+        manager: Manager,
+        mode: int,
         export_format: str,
-        sample_rate: int | None, 
-        device_id: str | None      
-        ):
+        sample_rate: int | None,
+        device_id: str | None,
+    ):
         match stage.analyzer_type:
             case "no_graph":
-                a = NoGraphAnalyzer(output_path=ouput_path, 
-                                    channels=measured_channels, 
-                                    manager=manager, 
-                                    sample_rate=sample_rate, 
-                                    device_id=device_id,
-                                    stage_name=stage.name
+                a = NoGraphAnalyzer(
+                    output_path=ouput_path,
+                    channels=measured_channels,
+                    manager=manager,
+                    sample_rate=sample_rate,
+                    device_id=device_id,
+                    stage_name=stage.name,
                 )
                 a.analyze(stage.duration)
 
             case "show_graph":
-                a = ShowGraphAnalyzer(output_path=ouput_path, 
-                                    channels=measured_channels, 
-                                    manager=manager, 
-                                    sample_rate=sample_rate, 
-                                    device_id=device_id,
-                                    stage_name=stage.name
+                a = ShowGraphAnalyzer(
+                    output_path=ouput_path,
+                    channels=measured_channels,
+                    manager=manager,
+                    sample_rate=sample_rate,
+                    device_id=device_id,
+                    stage_name=stage.name,
                 )
                 a.analyze(stage.duration, mode=mode, export_format=export_format)
 
             case "multiple_recordings":
-                a = MulitpleRecordingAnalyzer(output_path=ouput_path, 
-                                    channels=measured_channels, 
-                                    manager=manager, 
-                                    sample_rate=sample_rate, 
-                                    device_id=device_id,
-                                    stage_name=stage.name
+                a = MulitpleRecordingAnalyzer(
+                    output_path=ouput_path,
+                    channels=measured_channels,
+                    manager=manager,
+                    sample_rate=sample_rate,
+                    device_id=device_id,
+                    stage_name=stage.name,
                 )
                 a.analyze(stage.duration)
 
             case "trimmer":
-                a = TrimmerAnalyzer(output_path=ouput_path, 
-                                    channels=measured_channels, 
-                                    manager=manager, 
-                                    sample_rate=sample_rate, 
-                                    device_id=device_id,
-                                    stage_name=stage.name
+                a = TrimmerAnalyzer(
+                    output_path=ouput_path,
+                    channels=measured_channels,
+                    manager=manager,
+                    sample_rate=sample_rate,
+                    device_id=device_id,
+                    stage_name=stage.name,
                 )
                 a.analyze()
 
@@ -158,14 +162,14 @@ class StageManager:
 
         measurable_channels = self.__measurable_channels(stage)
         self.__start(
-        ouput_path=output_path, 
-        measured_channels=measurable_channels,
-        stage=stage, 
-        manager=manager,
-        sample_rate=stage.sample_rate,
-        mode=mode,
-        export_format=export_format,
-        device_id=device_id
+            ouput_path=output_path,
+            measured_channels=measurable_channels,
+            stage=stage,
+            manager=manager,
+            sample_rate=stage.sample_rate,
+            mode=mode,
+            export_format=export_format,
+            device_id=device_id,
         )
 
     def run_stage(self, to_run, manager, mode, export_format, device_id):
@@ -179,8 +183,13 @@ class StageManager:
         stage : int, str
             Selects stage, either by index or stage name
         """
-        self.__run(to_run=to_run, manager=manager, mode=mode, export_format=export_format, device_id=device_id)
-
+        self.__run(
+            to_run=to_run,
+            manager=manager,
+            mode=mode,
+            export_format=export_format,
+            device_id=device_id,
+        )
 
     def run_all(self, manager, mode, export_format, device_id):
         """
@@ -188,4 +197,10 @@ class StageManager:
         """
 
         for i in range(len(self.stages)):
-            self.run_stage(to_run=i, manager=manager, mode=mode, export_format=export_format, device_id=device_id)
+            self.run_stage(
+                to_run=i,
+                manager=manager,
+                mode=mode,
+                export_format=export_format,
+                device_id=device_id,
+            )

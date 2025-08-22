@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from dataclasses_json import dataclass_json
 
+
 @dataclass_json
 @dataclass
 class Analog:
@@ -17,6 +18,7 @@ class Analog:
     analog_index: int
     threshold: tuple[float | None, float | None] | None = field(default=None)
     noise_bound: float | None = field(default=None)
+
 
 @dataclass_json
 @dataclass

@@ -6,6 +6,7 @@ import json
 import sys
 from os import makedirs
 
+
 class Output:
     """
     utils for output handling
@@ -79,13 +80,16 @@ class Output:
         with open(run["config_path"], "r") as f:
             conf = json.load(f)
             conf_name = conf["config_name"]
-        run["output_path"] = str(Path.home() / "Documents" / "Saleae_measurings" / conf_name)
+        run["output_path"] = str(
+            Path.home() / "Documents" / "Saleae_measurings" / conf_name
+        )
         try:
             makedirs(run["output_path"], exist_ok=False)
         except Exception as e:
             print(f"Error while creating main output folder in documents. {e}")
         cls.save_config(file=run, path=path)
         print(f"output_path: {run["output_path"]}\n")
+
 
 class Config:
     """
@@ -154,8 +158,14 @@ class Config:
 
     @classmethod
     def logic_app_path(cls):
-    #writes path to logic app  to run.json
-        logic_path = filedialog.askopenfilename(filetypes=[("Desktop file", "*.desktop"), ("EXE file", "*.exe"), ("AppImage", "*.AppImage")])
+        # writes path to logic app  to run.json
+        logic_path = filedialog.askopenfilename(
+            filetypes=[
+                ("Desktop file", "*.desktop"),
+                ("EXE file", "*.exe"),
+                ("AppImage", "*.AppImage"),
+            ]
+        )
         with open(file="./run.json", mode="r") as f:
             file = json.load(f)
             file["logic_path"] = logic_path
@@ -163,6 +173,7 @@ class Config:
             with open(mode="w", file="./run.json") as data:
                 json.dump(file, data, indent=5)
                 print(f"logic path: {logic_path}\n")
+
 
 """if __name__ == "__main__":
     o = Output

@@ -6,13 +6,19 @@ from core.channel import MeasuredChannel
 from saleae.automation import Manager
 from typing import Dict
 from shutil import get_terminal_size
-from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfiguration, TimedCaptureMode
+from saleae.automation import (
+    Manager,
+    LogicDeviceConfiguration,
+    CaptureConfiguration,
+    TimedCaptureMode,
+)
 from colorama.ansi import Fore as clr
 from os import remove, rmdir, listdir
 from os.path import dirname
 from time import time
 from functools import wraps
 from types import FunctionType
+
 
 def parse_wrapper(args):
     parser: SaleaeBinaryParser
@@ -21,16 +27,17 @@ def parse_wrapper(args):
     parser, file_path, channel_name = args
     return parser.parse_file(file_path=file_path, channel_name=channel_name)
 
-class BaseAnalyzer():
+
+class BaseAnalyzer:
     def __init__(
-            self, 
-            channels: tuple[MeasuredChannel],
-            output_path: Path,
-            manager: Manager,
-            stage_name: str,
-            sample_rate: int = 50,
-            device_id: str = "F4241"
-            ):
+        self,
+        channels: tuple[MeasuredChannel],
+        output_path: Path,
+        manager: Manager,
+        stage_name: str,
+        sample_rate: int = 50,
+        device_id: str = "F4241",
+    ):
 
         self.channels = channels
         self.output_path = output_path
@@ -40,7 +47,7 @@ class BaseAnalyzer():
         self.device_id = device_id
         self.parser = SaleaeBinaryParser()
 
-        #setting default values
+        # setting default values
         if self.sample_rate is None:
             self.sample_rate = 781250
         if self.device_id is None:
@@ -52,8 +59,6 @@ class BaseAnalyzer():
             pins.append(channel.analog_index)
         return pins
 
-
-
     @abstractmethod
     def analyze():
         """
@@ -62,7 +67,6 @@ class BaseAnalyzer():
         calls measuring method and defines behavior
         """
         pass
-
 
     def _capture(self, duration: float) -> Dict[str, Path]:
         """
@@ -76,10 +80,9 @@ class BaseAnalyzer():
         """
 
         device_configuration = LogicDeviceConfiguration(
-            enabled_analog_channels=self._pins(),
-            analog_sample_rate=self.sample_rate
+            enabled_analog_channels=self._pins(), analog_sample_rate=self.sample_rate
         )
-        
+
         capture_configuration = CaptureConfiguration(
             capture_mode=TimedCaptureMode(duration_seconds=duration)
         )
@@ -87,7 +90,7 @@ class BaseAnalyzer():
         with self.manager.start_capture(
             device_configuration=device_configuration,
             device_id=self.device_id,
-            capture_configuration=capture_configuration
+            capture_configuration=capture_configuration,
         ) as capture:
 
             print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
@@ -109,8 +112,8 @@ class BaseAnalyzer():
     @staticmethod
     def _analog_channel_path(analog_data_path: Path) -> list[str]:
         """
-            
-        
+
+
         Args:
             analog_data_path (Path): path to where binary data are stored
 
@@ -130,7 +133,6 @@ class BaseAnalyzer():
             files[channel.name] = Path(output_path) / path
         return files
 
-
     def write_data_to_txt(self, channel):
         """
         Writes filtered analog data for each channel to a text file.
@@ -138,7 +140,7 @@ class BaseAnalyzer():
         Args:
             channel: Channel that is being measured.
         """
-        file_name = f'{channel.name}_analyza.txt'
+        file_name = f"{channel.name}_analyza.txt"
         analog_mereni_path = os.path.join(self.output_path, "analyza_mereni")
         os.makedirs(analog_mereni_path, exist_ok=True)
         file_path = os.path.join(analog_mereni_path, file_name)
@@ -152,14 +154,16 @@ class BaseAnalyzer():
             )
 
             if channel.threshold[0] is not None and channel.threshold[1] is not None:
-                f.write(f"thresholdy: ({channel.threshold[0]:.2f}V, {channel.threshold[1]:.2f}V)\n")
+                f.write(
+                    f"thresholdy: ({channel.threshold[0]:.2f}V, {channel.threshold[1]:.2f}V)\n"
+                )
             else:
                 if channel.threshold[0] is not None:
                     f.write(f"spodní threshold: {channel.threshold[0]:.2f}V\n")
                 if channel.threshold[1] is not None:
                     f.write(f"horní threshold: {channel.threshold[1]:.2f}V\n")
 
-            if (t := channel.is_out_of_bounds()):
+            if t := channel.is_out_of_bounds():
                 msg = "\nPřesažení thresholdů:\n"
                 if t[0] is not None:
                     msg += f"  spodní o {t[0]:.2f}V\n"
@@ -169,7 +173,6 @@ class BaseAnalyzer():
 
             if channel.noise_bound is not None:
                 f.write(f"šum napětí: {channel.noise():.2f}V\n")
-
 
     def print_stats(self, channel):
         """
@@ -184,7 +187,7 @@ class BaseAnalyzer():
             f"Max: {channel.max():.2f}V."
         )
 
-        if (t := channel.is_out_of_bounds()):
+        if t := channel.is_out_of_bounds():
             print(f"Thresholdy: {channel.threshold[0]}V a {channel.threshold[1]}V.")
             if t[0] is not None:
                 print(f"Spodní threshold přesažen o: {t[0]:.2f}V.")
@@ -194,6 +197,10 @@ class BaseAnalyzer():
         if channel.noise_bound is not None:
             noise_val = channel.noise()
             if noise_val > channel.noise_bound:
-                print(f"Signál přesáhl povolenou hranici: {channel.noise_bound} o {(noise_val - channel.noise_bound):.2f}V.\n")
+                print(
+                    f"Signál přesáhl povolenou hranici: {channel.noise_bound} o {(noise_val - channel.noise_bound):.2f}V.\n"
+                )
             else:
-                print(f"Signál nepřesáhl hranici {channel.noise_bound}, pohyboval se v hranici {noise_val:.2f}V.\n")
+                print(
+                    f"Signál nepřesáhl hranici {channel.noise_bound}, pohyboval se v hranici {noise_val:.2f}V.\n"
+                )

@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import os
 from core.channel import NoGraph
@@ -13,18 +12,32 @@ from os import remove, rmdir, listdir
 from os.path import dirname
 import matplotlib.pyplot as plt
 from shutil import get_terminal_size
-from saleae.automation import Manager, LogicDeviceConfiguration, CaptureConfiguration, TimedCaptureMode
+from saleae.automation import (
+    Manager,
+    LogicDeviceConfiguration,
+    CaptureConfiguration,
+    TimedCaptureMode,
+)
+
 
 class MulitpleRecordingAnalyzer(BaseAnalyzer):
-    def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name: str):
-        super().__init__(         
+    def __init__(
+        self,
+        channels: tuple[NoGraph],
+        output_path: Path,
+        sample_rate: int | None,
+        device_id: str | None,
+        manager: Manager,
+        stage_name: str,
+    ):
+        super().__init__(
             channels=channels,
             output_path=output_path,
             manager=manager,
             stage_name=stage_name,
             sample_rate=sample_rate,
-            device_id=device_id
-            )
+            device_id=device_id,
+        )
         self.parser = SaleaeBinaryParser()
 
     def analyze(self, duration: float):
@@ -32,21 +45,27 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         no = ("n", "no", "No", "NO", "N")
         index = 1
 
-
         while True:
             question = input(f"Do you want to measure {self.stage_name}? Yes/No: ")
             if question in yes:
-                binary_data: Dict[str, Path] = self._capture(duration=duration, index=index)
+                binary_data: Dict[str, Path] = self._capture(
+                    duration=duration, index=index
+                )
                 with Pool() as pool:
                     results: list[AnalogData] = pool.map(
                         parse_wrapper,
-                        [(self.parser, path, name) for name, path in binary_data.items()]
+                        [
+                            (self.parser, path, name)
+                            for name, path in binary_data.items()
+                        ],
                     )
 
                 for data in results:
                     for channel in self.channels:
                         if data.channel_name == channel.name:
-                            channel.add_values(time_s=data.timeline, values=data.samples)
+                            channel.add_values(
+                                time_s=data.timeline, values=data.samples
+                            )
                             self.write_data_to_txt(channel=channel, index=index)
                             self.print_stats(channel=channel, index=index)
                 dir_name = ""
@@ -63,8 +82,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             elif question in no:
                 break
             else:
-                print(f"Try again, \"{question}\" is not answer.")
-
+                print(f'Try again, "{question}" is not answer.')
 
     def _capture(self, duration: float, index: int) -> Dict[str, Path]:
         """
@@ -78,10 +96,9 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         """
 
         device_configuration = LogicDeviceConfiguration(
-            enabled_analog_channels=self._pins(),
-            analog_sample_rate=self.sample_rate
+            enabled_analog_channels=self._pins(), analog_sample_rate=self.sample_rate
         )
-        
+
         capture_configuration = CaptureConfiguration(
             capture_mode=TimedCaptureMode(duration_seconds=duration)
         )
@@ -89,7 +106,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         with self.manager.start_capture(
             device_configuration=device_configuration,
             device_id=self.device_id,
-            capture_configuration=capture_configuration
+            capture_configuration=capture_configuration,
         ) as capture:
 
             print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
@@ -109,24 +126,23 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             return binary_data
 
     def _plot_graph(self):
-        timeline = self.channels[0].keys()  
+        timeline = self.channels[0].keys()
 
         fig, ax = plt.subplots()
         ax.set_xlabel("timeline [s]")
         ax.set_ylabel("voltage [V]")
         plt.grid(visible=True)
 
-        
         lines = []
         for channel in self.channels:
-            line, = ax.plot(timeline, channel.values(), label=channel.name)
+            (line,) = ax.plot(timeline, channel.values(), label=channel.name)
             lines.append(line)
 
         leg = ax.legend()
 
         for legline, legtext, origline in zip(leg.get_lines(), leg.get_texts(), lines):
             legline.set_picker(True)
-            legtext.set_picker(True)   
+            legtext.set_picker(True)
             legline._line = origline
             legtext._line = origline
 
@@ -148,7 +164,6 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         fig.canvas.mpl_connect("pick_event", on_pick)
         plt.show()
 
-
     def write_data_to_txt(self, channel, index):
         """
         Writes filtered analog data for each channel to a text file.
@@ -156,7 +171,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         Args:
             channel: Channel that is being measured.
         """
-        file_name = f'{channel.name}_number{index}_analyza.txt'
+        file_name = f"{channel.name}_number{index}_analyza.txt"
         analog_mereni_path = os.path.join(self.output_path, "analyza_mereni")
         os.makedirs(analog_mereni_path, exist_ok=True)
         file_path = os.path.join(analog_mereni_path, file_name)
@@ -170,14 +185,16 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             )
 
             if channel.threshold[0] is not None and channel.threshold[1] is not None:
-                f.write(f"thresholdy: ({channel.threshold[0]:.2f}V, {channel.threshold[1]:.2f}V)\n")
+                f.write(
+                    f"thresholdy: ({channel.threshold[0]:.2f}V, {channel.threshold[1]:.2f}V)\n"
+                )
             else:
                 if channel.threshold[0] is not None:
                     f.write(f"spodní threshold: {channel.threshold[0]:.2f}V\n")
                 if channel.threshold[1] is not None:
                     f.write(f"horní threshold: {channel.threshold[1]:.2f}V\n")
 
-            if (t := channel.is_out_of_bounds()):
+            if t := channel.is_out_of_bounds():
                 msg = "\nPřesažení thresholdů:\n"
                 if t[0] is not None:
                     msg += f"  spodní o {t[0]:.2f}V\n"
@@ -187,7 +204,6 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
 
             if channel.noise_bound is not None:
                 f.write(f"šum napětí: {channel.noise():.2f}V\n")
-
 
     def print_stats(self, channel, index):
         """
@@ -203,7 +219,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             f"Max: {channel.max():.2f}V."
         )
 
-        if (t := channel.is_out_of_bounds()):
+        if t := channel.is_out_of_bounds():
             print(f"Thresholdy: {channel.threshold[0]}V a {channel.threshold[1]}V.")
             if t[0] is not None:
                 print(f"Spodní threshold přesažen o: {t[0]:.2f}V.")
@@ -213,6 +229,10 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         if channel.noise_bound is not None:
             noise_val = channel.noise()
             if noise_val > channel.noise_bound:
-                print(f"Signál přesáhl povolenou hranici: {channel.noise_bound} o {(noise_val - channel.noise_bound):.2f}V.\n")
+                print(
+                    f"Signál přesáhl povolenou hranici: {channel.noise_bound} o {(noise_val - channel.noise_bound):.2f}V.\n"
+                )
             else:
-                print(f"Signál nepřesáhl hranici {channel.noise_bound}, pohyboval se v hranici {noise_val:.2f}V.\n")
+                print(
+                    f"Signál nepřesáhl hranici {channel.noise_bound}, pohyboval se v hranici {noise_val:.2f}V.\n"
+                )

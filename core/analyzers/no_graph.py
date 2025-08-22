@@ -11,16 +11,25 @@ from .base_analyzer import parse_wrapper
 from os import remove, rmdir, listdir
 from os.path import dirname
 
+
 class NoGraphAnalyzer(BaseAnalyzer):
-    def __init__(self, channels: tuple[NoGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name: str):
-        super().__init__(         
+    def __init__(
+        self,
+        channels: tuple[NoGraph],
+        output_path: Path,
+        sample_rate: int | None,
+        device_id: str | None,
+        manager: Manager,
+        stage_name: str,
+    ):
+        super().__init__(
             channels=channels,
             output_path=output_path,
             manager=manager,
             stage_name=stage_name,
             sample_rate=sample_rate,
-            device_id=device_id
-            )
+            device_id=device_id,
+        )
         self.parser = SaleaeBinaryParser()
 
     def analyze(self, duration: float):
@@ -28,7 +37,7 @@ class NoGraphAnalyzer(BaseAnalyzer):
         with Pool() as pool:
             results: list[AnalogData] = pool.map(
                 parse_wrapper,
-                [(self.parser, path, name) for name, path in binary_data.items()]
+                [(self.parser, path, name) for name, path in binary_data.items()],
             )
 
         for data in results:

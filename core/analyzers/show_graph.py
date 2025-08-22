@@ -12,24 +12,31 @@ from os import remove, rmdir, listdir
 from os.path import dirname
 
 
-
 class ShowGraphAnalyzer(BaseAnalyzer):
-    def __init__(self, channels: tuple[ShowGraph], output_path: Path, sample_rate: int | None, device_id: str | None, manager: Manager, stage_name):
-        super().__init__(         
+    def __init__(
+        self,
+        channels: tuple[ShowGraph],
+        output_path: Path,
+        sample_rate: int | None,
+        device_id: str | None,
+        manager: Manager,
+        stage_name,
+    ):
+        super().__init__(
             channels=channels,
             output_path=output_path,
             manager=manager,
             stage_name=stage_name,
             sample_rate=sample_rate,
-            device_id=device_id
-            )
+            device_id=device_id,
+        )
 
     def analyze(self, duration: float, mode: int, export_format: str):
         binary_data: Dict[str, Path] = self._capture(duration=duration)
         with Pool() as pool:
             results: list[AnalogData] = pool.map(
                 parse_wrapper,
-                [(self.parser, path, name) for name, path in binary_data.items()]
+                [(self.parser, path, name) for name, path in binary_data.items()],
             )
 
         for data in results:
@@ -38,7 +45,6 @@ class ShowGraphAnalyzer(BaseAnalyzer):
                     channel.add_values(time_s=data.timeline, values=data.samples)
                     self.write_data_to_txt(channel=channel)
                     self.print_stats(channel=channel)
-        
 
         dir_name = ""
         for name, path in binary_data.items():
@@ -52,27 +58,46 @@ class ShowGraphAnalyzer(BaseAnalyzer):
 
         self._plot_graph(mode=mode, export_format=export_format)
 
-    def _plot_graph(self, mode: int, export_format: str ):
+    def _plot_graph(self, mode: int, export_format: str):
         """method for generating graphs in matplotlib
 
         Args:
             mode (int): only three modes
-                0 : Graph with all channels is generated and then for each channel 
+                0 : Graph with all channels is generated and then for each channel
                 1 : Graph with all channels
                 2 : Only graphs for each channel
             export_format (str): formats supported by matplolib for exporting
         """
         ouput = os.path.join(self.output_path, "analyza_mereni")
 
-        formats = ("eps", "jpeg", "jpg", "pdf", "pgf", "png", "ps", "raw", "rgba", "svg", "svgz", "tif", "tiff", "webp")
+        formats = (
+            "eps",
+            "jpeg",
+            "jpg",
+            "pdf",
+            "pgf",
+            "png",
+            "ps",
+            "raw",
+            "rgba",
+            "svg",
+            "svgz",
+            "tif",
+            "tiff",
+            "webp",
+        )
         if not export_format in formats:
-            if export_format is None: 
+            if export_format is None:
                 print(f".svg used as export format")
             else:
-                print(f"{export_format} format is not supported by matplolib, options: {formats}\n svg used instead.")
+                print(
+                    f"{export_format} format is not supported by matplolib, options: {formats}\n svg used instead."
+                )
             export_format = "svg"
 
-        def _gen_em_lonely(self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool):
+        def _gen_em_lonely(
+            self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool
+        ):
             for channel in self.channels:
                 timeline = channel.keys()
 
@@ -81,7 +106,7 @@ class ShowGraphAnalyzer(BaseAnalyzer):
                 ax.set_ylabel("voltage [V]")
                 plt.grid(visible=True)
 
-                line, = ax.plot(timeline, channel.values(), label=channel.name)
+                (line,) = ax.plot(timeline, channel.values(), label=channel.name)
 
                 leg = ax.legend()
 
@@ -115,14 +140,16 @@ class ShowGraphAnalyzer(BaseAnalyzer):
                     try:
                         manager.window.showMaximized()
                     except Exception:
-                        pass  
-                
+                        pass
+
                 fig.savefig(f"{ouput}{channel.name}", format=export_format)
-            
+
             if show:
                 plt.show()
 
-        def _gen_em_together(self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool):
+        def _gen_em_together(
+            self: ShowGraphAnalyzer, export_format: str, output: Path, show: bool
+        ):
             timeline = self.channels[0].keys()
 
             fig, ax = plt.subplots()
@@ -132,14 +159,16 @@ class ShowGraphAnalyzer(BaseAnalyzer):
 
             lines = []
             for channel in self.channels:
-                line, = ax.plot(timeline, channel.values(), label=channel.name)
+                (line,) = ax.plot(timeline, channel.values(), label=channel.name)
                 lines.append(line)
 
             leg = ax.legend()
 
-            for legline, legtext, origline in zip(leg.get_lines(), leg.get_texts(), lines):
+            for legline, legtext, origline in zip(
+                leg.get_lines(), leg.get_texts(), lines
+            ):
                 legline.set_picker(True)
-                legtext.set_picker(True)   
+                legtext.set_picker(True)
                 legline._line = origline
                 legtext._line = origline
 
@@ -167,21 +196,27 @@ class ShowGraphAnalyzer(BaseAnalyzer):
                 try:
                     manager.window.showMaximized()
                 except Exception:
-                    pass  
-            
-            fig.savefig(f"{ouput}{self.stage_name}", format=export_format)
+                    pass
 
+            fig.savefig(f"{ouput}{self.stage_name}", format=export_format)
 
             if show:
                 plt.show()
 
-
         if mode == 0:
-            _gen_em_together(self=self, export_format=export_format, output=ouput, show=True)
-            _gen_em_lonely(self=self, export_format=export_format, output=ouput, show=False)
-        
+            _gen_em_together(
+                self=self, export_format=export_format, output=ouput, show=True
+            )
+            _gen_em_lonely(
+                self=self, export_format=export_format, output=ouput, show=False
+            )
+
         if mode == 1:
-            _gen_em_together(self=self, export_format=export_format, output=ouput, show=True)
-        
+            _gen_em_together(
+                self=self, export_format=export_format, output=ouput, show=True
+            )
+
         if mode == 2:
-            _gen_em_lonely(self=self, export_format=export_format, output=ouput, show=True)
+            _gen_em_lonely(
+                self=self, export_format=export_format, output=ouput, show=True
+            )

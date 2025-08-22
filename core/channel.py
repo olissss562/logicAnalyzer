@@ -104,7 +104,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         returns actual signal noise
 
         Returns:
-            actual_noise (float): value of noise 
+            actual_noise (float): value of noise
         """
         if self.noise_bound is None:
             return None
@@ -124,7 +124,7 @@ class MeasuredChannelAnalog(MeasuredChannel):
         min = self.min()
         max = self.max()
 
-        #local variable used to store how much were bounds exceeded
+        # local variable used to store how much were bounds exceeded
         low_bound: float | None = None
         high_bound: float | None = None
 
@@ -135,12 +135,13 @@ class MeasuredChannelAnalog(MeasuredChannel):
             high_bound = max - t[1] if max - t[1] > 0 else None
 
         if isinstance(t[0], float):
-            low_bound =  min - t[0] if min - t[0] < 0 else None
+            low_bound = min - t[0] if min - t[0] < 0 else None
 
         if low_bound is None and high_bound is None:
             return None
 
         return tuple([low_bound, high_bound])
+
 
 class Trimmer(MeasuredChannel):
     """
@@ -162,19 +163,16 @@ class Trimmer(MeasuredChannel):
         super().__init__(name=name, analog_index=analog_index)
 
 
-
 class NoGraph(MeasuredChannelAnalog):
-    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+    def __init__(self, name, analog_index, threshold=None, noise_bound=None):
         super().__init__(name, analog_index, threshold, noise_bound)
 
 
 class ShowGraph(MeasuredChannelAnalog):
-    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+    def __init__(self, name, analog_index, threshold=None, noise_bound=None):
         super().__init__(name, analog_index, threshold, noise_bound)
 
 
 class MultipleRecordings(MeasuredChannelAnalog):
-    def __init__(self, name, analog_index, threshold = None, noise_bound = None):
+    def __init__(self, name, analog_index, threshold=None, noise_bound=None):
         super().__init__(name, analog_index, threshold, noise_bound)
-
-

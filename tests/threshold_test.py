@@ -1,5 +1,6 @@
 import unittest
 
+
 class MockAnalyzer:
     def __init__(self, min_val, max_val, threshold):
         self._min = min_val
@@ -23,7 +24,7 @@ class MockAnalyzer:
         min = self.min()
         max = self.max()
 
-        #local variable used to store how much were bounds exceeded
+        # local variable used to store how much were bounds exceeded
         low_bound: float | None = None
         high_bound: float | None = None
 
@@ -34,7 +35,7 @@ class MockAnalyzer:
             high_bound = max - t[1] if max - t[1] > 0 else None
 
         if isinstance(t[0], float):
-            low_bound =  min - t[0] if min - t[0] < 0 else None
+            low_bound = min - t[0] if min - t[0] < 0 else None
 
         if low_bound is None and high_bound is None:
             return None
@@ -72,5 +73,5 @@ class TestOutOfBounds(unittest.TestCase):
         self.assertEqual(analyzer.is_out_of_bounds(), [None, 2.0])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

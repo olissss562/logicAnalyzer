@@ -13,11 +13,8 @@ from types import FunctionType
 import textwrap
 
 RUN_FILE = Path("./run.json")
-RUN_TEMPLATE = {
-    "output_path": "",
-    "config_path": "",
-    "logic_path": ""
-}
+RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": ""}
+
 
 def time_elapsed(func: FunctionType):
     @wraps(func)
@@ -27,14 +24,16 @@ def time_elapsed(func: FunctionType):
         t2 = time()
         print(f"Precedure {func.__name__} took {t2 - t1:.2f}s")
         return result
+
     return wrapper
+
 
 @staticmethod
 def json_loader(file_path: Path) -> dict:
     """loads any json file and returns it as dict
 
     Args:
-        file_path (Path): pretty self-descriptive dont u think? 
+        file_path (Path): pretty self-descriptive dont u think?
 
     Raises:
         Exception: paths does not exist exception
@@ -49,12 +48,13 @@ def json_loader(file_path: Path) -> dict:
     else:
         raise Exception(f"Path does not exist: {file_path}")
 
+
 def set_run():
-    #sets ./run.json 
+    # sets ./run.json
     run = json_loader(RUN_FILE)
     if not run["device_id"]:
         print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-        run["device_id"]= input()
+        run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
@@ -63,7 +63,7 @@ def set_run():
     if not run["config_path"] or not Path(run["config_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
         Config.change_config_path()
-        #reload the run file in case output path needs to be changed too
+        # reload the run file in case output path needs to be changed too
         run = json_loader(RUN_FILE)
 
     if not run["output_path"] or not Path(run["output_path"]).exists():
@@ -71,12 +71,13 @@ def set_run():
         Output.set_path_to_default(run=run, path=RUN_FILE)
     exit()
 
-def change_run(): 
-    
+
+def change_run():
+
     run = json_loader(RUN_FILE)
 
     print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-    run["device_id"]= input()
+    run["device_id"] = input()
     Output.save_config(file=run, path=RUN_FILE)
 
     print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
@@ -84,7 +85,7 @@ def change_run():
 
     print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
     Config.change_config_path()
-    #reload the run file in case output path needs to be changed too
+    # reload the run file in case output path needs to be changed too
     run = json_loader(RUN_FILE)
 
     print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
@@ -92,9 +93,8 @@ def change_run():
     exit()
 
 
-
 def check_if_can_start():
-    try: 
+    try:
         exceptions = []
         run = json_loader(RUN_FILE)
         if not run["device_id"]:
@@ -103,10 +103,14 @@ def check_if_can_start():
             exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
 
         if not run["config_path"] or not Path(run["config_path"]).exists():
-            exceptions.append(Exception(f"config_path not set correctly in {RUN_FILE}."))
+            exceptions.append(
+                Exception(f"config_path not set correctly in {RUN_FILE}.")
+            )
 
         if not run["output_path"] or not Path(run["output_path"]).exists():
-            exceptions.append(Exception(f"output_path not set correctly in {RUN_FILE}."))
+            exceptions.append(
+                Exception(f"output_path not set correctly in {RUN_FILE}.")
+            )
 
         return exceptions
     except:
@@ -142,7 +146,6 @@ def config_loader(config_path: Path) -> AnalysisConfig:
     return config
 
 
-
 def start():
     """
     Main entry point after initialization, starts all measurings
@@ -154,7 +157,7 @@ def start():
         "serial_number",
         nargs="?",
         type=str,
-        help="Compulsory argument. Program won't start without it, due to unclassified output."
+        help="Compulsory argument. Program won't start without it, due to unclassified output.",
     )
 
     parser.add_argument(
@@ -162,7 +165,7 @@ def start():
         "--start-up",
         dest="start_up",
         action="store_true",
-        help="Repaires starting of script. Use when you want to start using different configuration file."
+        help="Repaires starting of script. Use when you want to start using different configuration file.",
     )
     parser.add_argument(
         "-o",
@@ -223,16 +226,18 @@ def start():
     parser.add_argument(
         "-m",
         "--mode",
-        help=textwrap.dedent("""\
+        help=textwrap.dedent(
+            """\
             Used to change mode of graphs plotting.
                 - 0: Plots graph where are all lines in one and then each one separately.
                 - 1: Plots graph where are all lines in one graph.
                 - 2: Plots for each channel its own graph.
             Default is 0.
-            """),
+            """
+        ),
         default=0,
         type=int,
-        dest="mode"
+        dest="mode",
     )
 
     parser.add_argument(
@@ -241,7 +246,7 @@ def start():
         help="Define in which format should be graphs exported, default is .svg",
         dest="export_format",
         type=str,
-        default="svg"
+        default="svg",
     )
 
     args = parser.parse_args()
@@ -252,7 +257,6 @@ def start():
     if args.start_up:
         change_run()
 
-
     if args.change_output:
         try:
             Output.change_output_path(RUN_FILE)
@@ -260,7 +264,7 @@ def start():
         except Exception as e:
             exit(f"Error while changing default output path: {e}")
 
-    # getting config file path from run.json 
+    # getting config file path from run.json
     try:
         with open(file=RUN_FILE, mode="r") as run:
             run_data = json.load(run)
@@ -270,7 +274,6 @@ def start():
             DEVICE_ID: str = run_data["device_id"]
     except Exception as e:
         exit(f"Failed to open configuration file: {e}")
-
 
     if args.change_config:
         try:
@@ -298,19 +301,18 @@ def start():
 
     configuration = json_loader(file_path=CONFIG_PATH)
 
-    device_name = configuration["device_name"] 
+    device_name = configuration["device_name"]
     conf_name = configuration["config_name"]
 
     PATH_SUFFIX = Path(f"{device_name}-{args.serial_number}")
 
-    OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX  
+    OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX
 
     print(f"Using configuration: {conf_name}")
     print(f"Output path: {OUTPUT_PATH}")
 
     # loading config into py object
     conf = config_loader(CONFIG_PATH)
-
 
     # if logic2 software is installed in any other location than program files, it will cause problems
     stage_manager = StageManager(config=conf, output_path=OUTPUT_PATH)
@@ -321,41 +323,60 @@ def start():
         with Manager.connect(
             port=10430,
             connect_timeout_seconds=1,
-            grpc_channel_arguments=[("grpc.enable_http_proxy", 0)]
-            ) as manager:
+            grpc_channel_arguments=[("grpc.enable_http_proxy", 0)],
+        ) as manager:
 
-            if stage is not None:   
+            if stage is not None:
                 if stage.isdigit():
                     stage = int(stage)
-                stage_manager.run_stage(to_run=stage, manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
+                stage_manager.run_stage(
+                    to_run=stage,
+                    manager=manager,
+                    mode=mode,
+                    export_format=export_format,
+                    device_id=DEVICE_ID,
+                )
 
             else:
-                stage_manager.run_all(manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
+                stage_manager.run_all(
+                    manager=manager,
+                    mode=mode,
+                    export_format=export_format,
+                    device_id=DEVICE_ID,
+                )
     except Exception as e:
         print(f"Could not connect to logic")
         traceback.print_exc()
         try:
             print("Starting logic")
-            with Manager.launch(
-                port=10430,
-                application_path=LOGIC_PATH
-            ) as manager:
+            with Manager.launch(port=10430, application_path=LOGIC_PATH) as manager:
 
-                if stage is not None:   
+                if stage is not None:
                     if stage.isdigit():
                         stage = int(stage)
-                    stage_manager.run_stage(to_run=stage, manager=manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
+                    stage_manager.run_stage(
+                        to_run=stage,
+                        manager=manager,
+                        mode=mode,
+                        export_format=export_format,
+                        device_id=DEVICE_ID,
+                    )
 
                 else:
-                    stage_manager.run_all(manager, mode=mode, export_format=export_format, device_id=DEVICE_ID)
+                    stage_manager.run_all(
+                        manager,
+                        mode=mode,
+                        export_format=export_format,
+                        device_id=DEVICE_ID,
+                    )
         except Exception as e:
-            #traceback.print_exc()
+            # traceback.print_exc()
             exit(f"Launch logic beforehand if you keep seeing this error: {e}")
 
+
 def initialization():
-    """Checks if app variables are available, and repaires them if needed.
-    """
-    try: 
+    """Checks if app variables are available, and repaires them if needed."""
+    try:
         exceptions = check_if_can_start()
         if len(exceptions) > 0:
             for exc in exceptions:
@@ -367,7 +388,6 @@ def initialization():
         if e.args[0] == 0:
             Output.save_config(RUN_TEMPLATE, RUN_FILE)
             exit("Succesfully repaired run.json, start script again.")
-
 
 
 def main():
@@ -382,4 +402,3 @@ def main():
 if __name__ == "__main__":
     print("STARTING UP\n")
     main()
-
