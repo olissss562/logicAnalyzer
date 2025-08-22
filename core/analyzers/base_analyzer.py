@@ -296,7 +296,7 @@ class BaseAnalyzer:
                     except Exception:"""
                     pass
 
-            fig.savefig(f"{self.output_path}{self.stage_name}.{export_format}", format=export_format)
+            fig.savefig(f"{self.output_path}{channel.name}.{export_format}", format=export_format)
 
             if show:
                 plt.show()
