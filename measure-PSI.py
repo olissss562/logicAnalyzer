@@ -351,7 +351,7 @@ def start():
         elif type(e) is MissingDeviceError:
             exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
         else:
-            exit("Something went terribly wrong, do not contact me -OP.")
+            exit(f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}")
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
             with Manager.launch(port=10430, application_path=LOGIC_PATH) as manager:
@@ -382,7 +382,7 @@ def start():
                 exit(f"Try launching Logic beforehand if you keep seeing this error.")
             else:
                 traceback.print_exception(e)
-                exit(f"Something went terribly wrong, do not contact me -OP.: {e}")
+                exit(f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}")
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed."""

@@ -13,11 +13,6 @@ from saleae.automation import (
     TimedCaptureMode,
 )
 from colorama.ansi import Fore as clr
-from os import remove, rmdir, listdir
-from os.path import dirname
-from time import time
-from functools import wraps
-from types import FunctionType
 import matplotlib.pyplot as plt
 from matplotlib.backend_bases import FigureManagerBase
 from saleae.automation.errors import MissingDeviceError
@@ -118,7 +113,7 @@ class BaseAnalyzer:
             raise 
 
     @staticmethod
-    def _analog_channel_path(analog_data_path: Path) -> list[str]:
+    def _analog_channel_path(analog_data_path: Path) -> list[Path]:
         """
 
 
@@ -131,12 +126,12 @@ class BaseAnalyzer:
         file_names = os.listdir(path=analog_data_path)
         file_paths: list[Path] = []
         for file_name in file_names:
-            file_paths.append(os.path.join(analog_data_path, file_name))
+            file_paths.append(Path(analog_data_path) / file_name)
         return file_paths
 
     def link_channel_to_file(self, output_path) -> Dict[str, Path]:
-        files: Dict[str, MeasuredChannel] = {}
-        output = os.listdir(output_path)
+        files: Dict[str, Path] = {}
+        output = sorted(os.listdir(output_path))
         for path, channel in zip(output, self.channels):
             files[channel.name] = Path(output_path) / path
         return files
