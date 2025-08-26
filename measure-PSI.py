@@ -411,4 +411,5 @@ def main():
 
 if __name__ == "__main__":
     print("STARTING UP\n")
+    traceback.print_exc()
     main()
