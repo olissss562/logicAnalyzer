@@ -1,0 +1,1 @@
+/opt/saleae-logic2/Logic
