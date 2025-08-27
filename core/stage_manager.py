@@ -124,7 +124,7 @@ class StageManager:
                     manager=manager,
                     sample_rate=sample_rate,
                     device_id=device_id,
-                    stage_name=stage.name
+                    stage_name=stage.name,
                 )
                 a.analyze(stage.duration, mode=mode, export_format=export_format)
 

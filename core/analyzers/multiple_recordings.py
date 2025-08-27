@@ -19,7 +19,9 @@ from saleae.automation import (
     TimedCaptureMode,
 )
 from colorama import init
+
 init(convert=True)
+
 
 class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def __init__(
@@ -44,14 +46,11 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def analyze(self, duration: float, export_format, mode):
         yes = ("y", "yes", "Y", "Yes", "ye", "Ye")
         no = ("n", "no", "No", "NO", "N")
-        index = 1
 
         while True:
             question = input(f"Do you want to measure {self.stage_name}? Yes/No: ")
             if question in yes:
-                binary_data: Dict[str, Path] = self._capture(
-                    duration=duration, index=index
-                )
+                binary_data: Dict[str, Path] = self._capture(duration=duration)
                 with Pool() as pool:
                     results: list[AnalogData] = pool.map(
                         parse_wrapper,
@@ -67,8 +66,8 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             channel.add_values(
                                 time_s=data.timeline, values=data.samples
                             )
-                            self.write_data_to_txt(channel=channel, index=index)
-                            self.print_stats(channel=channel, index=index)
+                            self.write_data_to_txt(channel=channel)
+                            self.print_stats(channel=channel)
                 dir_name = ""
                 for name, path in binary_data.items():
                     if dir_name == "":
@@ -79,13 +78,12 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             remove(p)
                 rmdir(dir_name)
                 self._plot_graph(mode=mode, export_format=export_format)
-                index += 1
             elif question in no:
                 break
             else:
                 print(f'Try again, "{question}" is not answer.')
 
-    def _capture(self, duration: float, index: int) -> Dict[str, Path]:
+    def _capture(self, duration: float) -> Dict[str, Path]:
         """
             Comunicates with saleae automation api and starts automated measuring.
 
@@ -113,7 +111,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}\n")
             capture.wait()
 
-            sal_file_output = os.path.join(self.output_path, f"saleae_data_{index}")
+            sal_file_output = os.path.join(self.output_path, "saleae_data.sal")
             bin_data_output = os.path.join(self.output_path, "binary_data")
 
             os.makedirs(bin_data_output, exist_ok=True)
@@ -126,14 +124,14 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
 
             return binary_data
 
-    def write_data_to_txt(self, channel, index):
+    def write_data_to_txt(self, channel):
         """
         Writes filtered analog data for each channel to a text file.
 
         Args:
             channel: Channel that is being measured.
         """
-        file_name = f"{channel.name}_number{index}_analyza.txt"
+        file_name = f"{channel.name}_analyza.txt"
         analog_mereni_path = os.path.join(self.output_path, "analyza_mereni")
         os.makedirs(analog_mereni_path, exist_ok=True)
         file_path = os.path.join(analog_mereni_path, file_name)
@@ -167,13 +165,12 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
             if channel.noise_bound is not None:
                 f.write(f"šum napětí: {channel.noise():.2f}V\n")
 
-    def print_stats(self, channel, index):
+    def print_stats(self, channel):
         """
         Prints statistics for all analog channels, including min, max, average, threshold test, and noise.
         """
         t_width = get_terminal_size().columns
         print(f"{'=' * t_width}\n")
-        print(f"{index}. Měření")
         print(f"Název kanálu: {channel.name}, \nNa portu: {channel.analog_index}")
         print(
             f"Min: {channel.min():.2f}V, \n"

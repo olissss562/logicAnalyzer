@@ -63,7 +63,9 @@ class Output:
         """
         config_path = Path(run_file)
         # easygui diropenbox returns a string path or None
-        folder_path = eg.diropenbox(msg="Select output folder", title="Select output folder")
+        folder_path = eg.diropenbox(
+            msg="Select output folder", title="Select output folder"
+        )
         if not folder_path:
             raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
 
@@ -82,7 +84,9 @@ class Output:
         with open(run["config_path"], "r", encoding="utf-8") as f:
             conf = json.load(f)
             conf_name = conf["config_name"]
-        run["output_path"] = str(Path.home() / "Documents" / "Saleae Measurings" / conf_name)
+        run["output_path"] = str(
+            Path.home() / "Documents" / "Saleae Measurings" / conf_name
+        )
         try:
             makedirs(run["output_path"], exist_ok=True)
         except Exception as e:
@@ -98,15 +102,21 @@ class Config:
 
     @classmethod
     def change_config_path(cls):
-        config_path = eg.fileopenbox(msg="Select config file", title="Select config file",
-                                     default="*.json", filetypes=["*.json", "*"])
+        config_path = eg.fileopenbox(
+            msg="Select config file",
+            title="Select config file",
+            default="*.json",
+            filetypes=["*.json", "*"],
+        )
         if not config_path:
             raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
 
         with open(config_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             if not data.get("stages"):
-                eg.msgbox("Not saleae measuring tool configuration file", title="Warning")
+                eg.msgbox(
+                    "Not saleae measuring tool configuration file", title="Warning"
+                )
                 # try again
                 return cls.change_config_path()
 
@@ -129,7 +139,9 @@ class Config:
             with open(config_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if not data.get("config_name"):
-                    eg.msgbox("Not saleae measuring tool configuration file", title="Warning")
+                    eg.msgbox(
+                        "Not saleae measuring tool configuration file", title="Warning"
+                    )
                 data["config_name"] = new_name
                 with open(config_path, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2)
@@ -149,8 +161,12 @@ class Config:
         try:
             if platform.system() == "Linux":
                 # allow any executable; easygui uses filetypes patterns
-                logic_path = eg.fileopenbox(msg="Enter your logic app.", title="Select logic app",
-                                           default="*", filetypes=["*"])
+                logic_path = eg.fileopenbox(
+                    msg="Enter your logic app.",
+                    title="Select logic app",
+                    default="*",
+                    filetypes=["*"],
+                )
                 if not logic_path:
                     raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
 
@@ -163,8 +179,12 @@ class Config:
                     print(f"logic path: {logic_path}\n")
 
             if platform.system() == "Windows":
-                logic_path = eg.fileopenbox(msg="Enter your logic app", title="Select logic app",
-                                           default="*", filetypes=["*.exe", "*"])
+                logic_path = eg.fileopenbox(
+                    msg="Enter your logic app",
+                    title="Select logic app",
+                    default="*",
+                    filetypes=["*.exe", "*"],
+                )
                 if not logic_path:
                     raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
 

@@ -16,7 +16,8 @@ import platform
 
 
 RUN_FILE = Path("./run.json")
-RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "" , "device_id": ""}
+RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
+
 
 def json_loader(file_path: Path) -> dict:
     """loads any json file and returns it as dict
@@ -36,7 +37,7 @@ def json_loader(file_path: Path) -> dict:
             return data
     else:
         raise Exception(f"Path does not exist: {file_path}")
-    
+
 
 def config_loader(config_path: Path) -> AnalysisConfig:
     """
@@ -85,6 +86,7 @@ def change_run():
     Output.set_path_to_default(run=run, path=RUN_FILE)
     exit()
 
+
 def set_run():
     # sets ./run.json
     run = json_loader(RUN_FILE)
@@ -93,7 +95,7 @@ def set_run():
         run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
         print("")
-        
+
     if not run["config_path"] or not Path(run["config_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
         Config.change_config_path()
@@ -104,6 +106,7 @@ def set_run():
         print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
         Output.set_path_to_default(run=run, path=RUN_FILE)
     exit()
+
 
 def check_if_can_start():
     try:
@@ -128,6 +131,7 @@ def check_if_can_start():
     except:
         raise Exception(0, f"Corrupted file. Refreshing...")
 
+
 def initializationLinux():
     """Checks if app variables are available, and repaires them if needed."""
     try:
@@ -142,10 +146,6 @@ def initializationLinux():
         if e.args[0] == 0:
             Output.save_config(RUN_TEMPLATE, RUN_FILE)
             exit("Succesfully repaired run.json, start script again.")
-
-
-
-
 
 
 def startLinux():
@@ -306,11 +306,11 @@ def startLinux():
     device_name = configuration["device_name"]
     conf_name = configuration["config_name"]
 
-    PATH_SUFFIX = Path(f"{device_name}-{args.serial_number}")
+    PATH_SUFFIX = Path(f"{conf_name}-{args.serial_number}")
 
     OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX
 
-    print(f"Using configuration: {conf_name}")
+    print(f"Using configuration: {conf_name}, made for {device_name}")
     print(f"Output path: {OUTPUT_PATH}")
 
     # loading config into py object
@@ -350,10 +350,13 @@ def startLinux():
         if type(e) is _InactiveRpcError:
             print(f"\n{txtclr.RED}Could not connect to logic{txtclr.RESET}\n")
         elif type(e) is MissingDeviceError:
-            exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+            exit(
+                f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
+            )
         else:
-            exit(f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}")
-
+            exit(
+                f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}"
+            )
 
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
@@ -380,18 +383,22 @@ def startLinux():
         except Exception as e:
 
             if type(e) is MissingDeviceError:
-                exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+                exit(
+                    f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
+                )
             elif type(e) is _InactiveRpcError:
                 exit(f"Try launching Logic beforehand if you keep seeing this error.")
             else:
                 traceback.print_exception(e)
-                exit(f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}")
-
+                exit(
+                    f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}"
+                )
 
 
 def mainLinux():
     initializationLinux()
     startLinux()
+
 
 if __name__ == "__main__":
     print("STARTING UP\n")

@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import argparse
 from core.config_handler import Output, Config
@@ -18,7 +17,6 @@ import platform
 
 RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {"output_path": "", "config_path": "", "device_id": ""}
-
 
 
 def json_loader(file_path: Path) -> dict:
@@ -69,6 +67,7 @@ def config_loader(config_path: Path) -> AnalysisConfig:
         exit(1)
     return config
 
+
 def check_if_can_start():
     try:
         exceptions = []
@@ -117,7 +116,7 @@ def set_run():
         run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
         print("")
-        
+
     if not run["config_path"] or not Path(run["config_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
         Config.change_config_path()
@@ -273,7 +272,6 @@ def startWindows():
             run_data = json.load(run)
             CONFIG_PATH: Path = Path(run_data["config_path"])
             OUTPUT_PATH: Path = Path(run_data["output_path"])
-            LOGIC_PATH: Path = Path(run_data["logic_path"])
             DEVICE_ID: str = run_data["device_id"]
     except Exception as e:
         exit(f"Failed to open configuration file: {e}")
@@ -307,11 +305,11 @@ def startWindows():
     device_name = configuration["device_name"]
     conf_name = configuration["config_name"]
 
-    PATH_SUFFIX = Path(f"{device_name}-{args.serial_number}")
+    PATH_SUFFIX = Path(f"{conf_name}-{args.serial_number}")
 
     OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX
 
-    print(f"Using configuration: {conf_name}")
+    print(f"Using configuration: {conf_name}, made for {device_name}")
     print(f"Output path: {OUTPUT_PATH}")
 
     # loading config into py object
@@ -351,9 +349,13 @@ def startWindows():
         if type(e) is _InactiveRpcError:
             print(f"\n{txtclr.RED}Could not connect to logic{txtclr.RESET}\n")
         elif type(e) is MissingDeviceError:
-            exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+            exit(
+                f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
+            )
         else:
-            exit(f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}")
+            exit(
+                f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}"
+            )
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
             if platform.system() == "Windows":
@@ -380,13 +382,16 @@ def startWindows():
         except Exception as e:
 
             if type(e) is MissingDeviceError:
-                exit(f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number.")
+                exit(
+                    f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
+                )
             elif type(e) is _InactiveRpcError:
                 exit(f"Try launching Logic beforehand if you keep seeing this error.")
             else:
                 traceback.print_exception(e)
-                exit(f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}")
-
+                exit(
+                    f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}"
+                )
 
 
 def mainWindows():

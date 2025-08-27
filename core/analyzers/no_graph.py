@@ -11,7 +11,9 @@ from .base_analyzer import parse_wrapper
 from os import remove, rmdir, listdir
 from os.path import dirname
 from colorama import init
+
 init(convert=True)
+
 
 class NoGraphAnalyzer(BaseAnalyzer):
     def __init__(

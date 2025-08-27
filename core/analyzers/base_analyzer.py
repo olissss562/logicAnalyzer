@@ -19,9 +19,11 @@ import matplotlib.pyplot as plt
 from matplotlib.backend_bases import FigureManagerBase
 from saleae.automation.errors import MissingDeviceError
 from screeninfo import get_monitors
+
 init(convert=True)
 SCREEN_WIDTH = get_monitors()[0].width
 SCREEN_HEIGHT = get_monitors()[0].height
+
 
 def parse_wrapper(args):
     parser: SaleaeBinaryParser
@@ -89,7 +91,7 @@ class BaseAnalyzer:
         capture_configuration = CaptureConfiguration(
             capture_mode=TimedCaptureMode(duration_seconds=duration)
         )
-        try: 
+        try:
             with self.manager.start_capture(
                 device_configuration=device_configuration,
                 device_id=self.device_id,
@@ -99,7 +101,7 @@ class BaseAnalyzer:
                 print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}")
                 capture.wait()
 
-                sal_file_output = os.path.join(self.output_path, f"saleae_data")
+                sal_file_output = os.path.join(self.output_path, f"saleae_data.sal")
                 bin_data_output = os.path.join(self.output_path, "binary_data")
 
                 os.makedirs(bin_data_output, exist_ok=True)
@@ -112,7 +114,7 @@ class BaseAnalyzer:
 
                 return binary_data
         except MissingDeviceError as e:
-            raise 
+            raise
 
     @staticmethod
     def _analog_channel_path(analog_data_path: Path) -> list[Path]:
@@ -246,9 +248,7 @@ class BaseAnalyzer:
                 )
             export_format = "svg"
 
-        def _gen_em_lonely(
-            self, export_format: str, show: bool
-        ):
+        def _gen_em_lonely(self, export_format: str, show: bool):
             for channel in self.channels:
                 timeline = channel.keys()
 
@@ -286,20 +286,21 @@ class BaseAnalyzer:
 
                 manager: FigureManagerBase = plt.get_current_fig_manager()
                 try:
-                    manager.resize(SCREEN_WIDTH-100, SCREEN_HEIGHT-100)
+                    manager.resize(SCREEN_WIDTH - 100, SCREEN_HEIGHT - 100)
                 except AttributeError:
                     """try:
                         manager.window.showMaximized()
                     except Exception:"""
                     pass
-                fig.savefig(f"{Path(self.output_path) / channel.name}.{export_format}", format=export_format)
+                fig.savefig(
+                    f"{Path(self.output_path) / channel.name}.{export_format}",
+                    format=export_format,
+                )
 
             if show:
                 plt.show()
 
-        def _gen_em_together(
-            self, export_format: str, show: bool
-        ):
+        def _gen_em_together(self, export_format: str, show: bool):
             timeline = self.channels[0].keys()
 
             fig, ax = plt.subplots()
@@ -341,32 +342,27 @@ class BaseAnalyzer:
 
             manager = plt.get_current_fig_manager()
             try:
-                manager.resize(SCREEN_WIDTH-100, SCREEN_HEIGHT-100)
+                manager.resize(SCREEN_WIDTH - 100, SCREEN_HEIGHT - 100)
             except AttributeError:
                 """try:
                     manager.window.showMaximized()
                 except Exception:"""
                 pass
 
-            fig.savefig(f"{Path(self.output_path) / self.stage_name}.{export_format}", format=export_format)
+            fig.savefig(
+                f"{Path(self.output_path) / self.stage_name}.{export_format}",
+                format=export_format,
+            )
 
             if show:
                 plt.show()
 
         if mode == 0:
-            _gen_em_together(
-                self=self, export_format=export_format, show=True
-            )
-            _gen_em_lonely(
-                self=self, export_format=export_format, show=False
-            )
+            _gen_em_together(self=self, export_format=export_format, show=True)
+            _gen_em_lonely(self=self, export_format=export_format, show=False)
 
         if mode == 1:
-            _gen_em_together(
-                self=self, export_format=export_format, show=True
-            )
+            _gen_em_together(self=self, export_format=export_format, show=True)
 
         if mode == 2:
-            _gen_em_lonely(
-                self=self, export_format=export_format, show=True
-            )
+            _gen_em_lonely(self=self, export_format=export_format, show=True)

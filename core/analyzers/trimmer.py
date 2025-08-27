@@ -23,6 +23,8 @@ import time
 import keyboard
 
 init(convert=True)
+
+
 class TrimmerAnalyzer(BaseAnalyzer):
     def __init__(
         self,
@@ -54,12 +56,8 @@ class TrimmerAnalyzer(BaseAnalyzer):
         for data in results:
             for channel in self.channels:
                 if data.channel_name == channel.name:
-                    channel.add_values(
-                        time_s=data.timeline, values=data.samples
-                    )
-                    values[data.channel_name] = (
-                        channel.values()[0]
-                    )
+                    channel.add_values(time_s=data.timeline, values=data.samples)
+                    values[data.channel_name] = channel.values()[0]
                     channel.clean()
 
         dir_name = ""
@@ -81,14 +79,13 @@ class TrimmerAnalyzer(BaseAnalyzer):
             t2 = time.time()
             t = t2 - t1
             self.console(values=values, time=t)
-            
+
             if keyboard.is_pressed("q"):
                 break
 
-    def console(self,values: Dict[str, float], time):
+    def console(self, values: Dict[str, float], time):
         msg = " | ".join(
-            f"Voltage: {value:.2f}V on {channel}"
-            for channel, value in values.items()
+            f"Voltage: {value:.2f}V on {channel}" for channel, value in values.items()
         )
         sys.stdout.write(f"\r{msg}, Time from start: {time:.2f}s")
         sys.stdout.flush()
