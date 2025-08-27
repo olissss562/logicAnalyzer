@@ -4,6 +4,7 @@ from core.config_handler import Output, Config
 from core.config import *
 from core.stage_manager import StageManager
 from colorama.ansi import Fore as txtclr
+from colorama import init
 from saleae.automation import Manager
 import json
 from sys import exit
@@ -14,8 +15,8 @@ from saleae.automation.errors import MissingDeviceError
 import traceback
 
 RUN_FILE = Path("./run.json")
-RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": ""}
-
+RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
+init(convert=True)
 
 def time_elapsed(func: FunctionType):
     @wraps(func)
@@ -57,10 +58,13 @@ def set_run():
         print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
         run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
+        
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
-        Config.logic_app_path()
-
+        try:
+            Config.logic_app_path()
+        except Exception as e:
+            print(e)
     if not run["config_path"] or not Path(run["config_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
         Config.change_config_path()
@@ -82,7 +86,10 @@ def change_run():
     Output.save_config(file=run, path=RUN_FILE)
 
     print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
-    Config.logic_app_path()
+    try:
+        Config.logic_app_path()
+    except Exception as e: 
+        print(e)
 
     print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
     Config.change_config_path()
@@ -411,5 +418,4 @@ def main():
 
 if __name__ == "__main__":
     print("STARTING UP\n")
-    traceback.print_exc()
     main()

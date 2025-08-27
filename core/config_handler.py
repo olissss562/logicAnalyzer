@@ -2,11 +2,12 @@ from tkinter import Tk, messagebox
 from tkinter import filedialog
 from pathlib import Path
 from colorama import Fore as clr
+from colorama import init
 import json
 import sys
 from os import makedirs
-
-
+import platform
+init(convert=True)
 class Output:
     """
     utils for output handling
@@ -81,10 +82,10 @@ class Output:
             conf = json.load(f)
             conf_name = conf["config_name"]
         run["output_path"] = str(
-            Path.home() / "Documents" / "Saleae_measurings" / conf_name
+            Path.home() / "Documents" / "Saleae Measurings" / conf_name
         )
         try:
-            makedirs(run["output_path"], exist_ok=False)
+            makedirs(run["output_path"], exist_ok=True)
         except Exception as e:
             print(f"Error while creating main output folder in documents. {e}")
         cls.save_config(file=run, path=path)
@@ -159,22 +160,39 @@ class Config:
     @classmethod
     def logic_app_path(cls):
         # writes path to logic app  to run.json
-        logic_path = filedialog.askopenfilename(
-            filetypes=[
-                ("Desktop file", "*.desktop"),
-                ("EXE file", "*.exe"),
-                ("AppImage", "*.AppImage"),
-                ("Executable", "*")
-            ]
-        )
-        with open(file="./run.json", mode="r") as f:
-            file = json.load(f)
-            file["logic_path"] = logic_path
+        try:
+            if platform.system() == "Linux":
 
-            with open(mode="w", file="./run.json") as data:
-                json.dump(file, data, indent=5)
-                print(f"logic path: {logic_path}\n")
+                Tk().withdraw()
+                logic_path = filedialog.askopenfilename(title="Enter your logic app.",
+                    filetypes=[
+                        ("Executable", "*")
+                    ]
+                )
+                with open(file="./run.json", mode="r") as f:
+                    file = json.load(f)
+                    file["logic_path"] = logic_path
 
+                    with open(mode="w", file="./run.json") as data:
+                        json.dump(file, data, indent=5)
+                        print(f"logic path: {logic_path}\n")
+            if platform.system() == "Windows":
+                Tk().withdraw()
+                logic_path = filedialog.askopenfilename(title="Enter your logic app",
+                    filetypes=[
+                        ("EXE file", "*.exe"),
+                        ("All files", "*")
+                    ]
+                )
+                with open(file="./run.json", mode="r") as f:
+                    file = json.load(f)
+                    file["logic_path"] = logic_path
+
+                    with open(mode="w", file="./run.json") as data:
+                        json.dump(file, data, indent=5)
+                        print(f"logic path: {logic_path}\n")
+        except Exception:
+            raise
 
 """if __name__ == "__main__":
     o = Output

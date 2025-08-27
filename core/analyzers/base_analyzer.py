@@ -13,11 +13,13 @@ from saleae.automation import (
     TimedCaptureMode,
 )
 from colorama.ansi import Fore as clr
+
+from colorama import init
 import matplotlib.pyplot as plt
 from matplotlib.backend_bases import FigureManagerBase
 from saleae.automation.errors import MissingDeviceError
 from screeninfo import get_monitors
-
+init(convert=True)
 SCREEN_WIDTH = get_monitors()[0].width
 SCREEN_HEIGHT = get_monitors()[0].height
 

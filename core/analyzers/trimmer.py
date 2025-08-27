@@ -19,8 +19,8 @@ from core.binary_parser import SaleaeBinaryParser, AnalogData
 from os import remove, rmdir, listdir
 from os.path import dirname
 from .base_analyzer import parse_wrapper
-
-
+from colorama import init
+init(convert=True)
 class TrimmerAnalyzer(BaseAnalyzer):
     def __init__(
         self,

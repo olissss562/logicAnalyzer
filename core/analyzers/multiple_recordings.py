@@ -18,7 +18,8 @@ from saleae.automation import (
     CaptureConfiguration,
     TimedCaptureMode,
 )
-
+from colorama import init
+init(convert=True)
 
 class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def __init__(
