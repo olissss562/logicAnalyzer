@@ -9,7 +9,6 @@ from saleae.automation import Manager
 import json
 from sys import exit
 from grpc._channel import _InactiveRpcError
-from types import FunctionType
 import textwrap
 from saleae.automation.errors import MissingDeviceError
 import traceback
@@ -18,19 +17,6 @@ RUN_FILE = Path("./run.json")
 RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
 init(convert=True)
 
-def time_elapsed(func: FunctionType):
-    @wraps(func)
-    def wrapper(*args, **kwargs):
-        t1 = time()
-        result = func(*args, **kwargs)
-        t2 = time()
-        print(f"Precedure {func.__name__} took {t2 - t1:.2f}s")
-        return result
-
-    return wrapper
-
-
-@staticmethod
 def json_loader(file_path: Path) -> dict:
     """loads any json file and returns it as dict
 
@@ -58,6 +44,7 @@ def set_run():
         print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
         run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
+        print("")
         
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
@@ -78,12 +65,13 @@ def set_run():
 
 
 def change_run():
-
     run = json_loader(RUN_FILE)
 
     print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
     run["device_id"] = input()
     Output.save_config(file=run, path=RUN_FILE)
+    run = json_loader(RUN_FILE)
+    print("")
 
     print(f"{txtclr.GREEN}Set new path to saleae logic app{txtclr.RESET}")
     try:
