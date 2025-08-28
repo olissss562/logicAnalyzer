@@ -103,7 +103,7 @@ def set_run():
         print("")
 
     if not run["logic_path"] or not Path(run["logic_path"]).exists():
-        print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
+        print(f"{txtclr.GREEN}Set new path to logic app{txtclr.RESET}")
         Config.logic_app_path()
         run = json_loader(RUN_FILE)
 
