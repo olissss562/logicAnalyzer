@@ -132,8 +132,6 @@ class TrimmerAnalyzer(BaseAnalyzer):
             bin_data_output = os.path.join(self.output_path, "binary_data")
             os.makedirs(bin_data_output, exist_ok=True)
 
-            print(f"Exporting raw data to: {bin_data_output}")
-
             capture.export_raw_data_binary(directory=bin_data_output)
             os.listdir(bin_data_output)
 

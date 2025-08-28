@@ -74,8 +74,6 @@ def check_if_can_start():
         run = json_loader(RUN_FILE)
         if not run["device_id"]:
             exceptions.append(Exception(f"device_id not set in {RUN_FILE}."))
-        if not run["logic_path"] or not Path(run["logic_path"]).exists():
-            exceptions.append(Exception(f"logic_path not set correctly in {RUN_FILE}."))
 
         if not run["config_path"] or not Path(run["config_path"]).exists():
             exceptions.append(
