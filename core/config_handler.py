@@ -1,13 +1,10 @@
-import easygui as eg
-from pathlib import Path
-from colorama import Fore as clr
-from colorama import init
 import json
 import sys
-from os import makedirs
 import platform
-
-init(convert=True)
+from pathlib import Path
+from os import makedirs
+import tkinter as tk
+from tkinter import filedialog, messagebox
 
 
 class Output:
@@ -24,20 +21,16 @@ class Output:
             config_path (Path): Path to the configuration file.
 
         Returns:
-            json: config file with key(str) and values.
+            dict: config file contents.
 
         Raises:
             Exception: If the configuration file does not exist.
         """
-        if not Path(config_path).exists():
-            raise Exception(
-                f"Wrong path to config. Path you entered "
-                + clr.RED
-                + f"{config_path}"
-                + clr.RESET
-            )
+        config_path = Path(config_path)
+        if not config_path.exists():
+            raise Exception(f"Wrong path to config. Path you entered {config_path}")
 
-        with open(config_path, "r", encoding="utf-8") as f:
+        with config_path.open("r", encoding="utf-8") as f:
             config = json.load(f)
             return config
 
@@ -45,12 +38,9 @@ class Output:
     def save_config(cls, file: dict, path: Path):
         """
         Saves the configuration dictionary to a JSON file.
-
-        Args:
-            config (dict): Configuration data to save.
-            config_path (Path): Path to the JSON config file.
         """
-        with open(path, "w", encoding="utf-8") as f:
+        path = Path(path)
+        with path.open("w", encoding="utf-8") as f:
             json.dump(file, f, indent=1)
 
     @classmethod
@@ -59,23 +49,26 @@ class Output:
         Opens a folder selection dialog for the user to choose an output directory.
 
         Returns:
-            Path: Path to the selected output directory, or None if cancelled.
+            Path: Path to the selected output directory, or raises if cancelled.
         """
-        config_path = Path(run_file)
-        # easygui diropenbox returns a string path or None
-        folder_path = eg.diropenbox(
-            msg="Select output folder", title="Select output folder"
-        )
-        if not folder_path:
-            raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
+        root = tk.Tk()
+        root.withdraw()
 
+        folder_path = filedialog.askdirectory(title="Select output folder")
+        root.destroy()
+
+        if not folder_path:
+            raise Exception("NO PATH LOADED")
+
+        config_path = Path(run_file)
         try:
             run = cls.load_config(config_path)
             run["output_path"] = folder_path
             cls.save_config(file=run, path=config_path)
+            # Inform user and exit as original script did
+            messagebox.showinfo(title="Output path changed", message="Output path changed.")
             sys.exit("Output path changed.")
         except Exception:
-            # re-raise to preserve traceback handling by caller if needed
             raise
 
     @classmethod
@@ -83,10 +76,9 @@ class Output:
         conf_name = ""
         with open(run["config_path"], "r", encoding="utf-8") as f:
             conf = json.load(f)
-            conf_name = conf["config_name"]
-        run["output_path"] = str(
-            Path.home() / "Documents" / "Saleae Measurings" / conf_name
-        )
+            conf_name = conf.get("config_name", "")
+
+        run["output_path"] = str(Path.home() / "Documents" / "SaleaeMeasurings" / conf_name)
         try:
             makedirs(run["output_path"], exist_ok=True)
         except Exception as e:
@@ -102,46 +94,61 @@ class Config:
 
     @classmethod
     def change_config_path(cls):
-        config_path = eg.fileopenbox(
-            msg="Select config file",
-            title="Select config file",
-            default="*.json",
-            filetypes=["*.json", "*"],
-        )
-        if not config_path:
-            raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
+        root = tk.Tk()
+        root.withdraw()
 
-        with open(config_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            if not data.get("stages"):
-                eg.msgbox(
-                    "Not saleae measuring tool configuration file", title="Warning"
-                )
+        while True:
+            config_path = filedialog.askopenfilename(
+                title="Select config file",
+                filetypes=[("JSON files", "*.json"), ("All files", "*")],
+                defaultextension=".json",
+            )
+
+            if not config_path:
+                root.destroy()
+                raise Exception("NO PATH LOADED")
+
+            try:
+                with open(config_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+            except Exception as e:
+                messagebox.showwarning("Warning", f"Failed to read JSON: {e}")
                 # try again
-                return cls.change_config_path()
+                continue
 
-        with open("./run.json", "r", encoding="utf-8") as f:
-            run_data = json.load(f)
-            run_data["config_path"] = config_path
+            if not data.get("stages"):
+                messagebox.showwarning("Warning", "Not saleae measuring tool configuration file")
+                # loop again to let user pick another file
+                continue
 
-        with open("./run.json", "w", encoding="utf-8") as f:
-            json.dump(run_data, f, indent=1)
-            print(f"config path: {run_data['config_path']}\n")
+            # write to ./run.json
+            try:
+                run_path = Path("./run.json")
+                if not run_path.exists():
+                    # create a minimal run.json if missing
+                    run_data = {}
+                else:
+                    with run_path.open("r", encoding="utf-8") as f:
+                        run_data = json.load(f)
+
+                run_data["config_path"] = config_path
+                with run_path.open("w", encoding="utf-8") as f:
+                    json.dump(run_data, f, indent=1)
+
+                print(f"config path: {run_data['config_path']}\n")
+                root.destroy()
+                return
+            except Exception as e:
+                root.destroy()
+                raise
 
     @classmethod
     def change_config_name(cls, config_path: Path, new_name: str):
-        """Changes name of config file
-
-        Arguments:
-            config_path
-        """
         try:
             with open(config_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if not data.get("config_name"):
-                    eg.msgbox(
-                        "Not saleae measuring tool configuration file", title="Warning"
-                    )
+                    messagebox.showwarning("Warning", "Not saleae measuring tool configuration file")
                 data["config_name"] = new_name
                 with open(config_path, "w", encoding="utf-8") as f:
                     json.dump(data, f, indent=2)
@@ -159,43 +166,76 @@ class Config:
     def logic_app_path(cls):
         # writes path to logic app to run.json
         try:
+            root = tk.Tk()
+            root.withdraw()
+
             if platform.system() == "Linux":
-                # allow any executable; easygui uses filetypes patterns
-                logic_path = eg.fileopenbox(
-                    msg="Enter your logic app.",
+                logic_path = filedialog.askopenfilename(
                     title="Select logic app",
-                    default="*",
-                    filetypes=["*"],
+                    filetypes=[("All files", "*"), ("All with dot", "*.*")],
                 )
                 if not logic_path:
-                    raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
+                    root.destroy()
+                    raise Exception("NO PATH LOADED")
 
-                with open("./run.json", "r", encoding="utf-8") as f:
-                    file = json.load(f)
-                    file["logic_path"] = logic_path
+                run_path = Path("./run.json")
+                if run_path.exists():
+                    with run_path.open("r", encoding="utf-8") as f:
+                        file = json.load(f)
+                else:
+                    file = {}
 
-                with open("./run.json", "w", encoding="utf-8") as data:
+                file["logic_path"] = logic_path
+                with run_path.open("w", encoding="utf-8") as data:
                     json.dump(file, data, indent=5)
                     print(f"logic path: {logic_path}\n")
 
-            if platform.system() == "Windows":
-                logic_path = eg.fileopenbox(
-                    msg="Enter your logic app",
+            elif platform.system() == "Windows":
+                logic_path = filedialog.askopenfilename(
                     title="Select logic app",
-                    default="*",
-                    filetypes=["*.exe", "*"],
+                    filetypes=[("Executable", "*.exe"), ("All files", "*")],
+                    defaultextension=".exe",
                 )
                 if not logic_path:
-                    raise Exception(f"{clr.RED}NO PATH LOADED{clr.RESET}")
+                    root.destroy()
+                    raise Exception("NO PATH LOADED")
 
-                with open("./run.json", "r", encoding="utf-8") as f:
-                    file = json.load(f)
-                    file["logic_path"] = logic_path
+                run_path = Path("./run.json")
+                if run_path.exists():
+                    with run_path.open("r", encoding="utf-8") as f:
+                        file = json.load(f)
+                else:
+                    file = {}
 
-                with open("./run.json", "w", encoding="utf-8") as data:
+                file["logic_path"] = logic_path
+                with run_path.open("w", encoding="utf-8") as data:
                     json.dump(file, data, indent=5)
                     print(f"logic path: {logic_path}\n")
+
+            else:
+                # fallback for other systems
+                logic_path = filedialog.askopenfilename(title="Select logic app")
+                if not logic_path:
+                    root.destroy()
+                    raise Exception("NO PATH LOADED")
+                run_path = Path("./run.json")
+                if run_path.exists():
+                    with run_path.open("r", encoding="utf-8") as f:
+                        file = json.load(f)
+                else:
+                    file = {}
+                file["logic_path"] = logic_path
+                with run_path.open("w", encoding="utf-8") as data:
+                    json.dump(file, data, indent=5)
+                    print(f"logic path: {logic_path}\n")
+
+            root.destroy()
         except Exception as e:
+            # use messagebox to inform user but also print error
+            try:
+                messagebox.showerror("Error", str(e))
+            except Exception:
+                pass
             print(e)
 
 

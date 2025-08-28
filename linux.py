@@ -77,6 +77,12 @@ def change_run():
     run = json_loader(RUN_FILE)
     print("")
 
+
+    print(f"{txtclr.GREEN}Set new path to logic app{txtclr.RESET}")
+    Config.logic_app_path()
+    run = json_loader(RUN_FILE)
+
+
     print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
     Config.change_config_path()
     # reload the run file in case output path needs to be changed too
@@ -95,6 +101,11 @@ def set_run():
         run["device_id"] = input()
         Output.save_config(file=run, path=RUN_FILE)
         print("")
+
+    if not run["logic_path"] or not Path(run["logic_path"]).exists():
+        print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
+        Config.logic_app_path()
+        run = json_loader(RUN_FILE)
 
     if not run["config_path"] or not Path(run["config_path"]).exists():
         print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
@@ -354,13 +365,15 @@ def startLinux():
                 f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
             )
         else:
+            traceback.print_exception(e)
             exit(
-                f"Something went terribly wrong, do not contact me -OP.   error: {format(e), e.__cause__}"
+                f"Something went terribly wrong, do not contact me -OP.     error: {e}"
             )
 
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
-            with Manager.launch(port=10430) as manager:
+            with Manager.launch(port=10430,
+                                application_path=LOGIC_PATH) as manager:
 
                 if stage is not None:
                     if stage.isdigit():
@@ -391,7 +404,7 @@ def startLinux():
             else:
                 traceback.print_exception(e)
                 exit(
-                    f"Something went terribly wrong, do not contact me -OP.  error:{format(e)}"
+                    f"Something went terribly wrong, do not contact me -OP.     error:{e}"
                 )
 
 

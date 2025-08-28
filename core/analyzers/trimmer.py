@@ -1,8 +1,6 @@
 from pathlib import Path
 import os
-from shutil import get_terminal_size
 from multiprocessing import Pool
-from collections import deque
 from typing import Dict
 from colorama.ansi import Fore as clr
 from saleae.automation import (
@@ -20,7 +18,7 @@ from .base_analyzer import parse_wrapper
 from colorama import init
 import sys
 import time
-import keyboard
+from pynput.keyboard import Key, Listener
 
 init(convert=True)
 
@@ -44,14 +42,33 @@ class TrimmerAnalyzer(BaseAnalyzer):
             device_id=device_id,
         )
         self.parser = SaleaeBinaryParser()
+        self.stop = False
+
+    def _on_press(self, key):
+        pass
+
+    def _on_release(self, key):
+        try:
+            if hasattr(key, "char") and key.char == "q":
+                print("\nStopping measurement...")
+                self.stop = True
+                return False
+            elif key == Key.esc:
+                print("\nStopping measurement...")
+                self.stop = True
+                return False
+        except AttributeError:
+            pass
 
     def get_values(self) -> dict:
         binary_data: Dict[str, Path] = self._capture()
+
         with Pool() as pool:
             results: list[AnalogData] = pool.map(
                 parse_wrapper,
                 [(self.parser, path, name) for name, path in binary_data.items()],
             )
+
         values: Dict[str, float] = {}
         for data in results:
             for channel in self.channels:
@@ -60,28 +77,31 @@ class TrimmerAnalyzer(BaseAnalyzer):
                     values[data.channel_name] = channel.values()[0]
                     channel.clean()
 
-        dir_name = ""
-        for name, path in binary_data.items():
-            if dir_name == "":
-                dir_name = dirname(path)
-            if len(listdir(dir_name)) > 0:
-                for name in listdir(dir_name):
-                    p = Path(dir_name) / name
+        if binary_data:
+            dir_name = dirname(next(iter(binary_data.values())))
+            for f in listdir(dir_name):
+                p = Path(dir_name) / f
+                if p.is_file():
                     remove(p)
-        rmdir(dir_name)
+            rmdir(dir_name)
+
         return values
 
     def analyze(self):
-        print("Long press 'q' to stop measuring")
+        print(f"{clr.GREEN}Starting stage Trimmer{clr.RESET}")
+        print(f"{clr.BLUE}Press 'q' or 'Esc' to stop measuring{clr.RESET}")
         t1 = time.time()
-        while True:
+
+        listener = Listener(on_press=self._on_press, on_release=self._on_release)
+        listener.start()
+
+        while not self.stop:
             values = self.get_values()
             t2 = time.time()
             t = t2 - t1
             self.console(values=values, time=t)
 
-            if keyboard.is_pressed("q"):
-                break
+        listener.stop()
 
     def console(self, values: Dict[str, float], time):
         msg = " | ".join(
@@ -93,7 +113,8 @@ class TrimmerAnalyzer(BaseAnalyzer):
     def _capture(self) -> Dict[str, Path]:
         self.manager.connect()
         device_configuration = LogicDeviceConfiguration(
-            enabled_analog_channels=self._pins(), analog_sample_rate=self.sample_rate
+            enabled_analog_channels=self._pins(),
+            analog_sample_rate=self.sample_rate
         )
 
         capture_configuration = CaptureConfiguration(
@@ -109,12 +130,12 @@ class TrimmerAnalyzer(BaseAnalyzer):
             capture.wait()
 
             bin_data_output = os.path.join(self.output_path, "binary_data")
-
             os.makedirs(bin_data_output, exist_ok=True)
+
+            print(f"Exporting raw data to: {bin_data_output}")
 
             capture.export_raw_data_binary(directory=bin_data_output)
             os.listdir(bin_data_output)
 
             binary_data = self.link_channel_to_file(bin_data_output)
-
             return binary_data
