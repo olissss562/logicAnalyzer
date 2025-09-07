@@ -1,6 +1,6 @@
 {
- "output_path": "C:\\Users\\admin\\Documents\\SaleaeMeasurings\\mikiho_config",
- "config_path": "C:/Users/admin/Desktop/measuring-PSI/logic-analyzer/config.json",
+ "output_path": "C:\\Users\\Shaddam IV\\Documents\\SaleaeMeasurings\\PSI25309",
+ "config_path": "C:/Users/Shaddam IV/Desktop/PSI/projects/logic-analyzer/configs/config.json",
  "logic_path": "/usr/bin/saleae-logic2",
  "device_id": "F4243"
 }
