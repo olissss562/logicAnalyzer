@@ -48,7 +48,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         no = ("n", "no", "No", "NO", "N")
 
         while True:
-            question = input(f"Do you want to measure {self.stage_name}? Yes/No: ")
+            question = input(f"\nDo you want to measure {self.stage_name}? Yes/No: ")
             if question in yes:
                 binary_data: Dict[str, Path] = self._capture(duration=duration)
                 with Pool() as pool:
