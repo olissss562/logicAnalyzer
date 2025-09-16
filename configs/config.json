@@ -3,7 +3,7 @@
   "config_name": "PSI25309",
   "stages": [
     {
-      "name": "ADC0(PIN Detector",
+      "name": "ADC0(PIN Detector)",
       "analyzer_type": "multiple_recordings",
       "duration": 2,
       "sample_rate": 625000,
@@ -58,13 +58,13 @@
       ]
     },
     {
-      "name": "stage_I2C",
+      "name": "stage_I2C_in",
       "analyzer_type": "show_graph",
-      "sample_rate": 50,
-      "duration": 1,
+      "sample_rate": 625000,
+      "duration": 2,
       "channels": [
         {
-          "name": "CU_I2C_OUTSIDE_CMOS_SDA",
+          "name": "CU_I2C_INSIDE_CMOS_D",
           "analog_index": 0,
           "noise_bound": 0.1,
           "threshold": [
@@ -73,7 +73,7 @@
           ]
         },
         {
-          "name": "CU_I2C_OUTSIDE_CMOS_SCL",
+          "name": "CU_I2C_INSIDE_CMOS_SCL",
           "analog_index": 1,
           "noise_bound": 0.1,
           "threshold": [
