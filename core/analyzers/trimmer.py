@@ -96,11 +96,13 @@ class TrimmerAnalyzer(BaseAnalyzer):
         listener.start()
 
         while not self.stop:
-            values = self.get_values()
-            t2 = time.time()
-            t = t2 - t1
-            self.console(values=values, time=t)
-
+            try:
+                values = self.get_values()
+                t2 = time.time()
+                t = t2 - t1
+                self.console(values=values, time=t)
+            except KeyboardInterrupt:
+                self.stop = True
         listener.stop()
 
     def console(self, values: Dict[str, float], time):
