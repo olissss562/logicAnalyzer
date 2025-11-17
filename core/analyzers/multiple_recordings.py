@@ -48,8 +48,8 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         no = ("n", "no", "No", "NO", "N")
 
         while True:
-            question = input(f"\nDo you want to measure {self.stage_name}? Yes/No: ")
-            if question in yes:
+            answer = input(f"\nDo you want to measure {self.stage_name}? Yes/No: ")
+            if answer in yes:
                 binary_data: Dict[str, Path] = self._capture(duration=duration)
                 with Pool() as pool:
                     results: list[AnalogData] = pool.map(
@@ -78,10 +78,10 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             remove(p)
                 rmdir(dir_name)
                 self._plot_graph(mode=mode, export_format=export_format)
-            elif question in no:
+            elif answer in no:
                 break
             else:
-                print(f'Try again, "{question}" is not answer.')
+                print(f'Try again, "{answer}" is not valid.')
 
     def _capture(self, duration: float) -> Dict[str, Path]:
         """
