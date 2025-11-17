@@ -3,6 +3,50 @@
   "config_name": "PSI25309",
   "stages": [
     {
+      "name": "ADC0(PIN Detector)",
+      "analyzer_type": "multiple_recordings",
+      "duration": 2,
+      "sample_rate": 625000,
+      "channels": [
+        {
+          "name": "J11",
+          "analog_index": 0,
+          "noise_bound": 3.3,
+          "threshold": [
+            3.2,
+            3.4
+          ]
+        },
+        {
+          "name": "J12_-3,3V",
+          "analog_index": 1,
+          "noise_bound": 0.1,
+          "threshold": [
+            -3.2,
+            -3.4
+          ]
+        },
+        {
+          "name": "J12_+5V",
+          "analog_index": 2,
+          "noise_bound": 0.1,
+          "threshold": [
+            4.9,
+            5.1
+          ]
+        },
+        {
+          "name": "J12_-5V",
+          "analog_index": 3,
+          "noise_bound": 0.1,
+          "threshold": [
+            -4.9,
+            -5.1
+          ]
+        }
+      ]
+    },
+    {
       "name": "stage_Trimmer",
       "analyzer_type": "trimmer",
       "sample_rate": 50,
@@ -14,15 +58,24 @@
       ]
     },
     {
-      "name": "stage_I2C_inside",
-      "analyzer_type": "multiple_recordings",
+      "name": "stage_I2C_in",
+      "analyzer_type": "show_graph",
       "sample_rate": 625000,
       "duration": 2,
       "channels": [
         {
-          "name": "J12_CLOCK",
-          "analog_index": 5,
-          "noise_bound": null,
+          "name": "CU_I2C_INSIDE_CMOS_D",
+          "analog_index": 0,
+          "noise_bound": 0.1,
+          "threshold": [
+            null,
+            5
+          ]
+        },
+        {
+          "name": "CU_I2C_INSIDE_CMOS_SCL",
+          "analog_index": 1,
+          "noise_bound": 0.1,
           "threshold": [
             null,
             null
