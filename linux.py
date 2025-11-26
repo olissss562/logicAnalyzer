@@ -67,7 +67,6 @@ def config_loader(config_path: Path) -> AnalysisConfig:
         exit(1)
     return config
 
-
 def change_run():
     run = json_loader(RUN_FILE)
 
@@ -91,7 +90,6 @@ def change_run():
     print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
     Output.set_path_to_default(run=run, path=RUN_FILE)
     exit()
-
 
 def set_run():
     # sets ./run.json
@@ -117,7 +115,6 @@ def set_run():
         print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
         Output.set_path_to_default(run=run, path=RUN_FILE)
     exit()
-
 
 def check_if_can_start():
     try:
@@ -157,7 +154,6 @@ def initializationLinux():
         if e.args[0] == 0:
             Output.save_config(RUN_TEMPLATE, RUN_FILE)
             exit("Succesfully repaired run.json, start script again.")
-
 
 def startLinux():
     """

@@ -67,6 +67,43 @@ def config_loader(config_path: Path) -> AnalysisConfig:
         exit(1)
     return config
 
+def change_run():
+    run = json_loader(RUN_FILE)
+
+    print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
+    run["device_id"] = input()
+    Output.save_config(file=run, path=RUN_FILE)
+    run = json_loader(RUN_FILE)
+    print("")
+
+    print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
+    Config.change_config_path()
+    # reload the run file in case output path needs to be changed too
+    run = json_loader(RUN_FILE)
+
+    print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
+    Output.set_path_to_default(run=run, path=RUN_FILE)
+    exit()
+
+def set_run():
+    # sets ./run.json
+    run = json_loader(RUN_FILE)
+    if not run["device_id"]:
+        print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
+        run["device_id"] = input()
+        Output.save_config(file=run, path=RUN_FILE)
+        print("")
+
+    if not run["config_path"] or not Path(run["config_path"]).exists():
+        print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
+        Config.change_config_path()
+        # reload the run file in case output path needs to be changed too
+        run = json_loader(RUN_FILE)
+
+    if not run["output_path"] or not Path(run["output_path"]).exists():
+        print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
+        Output.set_path_to_default(run=run, path=RUN_FILE)
+    exit()
 
 def check_if_can_start():
     try:
@@ -104,47 +141,6 @@ def initializationWindows():
         if e.args[0] == 0:
             Output.save_config(RUN_TEMPLATE, RUN_FILE)
             exit("Succesfully repaired run.json, start script again.")
-
-
-def set_run():
-    # sets ./run.json
-    run = json_loader(RUN_FILE)
-    if not run["device_id"]:
-        print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-        run["device_id"] = input()
-        Output.save_config(file=run, path=RUN_FILE)
-        print("")
-
-    if not run["config_path"] or not Path(run["config_path"]).exists():
-        print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
-        Config.change_config_path()
-        # reload the run file in case output path needs to be changed too
-        run = json_loader(RUN_FILE)
-
-    if not run["output_path"] or not Path(run["output_path"]).exists():
-        print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
-        Output.set_path_to_default(run=run, path=RUN_FILE)
-    exit()
-
-
-def change_run():
-    run = json_loader(RUN_FILE)
-
-    print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-    run["device_id"] = input()
-    Output.save_config(file=run, path=RUN_FILE)
-    run = json_loader(RUN_FILE)
-    print("")
-
-    print(f"{txtclr.GREEN}Set new path to config{txtclr.RESET}")
-    Config.change_config_path()
-    # reload the run file in case output path needs to be changed too
-    run = json_loader(RUN_FILE)
-
-    print(f"{txtclr.GREEN}Set new path for output{txtclr.RESET}")
-    Output.set_path_to_default(run=run, path=RUN_FILE)
-    exit()
-
 
 def startWindows():
     """
@@ -356,27 +352,26 @@ def startWindows():
             )
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
-            if platform.system() == "Windows":
-                with Manager.launch(port=10430) as manager:
+            with Manager.launch(port=10430) as manager:
 
-                    if stage is not None:
-                        if stage.isdigit():
-                            stage = int(stage)
-                        stage_manager.run_stage(
-                            to_run=stage,
-                            manager=manager,
-                            mode=mode,
-                            export_format=export_format,
-                            device_id=DEVICE_ID,
-                        )
+                if stage is not None:
+                    if stage.isdigit():
+                        stage = int(stage)
+                    stage_manager.run_stage(
+                        to_run=stage,
+                        manager=manager,
+                        mode=mode,
+                        export_format=export_format,
+                        device_id=DEVICE_ID,
+                    )
 
-                    else:
-                        stage_manager.run_all(
-                            manager,
-                            mode=mode,
-                            export_format=export_format,
-                            device_id=DEVICE_ID,
-                        )
+                else:
+                    stage_manager.run_all(
+                        manager,
+                        mode=mode,
+                        export_format=export_format,
+                        device_id=DEVICE_ID,
+                    )
         except Exception as e:
 
             if type(e) is MissingDeviceError:

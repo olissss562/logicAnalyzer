@@ -1,7 +1,6 @@
 from .config import AnalysisConfig, AnalysisStage
 from .analyzers import (
     NoGraphAnalyzer,
-    ShowGraphAnalyzer,
     TrimmerAnalyzer,
     MulitpleRecordingAnalyzer,
 )
@@ -105,17 +104,6 @@ class StageManager:
                     stage_name=stage.name,
                 )
                 a.analyze(stage.duration)
-
-            case "show_graph":
-                a = ShowGraphAnalyzer(
-                    output_path=ouput_path,
-                    channels=measured_channels,
-                    manager=manager,
-                    sample_rate=sample_rate,
-                    device_id=device_id,
-                    stage_name=stage.name,
-                )
-                a.analyze(stage.duration, mode=mode, export_format=export_format)
 
             case "multiple_recordings":
                 a = MulitpleRecordingAnalyzer(
