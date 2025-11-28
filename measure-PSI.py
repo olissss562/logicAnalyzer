@@ -5,14 +5,15 @@ from core.config import *
 from core.stage_manager import StageManager
 from colorama.ansi import Fore as txtclr
 from colorama import init
+init(strip=False, convert=False, autoreset=True)
 from saleae.automation import Manager
 import json
 from sys import exit
 from grpc._channel import _InactiveRpcError
-import textwrap
 from saleae.automation.errors import MissingDeviceError
 import traceback
 import platform
+
 
 
 RUN_FILE = Path("./run.json")
@@ -235,36 +236,7 @@ def start():
         help="Run single stage. Use either index of the stage or stage name",
     )
 
-    parser.add_argument(
-        "-m",
-        "--mode",
-        help=textwrap.dedent(
-            """\
-            Used to change mode of graphs plotting.
-                - 0: Plots graph where are all lines in one and then each one separately.
-                - 1: Plots graph where are all lines in one graph.
-                - 2: Plots for each channel its own graph.
-            Default is 0.
-            """
-        ),
-        default=0,
-        type=int,
-        dest="mode",
-    )
-
-    parser.add_argument(
-        "-e",
-        "--export-format",
-        help="Define in which format should be graphs exported, default is .svg",
-        dest="export_format",
-        type=str,
-        default="svg",
-    )
-
     args = parser.parse_args()
-
-    mode = args.mode
-    export_format = args.export_format
 
     if args.start_up:
         change_run()
@@ -344,16 +316,12 @@ def start():
                 stage_manager.run_stage(
                     to_run=stage,
                     manager=manager,
-                    mode=mode,
-                    export_format=export_format,
-                    device_id=DEVICE_ID,
+                    device_id=DEVICE_ID
                 )
 
             else:
                 stage_manager.run_all(
                     manager=manager,
-                    mode=mode,
-                    export_format=export_format,
                     device_id=DEVICE_ID,
                 )
     except Exception as e:
@@ -364,15 +332,14 @@ def start():
                 f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
             )
         else:
-            traceback.print_exception(e)
             exit(
-                f"Something went terribly wrong, do not contact me -OP.     error: {e}"
+                f"error: {e}"
             )
 
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
             with Manager.launch(port=10430,
-                                application_path=LOGIC_PATH | None) as manager:
+                                application_path=LOGIC_PATH or None) as manager:
 
                 if stage is not None:
                     if stage.isdigit():
@@ -380,20 +347,15 @@ def start():
                     stage_manager.run_stage(
                         to_run=stage,
                         manager=manager,
-                        mode=mode,
-                        export_format=export_format,
-                        device_id=DEVICE_ID,
+                        device_id=DEVICE_ID
                     )
 
                 else:
                     stage_manager.run_all(
                         manager,
-                        mode=mode,
-                        export_format=export_format,
-                        device_id=DEVICE_ID,
+                        device_id=DEVICE_ID
                     )
         except Exception as e:
-
             if type(e) is MissingDeviceError:
                 exit(
                     f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
@@ -401,12 +363,11 @@ def start():
             elif type(e) is _InactiveRpcError:
                 exit(f"Try launching Logic beforehand if you keep seeing this error.")
             else:
-                traceback.print_exception(e)
                 exit(
                     f"Something went terribly wrong, do not contact me -OP.     error:{e}"
                 )
 
 if __name__ == "__main__":
-    print("STARTING UP\n")
+    print(txtclr.GREEN + "STARTING UP\n" + txtclr.RESET)
     initialization()
     start()

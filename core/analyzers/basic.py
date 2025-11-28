@@ -1,6 +1,6 @@
 from pathlib import Path
 import os
-from core.channel import NoGraph
+from core.channel import Basic
 from saleae.automation import Manager
 from core.analyzers.base_analyzer import BaseAnalyzer
 from multiprocessing import Pool
@@ -10,15 +10,13 @@ from typing import Dict
 from .base_analyzer import parse_wrapper
 from os import remove, rmdir, listdir
 from os.path import dirname
-from colorama import init
-
-init(convert=True)
 
 
-class NoGraphAnalyzer(BaseAnalyzer):
+
+class BasicAnalyzer(BaseAnalyzer):
     def __init__(
         self,
-        channels: tuple[NoGraph],
+        channels: tuple[Basic],
         output_path: Path,
         sample_rate: int | None,
         device_id: str | None,

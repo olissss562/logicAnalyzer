@@ -15,12 +15,10 @@ from core.binary_parser import SaleaeBinaryParser, AnalogData
 from os import remove, rmdir, listdir
 from os.path import dirname
 from .base_analyzer import parse_wrapper
-from colorama import init
 import sys
 import time
 from pynput.keyboard import Key, Listener
 
-init(convert=True)
 
 
 class TrimmerAnalyzer(BaseAnalyzer):
@@ -43,9 +41,6 @@ class TrimmerAnalyzer(BaseAnalyzer):
         )
         self.parser = SaleaeBinaryParser()
         self.stop = False
-
-    def _on_press(self, key):
-        pass
 
     def _on_release(self, key):
         try:
@@ -92,17 +87,21 @@ class TrimmerAnalyzer(BaseAnalyzer):
         print(f"{clr.BLUE}Press 'q' or 'Esc' to stop measuring{clr.RESET}")
         t1 = time.time()
 
-        listener = Listener(on_press=self._on_press, on_release=self._on_release)
+        listener = Listener(on_release=self._on_release)
         listener.start()
 
         while not self.stop:
+            values = self.get_values()
+            if self.stop:
+                break
+
             try:
-                values = self.get_values()
                 t2 = time.time()
                 t = t2 - t1
                 self.console(values=values, time=t)
             except KeyboardInterrupt:
                 self.stop = True
+
         listener.stop()
 
     def console(self, values: Dict[str, float], time):

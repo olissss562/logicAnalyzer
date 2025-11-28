@@ -166,12 +166,7 @@ class Trimmer(MeasuredChannel):
         super().__init__(name=name, analog_index=analog_index)
 
 
-class NoGraph(MeasuredChannelAnalog):
-    def __init__(self, name, analog_index, threshold=None, noise_bound=None):
-        super().__init__(name, analog_index, threshold, noise_bound)
-
-
-class ShowGraph(MeasuredChannelAnalog):
+class Basic(MeasuredChannelAnalog):
     def __init__(self, name, analog_index, threshold=None, noise_bound=None):
         super().__init__(name, analog_index, threshold, noise_bound)
 

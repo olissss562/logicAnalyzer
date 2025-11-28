@@ -1,10 +1,10 @@
 from .config import AnalysisConfig, AnalysisStage
 from .analyzers import (
-    NoGraphAnalyzer,
+    BasicAnalyzer,
     TrimmerAnalyzer,
     MulitpleRecordingAnalyzer,
 )
-from .channel import NoGraph, ShowGraph, MultipleRecordings, Trimmer, MeasuredChannel
+from .channel import Basic, MultipleRecordings, Trimmer, MeasuredChannel
 import os
 from pathlib import Path
 from saleae.automation import Manager
@@ -38,21 +38,10 @@ class StageManager:
             raise Exception(f"{stage.name} haven't got type.")
 
         match stage.analyzer_type:
-            case "no_graph":
+            case "basic":
                 for channel in stage.channels:
                     measurable_channels.append(
-                        NoGraph(
-                            name=channel.name,
-                            analog_index=channel.analog_index,
-                            threshold=tuple(channel.threshold),
-                            noise_bound=channel.noise_bound,
-                        )
-                    )
-
-            case "show_graph":
-                for channel in stage.channels:
-                    measurable_channels.append(
-                        ShowGraph(
+                        Basic(
                             name=channel.name,
                             analog_index=channel.analog_index,
                             threshold=tuple(channel.threshold),
@@ -78,7 +67,7 @@ class StageManager:
                     )
 
             case _:
-                raise Exception(f"Invalid channel type {stage.type}")
+                raise Exception(f"Invalid channel type {stage.analyzer_type}")
 
         return measurable_channels
 
@@ -88,14 +77,12 @@ class StageManager:
         measured_channels: tuple[MeasuredChannel],
         stage: AnalysisStage,
         manager: Manager,
-        mode: int,
-        export_format: str,
         sample_rate: int | None,
-        device_id: str | None,
+        device_id: str | None
     ):
         match stage.analyzer_type:
-            case "no_graph":
-                a = NoGraphAnalyzer(
+            case "basic":
+                a = BasicAnalyzer(
                     output_path=ouput_path,
                     channels=measured_channels,
                     manager=manager,
@@ -114,7 +101,7 @@ class StageManager:
                     device_id=device_id,
                     stage_name=stage.name,
                 )
-                a.analyze(stage.duration, mode=mode, export_format=export_format)
+                a.analyze(stage.duration)
 
             case "trimmer":
                 a = TrimmerAnalyzer(
@@ -128,9 +115,9 @@ class StageManager:
                 a.analyze()
 
             case _:
-                raise Exception(f"Invalid channel type: {stage.type}")
+                raise Exception(f"Invalid channel type: {stage.analyzer_type}")
 
-    def __run(self, to_run, manager, mode, export_format, device_id):
+    def __run(self, to_run, manager, device_id):
         stage = None
 
         if type(to_run) == int:
@@ -155,12 +142,10 @@ class StageManager:
             stage=stage,
             manager=manager,
             sample_rate=stage.sample_rate,
-            mode=mode,
-            export_format=export_format,
-            device_id=device_id,
+            device_id=device_id
         )
 
-    def run_stage(self, to_run, manager, mode, export_format, device_id):
+    def run_stage(self, to_run, manager, device_id):
         """
         Runs stage.
 
@@ -174,12 +159,10 @@ class StageManager:
         self.__run(
             to_run=to_run,
             manager=manager,
-            mode=mode,
-            export_format=export_format,
-            device_id=device_id,
+            device_id=device_id
         )
 
-    def run_all(self, manager, mode, export_format, device_id):
+    def run_all(self, manager, device_id):
         """
         Runs all stages.
         """
@@ -188,7 +171,5 @@ class StageManager:
             self.run_stage(
                 to_run=i,
                 manager=manager,
-                mode=mode,
-                export_format=export_format,
-                device_id=device_id,
+                device_id=device_id
             )

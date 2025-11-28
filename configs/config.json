@@ -6,7 +6,7 @@
       "name": "ADC0(PIN Detector)",
       "analyzer_type": "multiple_recordings",
       "duration": 2,
-      "sample_rate": 625000,
+      "sample_rate": 781250,
       "channels": [
         {
           "name": "J11",
@@ -59,8 +59,8 @@
     },
     {
       "name": "stage_I2C_in",
-      "analyzer_type": "show_graph",
-      "sample_rate": 625000,
+      "analyzer_type": "basic",
+      "sample_rate": 781250,
       "duration": 2,
       "channels": [
         {
@@ -95,7 +95,7 @@
     {
       "name": "stage_I2C_outside",
       "analyzer_type": "multiple_recordings",
-      "sample_rate": 625000,
+      "sample_rate": 781250,
       "duration": 2,
       "channels": [
         {
@@ -121,7 +121,7 @@
     {
       "name": "stage_Lights",
       "analyzer_type": "multiple_recordings",
-      "sample_rate": 625000,
+      "sample_rate": 781250,
       "duration": 2,
       "channels": [
         {
@@ -146,9 +146,9 @@
     },
     {
       "name": "analog",
-      "analyzer_type": "no_show",
+      "analyzer_type": "basic",
       "duration": 2,
-      "sample_rate": 625000,
+      "sample_rate": 781250,
       "channels": [
         {
           "name": "J12_3,3V",
@@ -191,7 +191,7 @@
     {
       "name": "ADC",
       "analyzer_type": "multiple_recordings",
-      "sample_rate": 625000,
+      "sample_rate": 781250,
       "duration": 1,
       "channels": [
         {
@@ -208,7 +208,7 @@
     {
       "name": "URSENSE_FLASH",
       "analyzer_type": "multiple_recordings",
-      "sample_rate": 625000,
+      "sample_rate": 50000000,
       "duration": 1,
       "channels": [
         {

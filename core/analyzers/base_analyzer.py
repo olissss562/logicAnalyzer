@@ -12,15 +12,11 @@ from saleae.automation import (
     CaptureConfiguration,
     TimedCaptureMode,
 )
-from colorama.ansi import Fore as clr
-
-from colorama import init
-import matplotlib.pyplot as plt
-from matplotlib.backend_bases import FigureManagerBase
-from saleae.automation.errors import MissingDeviceError
+from colorama import Fore
+import saleae.automation.errors as errors
 from screeninfo import get_monitors
+from core.tools.rainbow_print import rainbow_print
 
-init(convert=True)
 SCREEN_WIDTH = get_monitors()[0].width
 SCREEN_HEIGHT = get_monitors()[0].height
 
@@ -98,7 +94,7 @@ class BaseAnalyzer:
                 capture_configuration=capture_configuration,
             ) as capture:
 
-                print(f"{clr.GREEN}\nStarting capture of: {self.stage_name}{clr.RESET}")
+                print(f"{Fore.GREEN}\nStarting capture of: {self.stage_name}{Fore.RESET}")
                 capture.wait()
 
                 sal_file_output = os.path.join(self.output_path, f"saleae_data.sal")
@@ -109,12 +105,17 @@ class BaseAnalyzer:
                 capture.export_raw_data_binary(directory=bin_data_output)
                 capture.save_capture(filepath=sal_file_output)
 
-                os.listdir(bin_data_output)
                 binary_data = self.link_channel_to_file(bin_data_output)
 
                 return binary_data
-        except MissingDeviceError as e:
-            raise
+        except errors.InvalidRequestError as e:
+            print(Fore.RED+f"REPARE YOUR CONFIGURATION FILE" + Fore.RESET)
+            print(e)
+        except errors.MissingDeviceError:
+            print(f"Device with {self.device_id} ID is not connected")
+        except Exception as e: 
+            rainbow_print(f"Error while starting capture of {self.stage_name}")
+            print(e)
 
     @staticmethod
     def _analog_channel_path(analog_data_path: Path) -> list[Path]:
@@ -211,158 +212,3 @@ class BaseAnalyzer:
                 print(
                     f"Signál nepřesáhl hranici {channel.noise_bound}, pohyboval se v hranici {noise_val:.2f}V.\n"
                 )
-
-    def _plot_graph(self, mode: int, export_format: str):
-        """method for generating graphs in matplotlib
-
-        Args:
-            mode (int): only three modes
-                0 : Graph with all channels is generated and then for each channel
-                1 : Graph with all channels
-                2 : Only graphs for each channel
-            export_format (str): formats supported by matplolib for exporting
-        """
-
-        formats = (
-            "eps",
-            "jpeg",
-            "jpg",
-            "pdf",
-            "pgf",
-            "png",
-            "ps",
-            "raw",
-            "rgba",
-            "svg",
-            "svgz",
-            "tif",
-            "tiff",
-            "webp",
-        )
-        if not export_format in formats:
-            if export_format is None:
-                print(f".svg used as export format")
-            else:
-                print(
-                    f"{export_format} format is not supported by matplolib, options: {formats}\n svg used instead."
-                )
-            export_format = "svg"
-
-        def _gen_em_lonely(self, export_format: str, show: bool):
-            for channel in self.channels:
-                timeline = channel.keys()
-
-                fig, ax = plt.subplots()
-                ax.set_xlabel("timeline [s]")
-                ax.set_ylabel("voltage [V]")
-                plt.grid(visible=True)
-
-                (line,) = ax.plot(timeline, channel.values(), label=channel.name)
-
-                leg = ax.legend()
-
-                for legline, legtext in zip(leg.get_lines(), leg.get_texts()):
-                    legline.set_picker(True)
-                    legtext.set_picker(True)
-                    legline._line = line
-                    legtext._line = line
-
-                def on_pick(event):
-                    legitem = event.artist
-                    origline = legitem._line
-                    visible = not origline.get_visible()
-                    origline.set_visible(visible)
-
-                    if isinstance(legitem, type(leg.get_lines()[0])):
-                        legitem.set_alpha(1.0 if visible else 0.2)
-                    else:
-                        legitem.set_alpha(1.0 if visible else 0.2)
-                        idx = leg.get_texts().index(legitem)
-                        leg.get_lines()[idx].set_alpha(1.0 if visible else 0.2)
-
-                    fig.canvas.draw()
-
-                fig.canvas.mpl_connect("pick_event", on_pick)
-
-                manager: FigureManagerBase = plt.get_current_fig_manager()
-                try:
-                    manager.resize(SCREEN_WIDTH - 100, SCREEN_HEIGHT - 100)
-                except AttributeError:
-                    """try:
-                        manager.window.showMaximized()
-                    except Exception:"""
-                    pass
-                fig.savefig(
-                    f"{Path(self.output_path) / channel.name}.{export_format}",
-                    format=export_format,
-                )
-
-            if show:
-                plt.show()
-
-        def _gen_em_together(self, export_format: str, show: bool):
-            timeline = self.channels[0].keys()
-
-            fig, ax = plt.subplots()
-            ax.set_xlabel("timeline [s]")
-            ax.set_ylabel("voltage [V]")
-            plt.grid(visible=True)
-
-            lines = []
-            for channel in self.channels:
-                (line,) = ax.plot(timeline, channel.values(), label=channel.name)
-                lines.append(line)
-
-            leg = ax.legend()
-
-            for legline, legtext, origline in zip(
-                leg.get_lines(), leg.get_texts(), lines
-            ):
-                legline.set_picker(True)
-                legtext.set_picker(True)
-                legline._line = origline
-                legtext._line = origline
-
-            def on_pick(event):
-                legitem = event.artist
-                origline = legitem._line
-                visible = not origline.get_visible()
-                origline.set_visible(visible)
-
-                if isinstance(legitem, type(leg.get_lines()[0])):
-                    legitem.set_alpha(1.0 if visible else 0.2)
-                else:
-                    legitem.set_alpha(1.0 if visible else 0.2)
-                    idx = leg.get_texts().index(legitem)
-                    leg.get_lines()[idx].set_alpha(1.0 if visible else 0.2)
-
-                fig.canvas.draw()
-
-            fig.canvas.mpl_connect("pick_event", on_pick)
-
-            manager = plt.get_current_fig_manager()
-            try:
-                manager.resize(SCREEN_WIDTH - 100, SCREEN_HEIGHT - 100)
-            except AttributeError:
-                """try:
-                    manager.window.showMaximized()
-                except Exception:"""
-                pass
-
-            fig.savefig(
-                f"{Path(self.output_path) / self.stage_name}.{export_format}",
-                format=export_format,
-            )
-
-            if show:
-                plt.show()
-
-        if mode == 0:
-            _gen_em_together(self=self, export_format=export_format, show=True)
-            _gen_em_lonely(self=self, export_format=export_format, show=False)
-
-        if mode == 1:
-            _gen_em_together(self=self, export_format=export_format, show=True)
-
-        if mode == 2:
-            _gen_em_lonely(self=self, export_format=export_format, show=True)

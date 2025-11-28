@@ -47,7 +47,6 @@ class AnalysisStage:
         type (str): Defines which analyzer is used.
         duration (float): Duration of the stage in seconds.
         phrase (str): WaitForSignal parameter.
-        repeat_count (int): MultipleShowGraph parametr.
         channels (list): List of channels used in this stage.
     """
 
