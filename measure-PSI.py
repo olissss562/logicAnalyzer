@@ -372,7 +372,7 @@ def start():
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")
             with Manager.launch(port=10430,
-                                application_path=LOGIC_PATH) as manager:
+                                application_path=LOGIC_PATH | None) as manager:
 
                 if stage is not None:
                     if stage.isdigit():
