@@ -91,11 +91,12 @@ class TrimmerAnalyzer(BaseAnalyzer):
         listener.start()
 
         while not self.stop:
-            values = self.get_values()
-            if self.stop:
-                break
-
             try:
+                values = self.get_values()
+
+                if self.stop:
+                    continue
+
                 t2 = time.time()
                 t = t2 - t1
                 self.console(values=values, time=t)
