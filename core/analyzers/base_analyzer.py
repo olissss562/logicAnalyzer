@@ -114,7 +114,7 @@ class BaseAnalyzer:
         except errors.MissingDeviceError:
             print(f"Device with {self.device_id} ID is not connected")
         except Exception as e: 
-            rainbow_print(f"Error while starting capture of {self.stage_name}")
+            rainbow_print(f"\nError while starting capture of {self.stage_name}\n")
             print(e)
 
     @staticmethod
