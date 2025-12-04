@@ -2,9 +2,9 @@ import tkinter as tk
 import mss
 import mss.tools
 import saleae.automation.manager as man
-import sys
 import os
 import time
+from pathlib import Path
 
 def get_user_confirmation(root):
     """
@@ -137,7 +137,7 @@ def select_area_on_screen(root):
 
 def main():
     SALEAE_PORT = 10430
-    CAPTURE_FILE_PATH = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/stage_I2C_in/saleae_data.sal"
+    CAPTURE_FILE_PATH = "C:\\Users\\Shaddam IV\\Documents\\SaleaeMeasurings\\PSI25309\\PSI25309-1\\URSENSE_FLASH\\saleae_data.sal"
     OUTPUT_FILE_NAME = "runtime_selection_screenshot.png"
 
     root = tk.Tk()

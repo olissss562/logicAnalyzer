@@ -1,1 +1,0 @@
-import core.tools.rainbow_print
