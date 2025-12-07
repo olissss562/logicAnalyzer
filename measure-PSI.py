@@ -292,8 +292,8 @@ def start():
 
     OUTPUT_PATH = OUTPUT_PATH / PATH_SUFFIX
 
-    print(f"Using configuration: {conf_name}, made for {device_name}")
-    print(f"Output path: {OUTPUT_PATH}")
+    print(f"{txtclr.LIGHTGREEN_EX}Using configuration:{txtclr.RESET} {conf_name}, made for {device_name}")
+    print(f"{txtclr.LIGHTGREEN_EX}Output path:{txtclr.RESET} {OUTPUT_PATH}")
 
     # loading config into py object
     conf = config_loader(CONFIG_PATH)
@@ -368,6 +368,6 @@ def start():
                 )
 
 if __name__ == "__main__":
-    print(txtclr.GREEN + "STARTING UP\n" + txtclr.RESET)
+    print(txtclr.BLUE + "STARTING UP\n" + txtclr.RESET)
     initialization()
     start()

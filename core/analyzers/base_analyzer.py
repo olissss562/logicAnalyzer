@@ -52,6 +52,7 @@ class BaseAnalyzer:
         if self.sample_rate is None:
             self.sample_rate = 781250
         if self.device_id is None:
+            print("Using demo analyzer, perhaps you did not specify device ID.")
             self.device_id = "F4241"
 
     def _pins(self) -> list[int]:
@@ -94,7 +95,7 @@ class BaseAnalyzer:
                 capture_configuration=capture_configuration,
             ) as capture:
 
-                print(f"{Fore.GREEN}\nStarting capture of: {self.stage_name}{Fore.RESET}")
+                print(f"{Fore.BLUE}\nStarting capture of: {Fore.GREEN}{self.stage_name}{Fore.RESET}")
                 capture.wait()
 
                 sal_file_output = os.path.join(self.output_path, f"saleae_data.sal")

@@ -2,9 +2,11 @@ import tkinter as tk
 import mss
 import mss.tools
 import saleae.automation.manager as man
-from pathlib import Path
+import sys
 import os
 import time
+from core.tools.rainbow_print import rainbow_print
+from colorama import Fore
 
 def get_user_confirmation(root):
     """
@@ -135,44 +137,46 @@ def select_area_on_screen(root):
 
     return selected_monitor
 
-def main(file: Path, output_filename: str, output_path: Path):
-    SALEAE_PORT = 10430
-
+def take_scrn(file: str, port: int, out: str):
     root = tk.Tk()
     root.withdraw()
 
-    print("Attempting to connect to Saleae Logic Manager...")
     try:
-        with man.Manager.connect(port=SALEAE_PORT) as mn:
-            print(f"Connected. Loading capture file: {file}")
+        with man.Manager.connect(port=port) as mn:
             mn.load_capture(file)
             
-            print("Waiting for user preparation...")
+            print("\nWaiting for user preparation...")
             if not get_user_confirmation(root):
-                print("Operation cancelled.")
+                print("Operation cancelled.\n")
                 return
 
             print("Starting selection mode...")
-            selected_monitor = select_area_on_screen(root)
+            try:
+                selected_monitor = select_area_on_screen(root)
+            except KeyboardInterrupt: 
+                raise "Screenshot canceled.\n"
 
             if selected_monitor:
-                print(f"Selection captured: {selected_monitor}")
                 print("Taking final screenshot...")
                 
                 with mss.mss() as sct:
                     sct_img = sct.grab(selected_monitor)
-                    mss.tools.to_png(sct_img.rgb, sct_img.size, output=output_filename)
+                    mss.tools.to_png(sct_img.rgb, sct_img.size, output=out)
                     
-                print(f"Saved to {os.path.abspath(output_filename)}")
+                print(f"{Fore.GREEN}Saved to {Fore.RESET}{os.path.abspath(out)}\n")
             else:
-                print("Selection cancelled or invalid.")
+                rainbow_print("Selection cancelled or invalid.")
 
     except man.ManagerError as e:
-        print(f"Saleae Error: {e}")
+        raise f"Saleae Error: {e}"
     except Exception as e:
-        print(f"An unexpected error occurred: {e}")
+        raise f"An unexpected error occurred: {e}"
     finally:
         root.destroy()
 
 if __name__ == "__main__":
-    main()
+    SALEAE_PORT = 10430
+    CAPTURE_FILE_PATH = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/URSENSE_FLASH/saleae_data.sal"
+    OUTPUT_FILE_NAME = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/URSENSE_FLASH/screenshot.jpg"   
+
+    take_scrn(port=SALEAE_PORT, file=CAPTURE_FILE_PATH, out=OUTPUT_FILE_NAME)

@@ -135,19 +135,15 @@ def select_area_on_screen(root):
 
     return selected_monitor
 
-def main():
-    SALEAE_PORT = 10430
-    CAPTURE_FILE_PATH = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/stage_I2C_in/saleae_data.sal"
-    OUTPUT_FILE_NAME = "runtime_selection_screenshot.png"
-
+def take_scrn(file: str, port: int, out: str):
     root = tk.Tk()
     root.withdraw()
 
     print("Attempting to connect to Saleae Logic Manager...")
     try:
-        with man.Manager.connect(port=SALEAE_PORT) as mn:
-            print(f"Connected. Loading capture file: {CAPTURE_FILE_PATH}")
-            mn.load_capture(CAPTURE_FILE_PATH)
+        with man.Manager.connect(port=port) as mn:
+            print(f"Connected. Loading capture file: {file}")
+            mn.load_capture(file)
             
             print("Waiting for user preparation...")
             if not get_user_confirmation(root):
@@ -155,7 +151,10 @@ def main():
                 return
 
             print("Starting selection mode...")
-            selected_monitor = select_area_on_screen(root)
+            try:
+                selected_monitor = select_area_on_screen(root)
+            except KeyboardInterrupt: 
+                raise "Screenshot canceled."
 
             if selected_monitor:
                 print(f"Selection captured: {selected_monitor}")
@@ -163,9 +162,9 @@ def main():
                 
                 with mss.mss() as sct:
                     sct_img = sct.grab(selected_monitor)
-                    mss.tools.to_png(sct_img.rgb, sct_img.size, output=OUTPUT_FILE_NAME)
+                    mss.tools.to_png(sct_img.rgb, sct_img.size, output=out)
                     
-                print(f"Saved to {os.path.abspath(OUTPUT_FILE_NAME)}")
+                print(f"Saved to {os.path.abspath(out)}")
             else:
                 print("Selection cancelled or invalid.")
 
@@ -177,4 +176,7 @@ def main():
         root.destroy()
 
 if __name__ == "__main__":
-    main()
+    SALEAE_PORT = 10430
+    CAPTURE_FILE_PATH = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/URSENSE_FLASH/saleae_data.sal"
+    OUTPUT_FILE_NAME = "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309/PSI25309-0/URSENSE_FLASH/screenshot.jpg"   
+    take_scrn(port=SALEAE_PORT, file=CAPTURE_FILE_PATH, out=OUTPUT_FILE_NAME)

@@ -11,9 +11,9 @@ from .base_analyzer import parse_wrapper
 from os import remove, rmdir, listdir
 from os.path import dirname
 from shutil import get_terminal_size
-from saleae.automation import (
-    Manager
-)
+from core import take_scrn
+from core import rainbow_print
+from saleae.automation import Manager
 
 class MulitpleRecordingAnalyzer(BaseAnalyzer):
     def __init__(
@@ -40,8 +40,8 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         no = ("n", "no", "No", "NO", "N")
 
         while True:
-            answer = input(f"\nDo you want to measure {self.stage_name}? Yes/No: ")
-            if answer in yes:
+            question = input(f"\nDo you want to measure {Fore.GREEN}{self.stage_name}{Fore.RESET}? Yes/No: ")
+            if question in yes:
                 binary_data: Dict[str, Path] = self._capture(duration=duration)
                 with Pool() as pool:
                     results: list[AnalogData] = pool.map(
@@ -60,6 +60,7 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             )
                             self.write_data_to_txt(channel=channel)
                             self.print_stats(channel=channel)
+                #deleting binary files
                 dir_name = ""
                 for name, path in binary_data.items():
                     if dir_name == "":
@@ -69,10 +70,18 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                             p = Path(dir_name) / name
                             remove(p)
                 rmdir(dir_name)
-            elif answer in no:
-                break
+            elif question in no:
+                take_screen = input("Do you want to take screenshot of last measurment? Yes/No: ")
+                if take_screen in yes:
+                    if not self.output_path.exists():
+                        rainbow_print("First do a measurment to screenshot. \nAgain..." )
+                        self.analyze(duration=duration)
+                    take_scrn(file=str(f"{self.output_path}" + "/saleae_data.sal"), port=10430, out=str(f"{self.output_path}" + f"/{self.stage_name}") )
+                    break
+                else: 
+                    break
             else:
-                print(f'Try again, "{answer}" is not valid.')
+                print(f'Try again, "{question}" is not valid.')
 
     def write_data_to_txt(self, channel):
         """

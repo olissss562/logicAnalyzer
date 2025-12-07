@@ -59,7 +59,7 @@
     },
     {
       "name": "stage_I2C_in",
-      "analyzer_type": "basic",
+      "analyzer_type": "multiple_recordings",
       "sample_rate": 781250,
       "duration": 2,
       "channels": [
