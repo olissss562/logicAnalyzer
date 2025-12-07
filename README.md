@@ -1,4 +1,4 @@
-If you are on linux, dont forget to edit virtual enviroment starting script. Just append these to lines:
+If you are on linux, dont forget to edit virtual enviroment starting script. Just add these two lines to the start of venv script:
 
 set -gx GRPC_VERBOSITY ERROR
 set -gx GLOG_minloglevel 2
