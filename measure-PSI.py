@@ -13,6 +13,7 @@ from grpc._channel import _InactiveRpcError
 from saleae.automation.errors import MissingDeviceError
 import traceback
 import platform
+from core import rainbow_print
 
 
 
@@ -371,3 +372,4 @@ if __name__ == "__main__":
     print(txtclr.BLUE + "STARTING UP\n" + txtclr.RESET)
     initialization()
     start()
+    rainbow_print("\nThis is everithing!")
