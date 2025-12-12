@@ -167,7 +167,7 @@ def take_scrn(file: str, port: int, out: str):
             else:
                 rainbow_print("Selection cancelled or invalid.")
 
-    except man.ManagerError as e:
+    except man.errors.SaleaeError as e:
         raise f"Saleae Error: {e}"
     except Exception as e:
         raise f"An unexpected error occurred: {e}"

@@ -78,11 +78,9 @@ class SaleaeBinaryParser:
 
         with open(file_path, "rb") as f:
             self.binary_data = self.parse(f)
-        """        remove(file_path)
-        if len(listdir(dirname(file_path))) == 0:
-            dir_name = Path(dirname(file_path))
-            rmdir(dir_name)"""
+
         self.binary_data.channel_name = channel_name
+
 
         return self.binary_data
 

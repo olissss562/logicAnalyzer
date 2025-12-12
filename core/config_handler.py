@@ -5,12 +5,25 @@ from pathlib import Path
 from os import makedirs
 import tkinter as tk
 from tkinter import filedialog, messagebox
-
+from saleae.automation import Manager
+import logging
+logging.getLogger('saleae').setLevel(logging.CRITICAL)
 
 class Output:
     """
     utils for output handling
     """
+
+    @classmethod
+    def get_device_id(cls) -> str:
+        with Manager.connect(port=10430,) as man:
+            devices = man.get_devices()
+            i = 0
+            for d in devices:
+                print(f"[{i}]: {d.device_id}")
+            
+            device_index = int(input("Choose a device(like 0,1,2...): "))
+            return devices[device_index].device_id
 
     @classmethod
     def load_config(cls, config_path: Path):

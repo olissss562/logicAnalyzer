@@ -16,6 +16,8 @@ from colorama import Fore
 import saleae.automation.errors as errors
 from screeninfo import get_monitors
 from core.tools.rainbow_print import rainbow_print
+from core.binary_parser import AnalogData
+
 
 SCREEN_WIDTH = get_monitors()[0].width
 SCREEN_HEIGHT = get_monitors()[0].height
@@ -27,6 +29,8 @@ def parse_wrapper(args):
     channel_name: str
     parser, file_path, channel_name = args
     return parser.parse_file(file_path=file_path, channel_name=channel_name)
+
+
 
 
 class BaseAnalyzer:
@@ -113,9 +117,11 @@ class BaseAnalyzer:
             print(Fore.RED+f"REPARE YOUR CONFIGURATION FILE" + Fore.RESET)
             print(e)
         except errors.MissingDeviceError:
-            print(f"Device with {self.device_id} ID is not connected")
+            print(f"Device with {self.device_id} ID is not connected.")
+        except errors.CaptureError:
+            print("Do not interact with the device during measuring.")
         except Exception as e: 
-            rainbow_print(f"\nError while starting capture of {self.stage_name}\n")
+            rainbow_print(f"\nError while starting capture of {self.stage_name}.\n")
             print(e)
 
     @staticmethod

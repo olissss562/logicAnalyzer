@@ -3,4 +3,4 @@ If you are on linux, dont forget to edit virtual enviroment starting script. Jus
 set -gx GRPC_VERBOSITY ERROR
 set -gx GLOG_minloglevel 2
 
-This is for fish shell.
+This is for fish shell. Not needed for Windows.

@@ -96,7 +96,7 @@ def set_run():
     run = json_loader(RUN_FILE)
     if not run["device_id"]:
         print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-        run["device_id"] = input()
+        run["device_id"] = Output.get_device_id()
         Output.save_config(file=run, path=RUN_FILE)
         print("")
 
@@ -369,7 +369,10 @@ def start():
                 )
 
 if __name__ == "__main__":
-    print(txtclr.BLUE + "STARTING UP\n" + txtclr.RESET)
-    initialization()
-    start()
-    rainbow_print("\nThis is everithing!")
+    try: 
+        print(txtclr.BLUE + "STARTING UP\n" + txtclr.RESET)
+        initialization()
+        start()
+        rainbow_print("\nThis is everything!")
+    except KeyboardInterrupt:
+        rainbow_print("\n\nStopping processes...")
