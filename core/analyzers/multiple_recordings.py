@@ -47,7 +47,6 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
         no = ("n", "no", "No", "NO", "N")
 
         while True:
-            t1 = time.time()
             question = input(f"\nDo you want to measure {Fore.GREEN}{self.stage_name}{Fore.RESET}? Yes/No: ")
             if question in yes:
                 binary_data: Dict[str, Path] = self._capture(duration=duration)
@@ -82,7 +81,6 @@ class MulitpleRecordingAnalyzer(BaseAnalyzer):
                     self.write_data_to_txt(channel=channel)
                     self.print_stats(channel=channel)   
 
-                print(time.time() - t1)
                 #deleting binary files
                 dir_name = ""
                 for name, path in binary_data.items():

@@ -214,6 +214,14 @@ def start():
     )
 
     parser.add_argument(
+        "-id",
+        "--device-id-change",
+        dest="change_device_id",
+        action="store_true",
+        help="Change device id."
+    )
+
+    parser.add_argument(
         "-n",
         "--config-name",
         dest="config_name",
@@ -241,6 +249,9 @@ def start():
 
     if args.start_up:
         change_run()
+
+    if args.change_device_id:
+        Output.get_device_id()
 
     if args.change_output:
         try:
@@ -333,9 +344,7 @@ def start():
                 f"Make sure Saleae analyzer is connected. \n   If it is, use {txtclr.GREEN}{Path(__file__).name}{txtclr.RESET} -st and enter correct serial number."
             )
         else:
-            exit(
-                f"error: {e}"
-            )
+            exit()
 
         try:
             print(f"{txtclr.GREEN}Starting logic{txtclr.RESET}\n")

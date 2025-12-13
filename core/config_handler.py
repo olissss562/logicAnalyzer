@@ -23,6 +23,7 @@ class Output:
                 print(f"[{i}]: {d.device_id}")
             
             device_index = int(input("Choose a device(like 0,1,2...): "))
+            print("")
             return devices[device_index].device_id
 
     @classmethod

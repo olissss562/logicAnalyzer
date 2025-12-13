@@ -11,7 +11,10 @@ from .base_analyzer import parse_wrapper
 from os import remove, rmdir, listdir
 from os.path import dirname
 
-
+def process_channel(args):
+    channel, timeline, samples = args
+    channel.add_values(time_s=timeline, values=samples)
+    return channel
 
 class BasicAnalyzer(BaseAnalyzer):
     def __init__(
@@ -41,12 +44,29 @@ class BasicAnalyzer(BaseAnalyzer):
                 [(self.parser, path, name) for name, path in binary_data.items()],
             )
 
-        for data in results:
+            channel_data_list = []
+
             for channel in self.channels:
-                if data.channel_name == channel.name:
-                    channel.add_values(time_s=data.timeline, values=data.samples)
-                    self.write_data_to_txt(channel=channel)
-                    self.print_stats(channel=channel)
+                relevant_data = [d for d in results if d.channel_name == channel.name]
+
+                timeline = []
+                samples = []
+
+                for d in relevant_data:
+                    timeline.extend(d.timeline)
+                    samples.extend(d.samples)
+
+                channel_data_list.append((channel, timeline, samples))
+            
+
+            with Pool() as pool:
+                processed_channels = pool.map(process_channel, channel_data_list)
+
+            for channel in processed_channels:
+                self.write_data_to_txt(channel=channel)
+                self.print_stats(channel=channel)   
+
+
         dir_name = ""
         for name, path in binary_data.items():
             if dir_name == "":

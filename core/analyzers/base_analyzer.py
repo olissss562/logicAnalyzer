@@ -117,7 +117,7 @@ class BaseAnalyzer:
             print(Fore.RED+f"REPARE YOUR CONFIGURATION FILE" + Fore.RESET)
             print(e)
         except errors.MissingDeviceError:
-            print(f"Device with {self.device_id} ID is not connected.")
+            print(f"Device with {self.device_id} ID is not connected. Make sure it is, or if you are going to use different one, use measure-PSI -id")
         except errors.CaptureError:
             print("Do not interact with the device during measuring.")
         except Exception as e: 
