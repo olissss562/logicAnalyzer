@@ -14,10 +14,11 @@ from saleae.automation.errors import MissingDeviceError
 import traceback
 import platform
 from core import rainbow_print
+from tkinter import Tk, filedialog
 
-
-
-RUN_FILE = Path("./run.json")
+RUN_FILE = ""
+with open(file="./init", mode="r") as init:
+    RUN_FILE = Path(init.readline())
 RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
 
 
@@ -40,6 +41,18 @@ def json_loader(file_path: Path) -> dict:
     else:
         raise Exception(f"Path does not exist: {file_path}")
 
+def change_run_path(): 
+    root = Tk()
+    root.withdraw()
+
+    file_name = filedialog.askopenfilename(title="select your script configuration")
+
+    if not file_name:
+        exit("Closed filedialog")
+
+    with open(file="init", mode="w") as init:
+        init.write(str(file_name))
+    print(txtclr.GREEN+"\nSuccesfully changed script configuration file!\n"+txtclr.RESET)
 
 def config_loader(config_path: Path) -> AnalysisConfig:
     """
@@ -100,7 +113,7 @@ def set_run():
         Output.save_config(file=run, path=RUN_FILE)
         print("")
 
-    #this parametry is mainly for linux hence windows finds logic app automaticaly
+    #this parametry is mainly for linux since windows finds logic app automaticaly
     if platform.system() == "Linux":
         if not run["logic_path"] or not Path(run["logic_path"]).exists():
             print(f"{txtclr.GREEN}Set new path to logic app{txtclr.RESET}")
@@ -172,6 +185,14 @@ def start():
         nargs="?",
         type=str,
         help="Compulsory argument. Program won't start without it, due to unclassified output.",
+    )
+
+    parser.add_argument(
+        "-csc",
+        "--change-script-configuration",
+        dest="change_script_configuration",
+        action="store_true",
+        help="Change which script configuration will be used. Use in case you use many analyzers, output paths or analyzis configurations. Don't use if not needed, might make a mess in files."
     )
 
     parser.add_argument(
@@ -249,6 +270,10 @@ def start():
 
     if args.start_up:
         change_run()
+    
+    if args.change_script_configuration:
+        change_run_path()
+        exit()
 
     if args.change_device_id:
         Output.get_device_id()
@@ -259,6 +284,8 @@ def start():
             exit("Default output changed.")
         except Exception as e:
             exit(f"Error while changing default output path: {e}")
+
+    initialization()
 
     # getting config file path from run.json
     try:
@@ -380,7 +407,6 @@ def start():
 if __name__ == "__main__":
     try: 
         print(txtclr.BLUE + "STARTING UP\n" + txtclr.RESET)
-        initialization()
         start()
         rainbow_print("\nThis is everything!")
     except KeyboardInterrupt:

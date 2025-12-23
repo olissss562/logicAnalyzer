@@ -8,6 +8,8 @@ from tkinter import filedialog, messagebox
 from saleae.automation import Manager
 import logging
 logging.getLogger('saleae').setLevel(logging.CRITICAL)
+from colorama import Fore
+import grpc._channel as er
 
 class Output:
     """
@@ -16,15 +18,21 @@ class Output:
 
     @classmethod
     def get_device_id(cls) -> str:
-        with Manager.connect(port=10430,) as man:
-            devices = man.get_devices()
-            i = 0
-            for d in devices:
-                print(f"[{i}]: {d.device_id}")
-            
-            device_index = int(input("Choose a device(like 0,1,2...): "))
-            print("")
-            return devices[device_index].device_id
+        try:
+            with Manager.connect(port=10430, connect_timeout_seconds=2) as man:
+                devices = man.get_devices()
+                if len(devices) == 0:
+                    print(Fore.RED+"NO DEVICE CONNECTED"+Fore.RESET)
+                    exit()
+                i = 0
+                for d in devices:
+                    print(f"[{i}]: {d.device_id}")
+                
+                device_index = int(input("Choose a device(like 0,1,2...): "))
+                return devices[device_index].device_id
+        except er._InactiveRpcError:
+            exit("Start logic app first.")
+
 
     @classmethod
     def load_config(cls, config_path: Path):
@@ -79,7 +87,6 @@ class Output:
             run = cls.load_config(config_path)
             run["output_path"] = folder_path
             cls.save_config(file=run, path=config_path)
-            # Inform user and exit as original script did
             messagebox.showinfo(title="Output path changed", message="Output path changed.")
             sys.exit("Output path changed.")
         except Exception:
