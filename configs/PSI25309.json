@@ -6,7 +6,7 @@
       "name": "ADC0(PIN Detector)",
       "analyzer_type": "multiple_recordings",
       "duration": 2,
-      "sample_rate": 781250,
+      "sample_rate": 71250,
       "channels": [
         {
           "name": "J11",

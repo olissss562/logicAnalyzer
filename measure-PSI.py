@@ -86,8 +86,7 @@ def change_run():
     run = json_loader(RUN_FILE)
 
     print(f"{txtclr.GREEN}Set Saleae device_id{txtclr.RESET}")
-    run["device_id"] = input()
-    Output.save_config(file=run, path=RUN_FILE)
+    run["device_id"] = Output.get_device_id()
     run = json_loader(RUN_FILE)
     print("")
 
@@ -334,10 +333,9 @@ def start():
     print(f"{txtclr.LIGHTGREEN_EX}Using configuration:{txtclr.RESET} {conf_name}, made for {device_name}")
     print(f"{txtclr.LIGHTGREEN_EX}Output path:{txtclr.RESET} {OUTPUT_PATH}")
 
-    # loading config into py object
     conf = config_loader(CONFIG_PATH)
 
-    # if logic2 software is installed in any other location than program files, it will cause problems
+
     stage_manager = StageManager(config=conf, output_path=OUTPUT_PATH)
 
     stage = args.stage
