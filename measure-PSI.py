@@ -16,11 +16,14 @@ import platform
 from core import rainbow_print
 from tkinter import Tk, filedialog
 
-RUN_FILE = ""
-with open(file="./init", mode="r") as init:
-    RUN_FILE = Path(init.readline())
-RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
 
+
+def get_init() -> str:
+    with open(file="./init", mode="r") as init:
+        return Path(init.read())
+
+RUN_FILE = get_init()
+RUN_TEMPLATE = {"output_path": "", "config_path": "", "logic_path": "", "device_id": ""}
 
 def json_loader(file_path: Path) -> dict:
     """loads any json file and returns it as dict
@@ -52,7 +55,7 @@ def change_run_path():
 
     with open(file="init", mode="w") as init:
         init.write(str(file_name))
-    print(txtclr.GREEN+"\nSuccesfully changed script configuration file!\n"+txtclr.RESET)
+    exit(txtclr.GREEN+"\nSuccesfully changed script configuration file!\n"+txtclr.RESET)
 
 def config_loader(config_path: Path) -> AnalysisConfig:
     """
@@ -159,6 +162,10 @@ def check_if_can_start():
 
 def initialization():
     """Checks if app variables are available, and repaires them if needed."""
+    if str(RUN_FILE) == '.':
+        print("You must first enter path to script configuration file! Create empty json file like \"run.json\", that will be your configuration file.")
+        change_run_path()
+
     try:
         exceptions = check_if_can_start()
         if len(exceptions) > 0:

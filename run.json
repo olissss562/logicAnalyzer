@@ -1,6 +1,6 @@
 {
- "output_path": "/home/thabiganiga/Documents/SaleaeMeasurings/PSI25309",
- "config_path": "/home/thabiganiga/PSI/software/logic-analyzer/configs/PSI25309.json",
- "logic_path": "/bin/saleae-logic2",
- "device_id": "BCD6B9FA4F11D565"
+ "output_path": "",
+ "config_path": "",
+ "logic_path": "",
+ "device_id": ""
 }
