@@ -8,7 +8,7 @@ git pull
 echo "kontrola knihoven"
 pip install -r .\requirements.txt
 
-echo "ukazka co to umi"
+echo "Nápověda"
 py .\measure-PSI.py -h
 
 echo "Napis py .\measure-PSI.py a seriove cislo"
