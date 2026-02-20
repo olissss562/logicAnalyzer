@@ -54,9 +54,7 @@ class StageManager:
                     measurable_channels.append(
                         MultipleRecordings(
                             channel.name,
-                            channel.analog_index,
-                            tuple(channel.threshold),
-                            channel.noise_bound,
+                            channel.analog_index
                         )
                     )
 
@@ -68,7 +66,7 @@ class StageManager:
 
             case _:
                 raise Exception(f"Invalid channel type {stage.analyzer_type}")
-
+            
         return measurable_channels
 
     def __start(

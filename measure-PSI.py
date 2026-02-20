@@ -282,7 +282,11 @@ def start():
         exit()
 
     if args.change_device_id:
-        Output.get_device_id()
+
+        run = json_loader(RUN_FILE)
+        run["device_id"] = Output.get_device_id()  
+        Output.save_config(run, RUN_FILE)
+        return "Device changed."
 
     if args.change_output:
         try:

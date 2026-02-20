@@ -8,7 +8,7 @@
     - [Head settings](#head-settings)
     - [Stage settings](#stage-settings)
     - [Trimmer stage settings](#trimmer-stage-settings)
-    - [Trimmer channel settings](#trimmer-channel-settings)
+    - [Trimmer and Multiple recordings channel settings](#trimmer-and-multiple-recordings-channel-settings)
     - [Channel settings](#channel-settings)
     - [Threshold Logic](#threshold-logic)
     - [Example Configuration](#example-configuration)
@@ -151,7 +151,7 @@ Valid samplerates MHz
 | `sample_rate` | Number | Sampling rate in Hz. There are predefined values that can be used|
 | `channels` | Array | List of channels defining inputs to record. |
 
-### Trimmer channel settings
+### Trimmer and Multiple recordings channel settings
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `name` | String | Label for the signal. |
@@ -184,13 +184,13 @@ The `threshold` array validates the signal voltage.
   "config_name": "PSI25309",
   "stages": [
     {
-      "name": "Power_Rail_Check",
+      "name": "test",
       "analyzer_type": "basic",
       "duration": 2,
       "sample_rate": 781250,
       "channels": [
         {
-          "name": "5V_Rail",
+          "name": "CH1",
           "analog_index": 0,
           "noise_bound": 0.1,
           "threshold": [4.9, 5.1]

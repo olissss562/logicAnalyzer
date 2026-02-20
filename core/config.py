@@ -46,7 +46,6 @@ class AnalysisStage:
         name (str): Name of the stage.
         type (str): Defines which analyzer is used.
         duration (float): Duration of the stage in seconds.
-        phrase (str): WaitForSignal parameter.
         channels (list): List of channels used in this stage.
     """
 
@@ -55,8 +54,6 @@ class AnalysisStage:
     channels: list[Analog | Trimmer]
     duration: float | None = field(default=None)
     sample_rate: int | None = field(default=None)
-    phrase: str | None = field(default=None)
-    repeat_count: int | None = field(default=None)
 
 
 @dataclass_json
