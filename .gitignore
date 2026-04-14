@@ -92,3 +92,6 @@ CMakeLists.txt.user*
 .rcc/
 .uic/
 /build*/
+
+.VSCodeCounter
+.linuxVenv
