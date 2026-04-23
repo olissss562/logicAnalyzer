@@ -95,3 +95,4 @@ CMakeLists.txt.user*
 
 .VSCodeCounter
 .linuxVenv
+git*
